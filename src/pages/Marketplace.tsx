@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { collection, query, getDocs, orderBy } from 'firebase/firestore';
+import { motion } from 'motion/react';
 import { db } from '../lib/firebase';
 import { MarketplaceItem } from '../types';
 import { INITIAL_MARKETPLACE_ITEMS } from '../lib/marketplaceData';
@@ -10,6 +11,7 @@ import { useLocationContext } from '../contexts/LocationContext';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ShoppingBag, Search, Plus, MapPin, X } from 'lucide-react';
 import { SEOHead } from '../components/common/SEOHead';
+import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
 export default function Marketplace() {
   const [searchParams] = useSearchParams();
@@ -99,13 +101,13 @@ export default function Marketplace() {
 
   const categories = [
     { label: 'All items', value: 'All' },
-    { label: 'Free books & notes', value: 'FreeStudy' },
+    { label: 'Free books', value: 'FreeStudy' },
     { label: 'Books & Notes', value: 'Books & Notes' },
     { label: 'Coolers & Fans', value: 'Coolers & Fans' },
     { label: 'Cycles & Bikes', value: 'Cycles & Bikes' },
-    { label: 'Study Furniture', value: 'Study Furniture' },
+    { label: 'Furniture', value: 'Study Furniture' },
     { label: 'Electronics', value: 'Electronics & Gadgets' },
-    { label: 'Mattress & Bedding', value: 'Mattress & Bedding' },
+    { label: 'Bedding', value: 'Mattress & Bedding' },
   ];
 
   const handleItemUpdated = (updatedItem: MarketplaceItem) => {
@@ -119,183 +121,207 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 mb-20 md:mb-12">
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] pb-24 md:pb-16">
       <SEOHead />
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
-            Student marketplace
-          </h1>
-          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-            Buy and sell used books, study tables, coolers and cycles directly with students.
-          </p>
-        </div>
-        <Link
-          to="/sell-item"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Post an item</span>
-        </Link>
-      </div>
-
-      {/* Filter Bar */}
-      <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] p-4 sm:p-5 mb-8 space-y-4">
-        <div className="flex flex-col md:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] dark:text-[#9CA3AF]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search books, coolers, cycles, study tables..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] dark:placeholder:text-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={openLocationModal}
-              className="px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-xs font-medium text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5 cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
-            >
-              <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-              <span>{selectedCity || 'All cities'}</span>
-            </button>
-
-            {selectedCity && (
-              <button
-                type="button"
-                onClick={() => setSelectedCity('')}
-                className="px-2.5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] text-xs font-medium text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] cursor-pointer"
-              >
-                Clear city
-              </button>
-            )}
-
-            <select
-              value={selectedCondition}
-              onChange={(e) => setSelectedCondition(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-xs font-medium text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
-            >
-              <option value="All">All conditions</option>
-              <option value="Like New">Like New</option>
-              <option value="Good Condition">Good Condition</option>
-              <option value="Fair / Usable">Fair / Usable</option>
-            </select>
-
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'newest' | 'price_asc' | 'price_desc')}
-              className="px-3 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-xs font-medium text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
-            >
-              <option value="newest">Newest first</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto pt-3 border-t border-[#F1F5F9] dark:border-[#232933]">
-          {categories.map((cat) => {
-            const active = selectedCategory === cat.value;
-            return (
-              <button
-                key={cat.value}
-                type="button"
-                onClick={() => setSelectedCategory(cat.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
-                  active
-                    ? 'bg-[#0F766E] border-[#0F766E] text-white dark:bg-[#2DD4BF] dark:border-[#2DD4BF] dark:text-[#0E1116] font-semibold'
-                    : 'bg-[#F8F9FB] dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#232933] text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Free Study Material Callout */}
-      {selectedCategory === 'FreeStudy' && (
-        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="font-display text-base font-bold text-emerald-900 dark:text-emerald-200">
-              Free books &amp; coaching notes exchange
-            </h2>
-            <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">
-              Study material donated by seniors at ₹0. Message the student directly to arrange pickup.
-            </p>
-          </div>
-          <Link
-            to="/sell-item?type=free"
-            className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#0E1116] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+      {/* Editorial Top Bar */}
+      <div className="bg-white dark:bg-[#11151C] border-b border-[#E5E7EB] dark:border-[#232933]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-6"
           >
-            Donate material
-          </Link>
-        </div>
-      )}
+            <div>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+                Student marketplace
+              </h1>
+              <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                Pre-owned books, study tables, coolers &amp; cycles directly from seniors.
+              </p>
+            </div>
 
-      {/* Results count */}
-      <div className="flex items-center justify-between mb-5 text-sm text-[#64748B] dark:text-[#9CA3AF]">
-        <span className="tabular-nums">
-          <strong className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">{filteredItems.length}</strong> items
-          {selectedCity ? ` in ${selectedCity}` : ''}
-        </span>
-      </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative flex-1 sm:w-64">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] dark:text-[#9CA3AF]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search items..."
+                  className="w-full pl-9 pr-8 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
 
-      {/* Grid */}
-      {loading ? (
-        <MarketplaceGridSkeleton count={8} />
-      ) : filteredItems.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {filteredItems.map((item) => (
-            <MarketplaceCard key={item.id} item={item} onOpenDetails={setSelectedItemForModal} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-12 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-4">
-            <ShoppingBag className="w-6 h-6" />
-          </div>
-          <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-            {selectedCity ? `No items in ${selectedCity}` : 'No marketplace items found'}
-          </h3>
-          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 max-w-md mx-auto">
-            Try clearing the city filter or post the first listing in your area.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            {selectedCity && (
               <button
                 type="button"
-                onClick={() => setSelectedCity('')}
-                className="px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-sm font-semibold cursor-pointer"
+                onClick={openLocationModal}
+                className="px-3.5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5 cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
               >
-                Show all cities
+                <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <span>{selectedCity || 'All cities'}</span>
               </button>
-            )}
+
+              <Link
+                to="/sell-item"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Sell / Donate</span>
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Animated Underline Category Tabs */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
+              {categories.map((cat) => {
+                const active = selectedCategory === cat.value;
+                return (
+                  <button
+                    key={cat.value}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.value)}
+                    className={`relative px-3.5 py-3 text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? 'text-[#0F172A] dark:text-[#F3F4F6] font-semibold'
+                        : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] font-medium'
+                    }`}
+                  >
+                    {cat.label}
+                    {active && (
+                      <motion.span
+                        layoutId="market-cat-underline"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:flex items-center gap-3 pb-2 shrink-0">
+              <select
+                value={selectedCondition}
+                onChange={(e) => setSelectedCondition(e.target.value)}
+                aria-label="Condition"
+                className="text-xs font-medium bg-transparent text-[#475569] dark:text-[#9CA3AF] focus:outline-none cursor-pointer"
+              >
+                <option value="All" className="bg-white dark:bg-[#151921]">Any condition</option>
+                <option value="Like New" className="bg-white dark:bg-[#151921]">Like New</option>
+                <option value="Good Condition" className="bg-white dark:bg-[#151921]">Good Condition</option>
+                <option value="Fair / Usable" className="bg-white dark:bg-[#151921]">Fair / Usable</option>
+              </select>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                aria-label="Sort"
+                className="text-xs font-medium bg-transparent text-[#475569] dark:text-[#9CA3AF] focus:outline-none cursor-pointer"
+              >
+                <option value="newest" className="bg-white dark:bg-[#151921]">Newest</option>
+                <option value="price_asc" className="bg-white dark:bg-[#151921]">Low to high</option>
+                <option value="price_desc" className="bg-white dark:bg-[#151921]">High to low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {selectedCategory === 'FreeStudy' && (
+          <div className="rounded-2xl bg-[#0B2A28] dark:bg-[#112022] text-white p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-lg font-bold">
+                Free books &amp; coaching notes exchange
+              </h2>
+              <p className="text-xs sm:text-sm text-white/75 mt-1">
+                Study material donated by seniors at ₹0. Connect directly to arrange pickup.
+              </p>
+            </div>
             <Link
-              to="/sell-item"
-              className="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold"
+              to="/sell-item?type=free"
+              className="px-5 py-2.5 rounded-full bg-white text-[#0F172A] hover:bg-[#5EEAD4] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
-              Post an item
+              Donate material
             </Link>
           </div>
+        )}
+
+        <div className="flex items-center justify-between mb-6 text-xs text-[#64748B] dark:text-[#9CA3AF]">
+          <span className="tabular-nums">
+            <strong className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">{filteredItems.length}</strong> items
+            {selectedCity ? ` in ${selectedCity}` : ''}
+          </span>
+          {selectedCity && (
+            <button
+              type="button"
+              onClick={() => setSelectedCity('')}
+              className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+            >
+              Show all cities
+            </button>
+          )}
         </div>
-      )}
+
+        {loading ? (
+          <MarketplaceGridSkeleton count={8} />
+        ) : filteredItems.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-9">
+            {filteredItems.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.38, delay: Math.min(idx * 0.03, 0.24), ease: EASE_OUT_EXPO }}
+              >
+                <MarketplaceCard item={item} onOpenDetails={setSelectedItemForModal} />
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-14 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-4">
+              <ShoppingBag className="w-5 h-5" />
+            </div>
+            <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+              {selectedCity ? `No items in ${selectedCity}` : 'No marketplace items found'}
+            </h3>
+            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 max-w-md mx-auto">
+              Clear the city filter or post the first listing in your area.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {selectedCity && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCity('')}
+                  className="px-5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-sm font-semibold cursor-pointer"
+                >
+                  Show all cities
+                </button>
+              )}
+              <Link
+                to="/sell-item"
+                className="px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold"
+              >
+                Post an item
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
 
       {selectedItemForModal && (
         <MarketplaceDetailModal

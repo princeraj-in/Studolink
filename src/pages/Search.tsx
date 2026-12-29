@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react';
 import { collection, query, getDocs, where } from 'firebase/firestore';
+import { motion } from 'motion/react';
 import { db } from '../lib/firebase';
 import { Listing } from '../types';
-import { Search as SearchIcon, MapPin, X, Navigation, Loader2 } from 'lucide-react';
+import { Search as SearchIcon, MapPin, X, Navigation, Loader2, SlidersHorizontal } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import { ListingCard } from '../components/ListingCard';
 import { useLocationContext } from '../contexts/LocationContext';
 import { ListingsGridSkeleton } from '../components/common/SkeletonLoaders';
 import { SEOHead } from '../components/common/SEOHead';
-import { CATEGORIES, ALL_CITIES } from '../lib/constants';
+import { ALL_CITIES } from '../lib/constants';
+import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
 export default function Search() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -24,6 +26,7 @@ export default function Search() {
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedCity, setSelectedCity] = useState(initialCity);
+  const [sortBy, setSortBy] = useState<'recent' | 'price_asc' | 'price_desc'>('recent');
 
   useEffect(() => {
     if (!location.state?.city && !searchParams.get('city') && userLocation?.city && !selectedCity) {
@@ -56,193 +59,179 @@ export default function Search() {
     };
   }, []);
 
-  const filteredListings = listings.filter((listing) => {
-    const q = searchTerm.toLowerCase().trim();
-    const matchesSearch =
-      !q ||
-      listing.title.toLowerCase().includes(q) ||
-      (listing.description && listing.description.toLowerCase().includes(q)) ||
-      (listing.address && listing.address.toLowerCase().includes(q));
-    const matchesCategory =
-      selectedCategory && selectedCategory !== 'All'
-        ? listing.category?.toLowerCase().trim() === selectedCategory.toLowerCase().trim() ||
-          listing.category?.toLowerCase().trim().includes(selectedCategory.toLowerCase().trim())
-        : true;
-    const matchesCity =
-      selectedCity && selectedCity !== 'All' && selectedCity.trim() !== ''
-        ? listing.city?.toLowerCase().trim().includes(selectedCity.toLowerCase().trim()) ||
-          selectedCity.toLowerCase().trim().includes(listing.city?.toLowerCase().trim() || '')
-        : true;
-    return matchesSearch && matchesCategory && matchesCity;
-  });
+  const filteredListings = listings
+    .filter((listing) => {
+      const q = searchTerm.toLowerCase().trim();
+      const matchesSearch =
+        !q ||
+        listing.title.toLowerCase().includes(q) ||
+        (listing.description && listing.description.toLowerCase().includes(q)) ||
+        (listing.address && listing.address.toLowerCase().includes(q));
+      const matchesCategory =
+        selectedCategory && selectedCategory !== 'All'
+          ? listing.category?.toLowerCase().trim() === selectedCategory.toLowerCase().trim() ||
+            listing.category?.toLowerCase().trim().includes(selectedCategory.toLowerCase().trim())
+          : true;
+      const matchesCity =
+        selectedCity && selectedCity !== 'All' && selectedCity.trim() !== ''
+          ? listing.city?.toLowerCase().trim().includes(selectedCity.toLowerCase().trim()) ||
+            selectedCity.toLowerCase().trim().includes(listing.city?.toLowerCase().trim() || '')
+          : true;
+      return matchesSearch && matchesCategory && matchesCity;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price_asc') return a.price - b.price;
+      if (sortBy === 'price_desc') return b.price - a.price;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
 
-  const quickCategories = ['PG', 'Hostel', 'Library', 'Mess', 'Coaching Institute', 'Study Room'];
+  const quickCategories = [
+    { id: '', label: 'All stays & services' },
+    { id: 'PG', label: 'PGs' },
+    { id: 'Hostel', label: 'Hostels' },
+    { id: 'Library', label: 'Libraries' },
+    { id: 'Mess', label: 'Mess & Tiffin' },
+    { id: 'Coaching Institute', label: 'Coaching' },
+    { id: 'Study Room', label: 'Study Rooms' },
+  ];
+
+  const hasFilters = Boolean(searchTerm || selectedCategory || selectedCity);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 mb-20 md:mb-12">
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] pb-24 md:pb-16">
       <SEOHead />
 
-      {/* Page Heading */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
-            Explore services
-          </h1>
-          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-            Verified PGs, hostels, reading libraries, mess and coaching centers across India.
-          </p>
-        </div>
-        <p className="text-sm font-medium text-[#475569] dark:text-[#9CA3AF] tabular-nums shrink-0">
-          {filteredListings.length} {filteredListings.length === 1 ? 'listing' : 'listings'}
-          {selectedCity ? ` in ${selectedCity}` : ''}
-        </p>
-      </div>
+      {/* Top Editorial Search Bar */}
+      <div className="bg-white dark:bg-[#11151C] border-b border-[#E5E7EB] dark:border-[#232933]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-0">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-6"
+          >
+            <div>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+                {selectedCity ? `Explore ${selectedCity}` : 'Explore all hubs'}
+              </h1>
+              <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 tabular-nums">
+                {filteredListings.length} verified {filteredListings.length === 1 ? 'listing' : 'listings'} available directly from owners
+              </p>
+            </div>
 
-      {/* Clean Filter Panel */}
-      <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] p-4 sm:p-5 mb-8 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          {/* Search Input */}
-          <div className="relative md:col-span-5">
-            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />
-            <input
-              type="text"
-              placeholder="Search PG, area, library or keyword..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] dark:placeholder:text-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] cursor-pointer"
-                aria-label="Clear search"
+            {/* Integrated Airbnb-Style Pill Search Bar */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl sm:rounded-full bg-[#F8F9FB] dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] shadow-xs w-full lg:w-auto lg:min-w-[540px]">
+              <div className="relative flex-1 flex items-center px-3">
+                <SearchIcon className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] shrink-0 mr-2" />
+                <input
+                  type="text"
+                  placeholder="Area, PG or library name..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full bg-transparent py-2 text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] dark:placeholder:text-[#6B7280] outline-none"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] cursor-pointer p-1"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="hidden sm:block w-px h-6 bg-[#E5E7EB] dark:bg-[#232933]" />
+
+              <select
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                aria-label="Filter by city"
+                className="px-3 py-2 bg-transparent text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none cursor-pointer sm:max-w-[155px]"
               >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+                <option value="" className="bg-white dark:bg-[#151921]">All cities</option>
+                {ALL_CITIES.map((city) => (
+                  <option key={city} value={city} className="bg-white dark:bg-[#151921]">
+                    {city}
+                  </option>
+                ))}
+              </select>
 
-          {/* Category Select */}
-          <div className="md:col-span-3">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
-            >
-              <option value="">All categories</option>
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* City Select */}
-          <div className="md:col-span-2">
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
-            >
-              <option value="">All cities</option>
-              {ALL_CITIES.map((city) => (
-                <option key={city} value={city}>{city}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* GPS / City Button */}
-          <div className="md:col-span-2">
-            {!userLocation ? (
               <button
                 type="button"
-                onClick={() => requestLiveLocation(false)}
+                onClick={() => (!userLocation ? requestLiveLocation(false) : openLocationModal())}
                 disabled={isLoadingLocation}
-                className="w-full h-full min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl sm:rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                {isLoadingLocation ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Navigation className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />}
-                <span>Use GPS</span>
+                {isLoadingLocation ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : !userLocation ? (
+                  <Navigation className="w-3.5 h-3.5" />
+                ) : (
+                  <MapPin className="w-3.5 h-3.5" />
+                )}
+                <span>{!userLocation ? 'Near me' : 'City'}</span>
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={openLocationModal}
-                className="w-full h-full min-h-[42px] px-3 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <span>Choose city</span>
-              </button>
-            )}
-          </div>
-        </div>
+            </div>
+          </motion.div>
 
-        {/* Category Filter Segmented Buttons */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-3 border-t border-[#F1F5F9] dark:border-[#232933]">
-          {quickCategories.map((chip) => {
-            const active = selectedCategory.toLowerCase() === chip.toLowerCase();
-            return (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => setSelectedCategory(active ? '' : chip)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
-                  active
-                    ? 'bg-[#0F766E] border-[#0F766E] text-white dark:bg-[#2DD4BF] dark:border-[#2DD4BF] dark:text-[#0E1116] font-semibold'
-                    : 'bg-[#F8F9FB] dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#232933] text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
-                }`}
+          {/* Animated Underline Category Tabs */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
+              {quickCategories.map((cat) => {
+                const active = selectedCategory.toLowerCase() === cat.id.toLowerCase();
+                return (
+                  <button
+                    key={cat.label}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`relative px-3.5 py-3 text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      active
+                        ? 'text-[#0F172A] dark:text-[#F3F4F6] font-semibold'
+                        : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] font-medium'
+                    }`}
+                  >
+                    {cat.label}
+                    {active && (
+                      <motion.span
+                        layoutId="search-cat-underline"
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:flex items-center gap-2 pb-2 shrink-0">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF]" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                aria-label="Sort listings"
+                className="text-xs font-medium bg-transparent text-[#475569] dark:text-[#9CA3AF] focus:outline-none cursor-pointer"
               >
-                {chip}
-              </button>
-            );
-          })}
-          {(searchTerm || selectedCategory || selectedCity) && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedCategory('');
-                setSelectedCity('');
-              }}
-              className="ml-auto text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Reset filters
-            </button>
-          )}
+                <option value="recent" className="bg-white dark:bg-[#151921]">Newest first</option>
+                <option value="price_asc" className="bg-white dark:bg-[#151921]">Price: Low to high</option>
+                <option value="price_desc" className="bg-white dark:bg-[#151921]">Price: High to low</option>
+              </select>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Listings Grid */}
-      {loading ? (
-        <ListingsGridSkeleton count={6} />
-      ) : filteredListings.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredListings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-12 text-center">
-          <div className="w-12 h-12 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-4">
-            <SearchIcon className="h-6 w-6" />
-          </div>
-          <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-            {selectedCity ? `No listings in ${selectedCity}` : 'No listings found'}
-          </h3>
-          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-md mx-auto mt-1.5">
-            {selectedCity
-              ? `Try clearing the city filter to browse verified places across other student hubs.`
-              : 'Try broadening your search terms or clearing active filters.'}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {selectedCity && (
-              <button
-                type="button"
-                onClick={() => setSelectedCity('')}
-                className="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors cursor-pointer"
-              >
-                Show all cities
-              </button>
-            )}
+      {/* Results Canvas */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {hasFilters && (
+          <div className="flex items-center justify-between mb-6 text-xs">
+            <span className="text-[#64748B] dark:text-[#9CA3AF]">
+              Showing filtered results
+              {selectedCategory ? ` · ${selectedCategory}` : ''}
+              {selectedCity ? ` · ${selectedCity}` : ''}
+              {searchTerm ? ` · “${searchTerm}”` : ''}
+            </span>
             <button
               type="button"
               onClick={() => {
@@ -250,19 +239,72 @@ export default function Search() {
                 setSelectedCategory('');
                 setSelectedCity('');
               }}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-sm font-semibold transition-colors cursor-pointer"
+              className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
             >
-              Clear filters
+              Reset all
             </button>
-            <Link
-              to="/add-listing"
-              className="px-4 py-2 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline"
-            >
-              List a property
-            </Link>
           </div>
-        </div>
-      )}
+        )}
+
+        {loading ? (
+          <ListingsGridSkeleton count={6} />
+        ) : filteredListings.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+            {filteredListings.map((listing, idx) => (
+              <motion.div
+                key={listing.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: Math.min(idx * 0.035, 0.25), ease: EASE_OUT_EXPO }}
+              >
+                <ListingCard listing={listing} />
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-14 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-4">
+              <SearchIcon className="h-5 w-5" />
+            </div>
+            <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+              {selectedCity ? `No listings in ${selectedCity} yet` : 'No matching places found'}
+            </h3>
+            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-md mx-auto mt-1.5">
+              {selectedCity
+                ? 'Clear the city filter to browse verified PGs, libraries, and mess services across other student hubs.'
+                : 'Try adjusting your keywords or clearing active filters.'}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {selectedCity && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCity('')}
+                  className="px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  Show all cities
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setSelectedCategory('');
+                  setSelectedCity('');
+                }}
+                className="px-5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-sm font-semibold transition-colors cursor-pointer"
+              >
+                Clear filters
+              </button>
+              <Link
+                to="/add-listing"
+                className="px-4 py-2 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline"
+              >
+                List a property
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

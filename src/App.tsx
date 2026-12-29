@@ -16,6 +16,7 @@ import { LocationSelectorModal } from './components/location/LocationSelectorMod
 import { SystemBroadcastBanner } from './components/layout/SystemBroadcastBanner';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { Toaster } from 'sonner';
+import { MotionConfig } from 'motion/react';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
 // Eagerly loaded for instant First Contentful Paint
@@ -308,17 +309,19 @@ function AppLayout() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <AuthProvider>
-          <LanguageProvider>
-            <LocationProvider>
-              <Router>
-                <AppLayout />
-              </Router>
-            </LocationProvider>
-          </LanguageProvider>
-        </AuthProvider>
-      </ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <ThemeProvider>
+          <AuthProvider>
+            <LanguageProvider>
+              <LocationProvider>
+                <Router>
+                  <AppLayout />
+                </Router>
+              </LocationProvider>
+            </LanguageProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

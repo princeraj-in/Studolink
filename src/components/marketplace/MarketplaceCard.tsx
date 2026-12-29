@@ -1,10 +1,12 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { MarketplaceItem } from '../../types';
 import { MapPin, Phone, MessageCircle, ShieldCheck } from 'lucide-react';
 import { APP_CONFIG } from '../../lib/appConfig';
 import { VerifiedStudentBadge } from '../common/TrustBadge';
 import { formatWhatsAppUrl } from '../../lib/utils';
 import { MEDIA_ASSETS } from '../../lib/mediaAssets';
+import { SPRING_SNAPPY } from '../ui/MotionPrimitives';
 
 interface MarketplaceCardProps {
   item: MarketplaceItem;
@@ -45,15 +47,18 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
   const displayImage = item.images && item.images.length > 0 ? item.images[0] : fallbackImage;
 
   return (
-    <div
+    <motion.div
+      whileHover={{ y: -3 }}
+      transition={SPRING_SNAPPY}
       onClick={() => onOpenDetails(item)}
-      className="group flex flex-col h-full rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] overflow-hidden cursor-pointer transition-all duration-150 hover:border-[#CBD5E1] dark:hover:border-[#323B49] hover:shadow-md dark:hover:shadow-none card-content-auto"
+      className="group flex flex-col h-full cursor-pointer card-content-auto"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9] dark:bg-[#1C222D]">
+      {/* Frameless Photo Container */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#E5E7EB]/60 dark:bg-[#1C222D]">
         <img
           src={displayImage}
           alt={item.title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
@@ -61,35 +66,54 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
             (e.target as HTMLImageElement).src = fallbackImage;
           }}
         />
+
+        {item.price === 0 && item.status !== 'sold' && (
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold shadow-xs">
+            Free
+          </span>
+        )}
+
+        {discountPercent && item.price > 0 && item.status !== 'sold' && (
+          <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/92 dark:bg-[#151921]/90 backdrop-blur-md text-[#0F172A] dark:text-[#F3F4F6] text-[11px] font-semibold tabular-nums shadow-xs">
+            −{discountPercent}%
+          </span>
+        )}
+
         {item.status === 'sold' && (
-          <div className="absolute inset-0 bg-black/65 flex items-center justify-center">
-            <span className="px-3.5 py-1.5 rounded-lg bg-white text-[#0F172A] font-semibold text-xs">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
+            <span className="px-4 py-1.5 rounded-full bg-white text-[#0F172A] font-semibold text-xs">
               {item.price === 0 ? 'Handed over' : 'Sold out'}
             </span>
           </div>
         )}
       </div>
 
-      <div className="p-4 flex-1 flex flex-col">
-        {/* Unboxed metadata row */}
-        <div className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#9CA3AF] mb-1.5 truncate">
-          <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
-            {item.category}
+      {/* Crisp Open Editorial Metadata */}
+      <div className="pt-3.5 px-0.5 flex-1 flex flex-col">
+        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#9CA3AF]">
+          <span className="truncate">
+            <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF]">{item.category}</span>
+            {' · '}
+            {item.price === 0 ? 'Giveaway' : item.condition}
           </span>
-          <span aria-hidden="true">·</span>
-          <span className="truncate">{item.price === 0 ? 'Free giveaway' : item.condition}</span>
+          <span className="inline-flex items-center gap-1 shrink-0 truncate max-w-[42%]">
+            <MapPin className="w-3 h-3 shrink-0" />
+            <span className="truncate">{item.city}</span>
+          </span>
         </div>
 
-        <h3 className="font-display text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6] line-clamp-2 group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
+        <h3 className="font-display text-[15px] font-semibold text-[#0F172A] dark:text-[#F3F4F6] line-clamp-2 mt-1 group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
           {item.title}
         </h3>
 
         <div className="flex items-baseline gap-2 mt-2 tabular-nums">
           {item.price === 0 ? (
-            <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">Free (₹0)</span>
+            <span className="font-display text-base font-bold text-emerald-700 dark:text-emerald-400">
+              Free (₹0)
+            </span>
           ) : (
             <>
-              <span className="text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+              <span className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
                 ₹{item.price.toLocaleString('en-IN')}
               </span>
               {item.originalPrice && item.originalPrice > item.price && (
@@ -97,54 +121,39 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
                   ₹{item.originalPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              {discountPercent && (
-                <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                  {discountPercent}% off
-                </span>
-              )}
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-1 text-xs text-[#64748B] dark:text-[#9CA3AF] mt-2">
-          <MapPin className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">
-            {item.city}
-            {item.area ? ` · ${item.area}` : ''}
-          </span>
-        </div>
-
-        <div className="mt-auto pt-3.5 mt-3.5 border-t border-[#F1F5F9] dark:border-[#232933] space-y-2.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#9CA3AF]">
-            <span className="flex items-center gap-1 truncate">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="truncate">{item.sellerName}</span>
-            </span>
+        <div className="mt-auto pt-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#9CA3AF] min-w-0">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+            <span className="truncate">{item.sellerName}</span>
             {item.isStudentVerified && <VerifiedStudentBadge size="sm" />}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleWhatsAppClick}
               disabled={item.status === 'sold'}
-              className="w-full py-2 px-2.5 rounded-lg border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] hover:border-emerald-600 dark:hover:border-emerald-400 text-[#0F172A] dark:text-[#F3F4F6] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              aria-label="WhatsApp seller"
+              className="h-8 w-8 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] hover:border-emerald-600 dark:hover:border-emerald-400 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>WhatsApp</span>
+              <MessageCircle className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={handleCallClick}
               disabled={item.status === 'sold'}
-              className="w-full py-2 px-2.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              aria-label="Call seller"
+              className="h-8 w-8 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
             >
               <Phone className="w-3.5 h-3.5" />
-              <span>Call</span>
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

@@ -1,22 +1,107 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs } from 'firebase/firestore';
+import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { db } from '../lib/firebase';
 import { Listing } from '../types';
-import { Search, ArrowRight, MapPin } from 'lucide-react';
+import {
+  Search, ArrowRight, ArrowUpRight, MapPin,
+  ChevronRight, Calculator, Users, ShoppingBag,
+  Building2, BookOpen, UtensilsCrossed, GraduationCap
+} from 'lucide-react';
 import { ListingCard } from '../components/ListingCard';
 import { useLocationContext } from '../contexts/LocationContext';
 import { Footer } from '../components/layout/Footer';
 import { ListingsGridSkeleton } from '../components/common/SkeletonLoaders';
 import { SEOHead } from '../components/common/SEOHead';
 import { MEDIA_ASSETS } from '../lib/mediaAssets';
+import {
+  Reveal,
+  StaggerGroup,
+  StaggerItem,
+  AnimatedCounter,
+  EASE_OUT_EXPO,
+  SPRING_SNAPPY,
+} from '../components/ui/MotionPrimitives';
+
+const HERO_CATEGORIES = [
+  { id: '', label: 'All' },
+  { id: 'PG', label: 'PGs' },
+  { id: 'Library', label: 'Libraries' },
+  { id: 'Mess', label: 'Mess' },
+  { id: 'Coaching Institute', label: 'Coaching' },
+];
+
+const STUDENT_HUBS = [
+  {
+    city: 'Kota',
+    state: 'Rajasthan',
+    focus: 'JEE & NEET Preparation',
+    areas: 'Landmark City · Rajiv Gandhi Nagar · Coral Park · Talwandi',
+    avgBudget: '₹6,500 – ₹14,000/mo',
+    count: '350+',
+    summary: 'India’s coaching capital with walkable PG clusters, 24x7 AC study libraries and home-style mess subscriptions.',
+    image: MEDIA_ASSETS.pgRoom,
+  },
+  {
+    city: 'Delhi',
+    state: 'Delhi NCR',
+    focus: 'UPSC, SSC & DU Campuses',
+    areas: 'Mukherjee Nagar · Old Rajinder Nagar · North Campus · Karol Bagh',
+    avgBudget: '₹8,000 – ₹18,000/mo',
+    count: '520+',
+    summary: 'Dense student neighborhoods connected by metro lines, quiet reading halls and verified direct-owner flats.',
+    image: MEDIA_ASSETS.studyLibrary,
+  },
+  {
+    city: 'Patna',
+    state: 'Bihar',
+    focus: 'BPSC, Banking & Railways',
+    areas: 'Boring Road · Kankarbagh · Bazar Samiti · Musallahpur',
+    avgBudget: '₹4,000 – ₹9,500/mo',
+    count: '280+',
+    summary: 'Budget-friendly hostels, dedicated exam libraries and tiffin kitchens trusted by thousands of aspirants.',
+    image: MEDIA_ASSETS.coachingHub,
+  },
+  {
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    focus: 'Engineering & Tech Colleges',
+    areas: 'Koramangala · HSR Layout · BTM Layout · Marathahalli',
+    avgBudget: '₹9,000 – ₹22,000/mo',
+    count: '410+',
+    summary: 'Modern co-living spaces and high-speed Wi-Fi PGs built for college students and tech bootcamp cohorts.',
+    image: MEDIA_ASSETS.heroResidence,
+  },
+  {
+    city: 'Sikar',
+    state: 'Rajasthan',
+    focus: 'Medical & Defence Academies',
+    areas: 'Piprali Road · Nawalgarh Road · Palwas Road',
+    avgBudget: '₹5,000 – ₹11,000/mo',
+    count: '160+',
+    summary: 'Fast-growing study hub with calm residential blocks, disciplined hostels and affordable monthly meal plans.',
+    image: MEDIA_ASSETS.messDining,
+  },
+];
 
 export default function Home() {
   const { userLocation, openLocationModal } = useLocationContext();
   const [allListings, setAllListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [activeHubIndex, setActiveHubIndex] = useState(0);
   const navigate = useNavigate();
+
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroImageY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
+  const heroImageScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+  const heroTextOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25]);
 
   useEffect(() => {
     let isMounted = true;
@@ -30,7 +115,7 @@ export default function Home() {
         );
         const snapshot = await Promise.race([
           getDocs(approvedQ),
-          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Fetch timeout')), 5000))
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Fetch timeout')), 5000)),
         ]);
         if (!isMounted) return;
         const allApproved = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Listing));
@@ -70,367 +155,658 @@ export default function Home() {
       state: {
         query: searchQuery.trim() || undefined,
         city: userLocation?.city || '',
+        category: selectedCategory || undefined,
       },
     });
   };
 
-  const categories = [
-    {
-      name: 'PG',
-      title: 'PGs & Hostels',
-      description: 'Single, twin and triple sharing with Wi-Fi, laundry and meals.',
-      price: 'From ₹4,500/mo',
-      image: MEDIA_ASSETS.pgRoom,
-    },
-    {
-      name: 'Library',
-      title: 'Study Libraries',
-      description: 'Quiet AC reading halls, dedicated desks and personal lockers.',
-      price: 'From ₹799/mo',
-      image: MEDIA_ASSETS.studyLibrary,
-    },
-    {
-      name: 'Mess',
-      title: 'Mess & Tiffin',
-      description: 'Home-style daily veg and non-veg meal subscriptions near hubs.',
-      price: 'From ₹2,400/mo',
-      image: MEDIA_ASSETS.messDining,
-    },
-    {
-      name: 'Coaching Institute',
-      title: 'Coaching Hubs',
-      description: 'Explore stays and libraries around major NEET, JEE and UPSC centers.',
-      price: '20+ hubs',
-      image: MEDIA_ASSETS.coachingHub,
-    },
-  ];
-
-  const studentHubs = [
-    {
-      city: 'Kota',
-      state: 'Rajasthan',
-      focus: 'JEE & NEET',
-      areas: 'Landmark City, Rajiv Gandhi Nagar, Coral Park',
-      count: '350+',
-    },
-    {
-      city: 'Delhi',
-      state: 'NCR',
-      focus: 'UPSC & DU',
-      areas: 'Mukherjee Nagar, North Campus, Karol Bagh',
-      count: '520+',
-    },
-    {
-      city: 'Patna',
-      state: 'Bihar',
-      focus: 'BPSC & Govt Exams',
-      areas: 'Boring Road, Kankarbagh, Bazar Samiti',
-      count: '280+',
-    },
-    {
-      city: 'Bengaluru',
-      state: 'Karnataka',
-      focus: 'Tech & Colleges',
-      areas: 'Koramangala, HSR Layout, BTM Layout',
-      count: '410+',
-    },
-  ];
+  const activeHub = STUDENT_HUBS[activeHubIndex] ?? STUDENT_HUBS[0]!;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
       <SEOHead />
 
-      {/* 1. Split Hero Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
-            <p className="text-xs sm:text-sm font-medium text-[#0F766E] dark:text-[#2DD4BF]">
-              Zero-brokerage student housing network · India
-            </p>
+      {/* 1. Full-Bleed Cinematic Hero with Scroll Parallax + Integrated Search Dock */}
+      <section ref={heroRef} className="relative pt-3 sm:pt-4 px-3 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
+        <div className="relative min-h-[540px] sm:min-h-[600px] lg:min-h-[650px] rounded-[28px] overflow-hidden bg-[#0E1116] flex flex-col justify-between shadow-floating">
+          {/* Parallax Background Image */}
+          <motion.img
+            src={MEDIA_ASSETS.heroResidence}
+            alt="Sunlit modern student study room and residence"
+            style={{ y: heroImageY, scale: heroImageScale }}
+            className="absolute inset-0 w-full h-full object-cover will-change-transform"
+            referrerPolicy="no-referrer"
+          />
 
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.1] text-[#0F172A] dark:text-[#F3F4F6] text-balance">
-              Find trusted student stays, libraries and food.
-            </h1>
+          {/* Refined Editorial Scrim (high contrast, zero neon) */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#081214]/92 via-[#0A1618]/50 to-[#0A1618]/35" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#081214]/70 via-transparent to-transparent" />
 
-            <p className="text-base sm:text-lg text-[#475569] dark:text-[#9CA3AF] leading-relaxed max-w-xl">
-              Compare verified PGs, quiet reading rooms and home-style mess services directly with owners — no broker commission.
-            </p>
+          {/* Top subtle city pill */}
+          <div className="relative z-10 flex items-center justify-between px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8">
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              onClick={openLocationModal}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/20 text-white text-xs font-medium transition-colors cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#5EEAD4]" />
+              <span>{userLocation?.city ? `${userLocation.city}, India` : 'Select your city'}</span>
+              <ChevronRight className="w-3.5 h-3.5 opacity-75" />
+            </motion.button>
 
-            {/* Clean unified search bar */}
-            <form onSubmit={handleSearch} className="pt-1">
-              <div className="flex flex-col sm:flex-row gap-2 p-2 rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] shadow-sm dark:shadow-none focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
-                <div className="relative flex-1 flex items-center">
-                  <Search className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] ml-3 shrink-0" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={`Search PG, library or mess${userLocation?.city ? ` in ${userLocation.city}` : ''}`}
-                    className="w-full bg-transparent px-3 py-2.5 text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] dark:placeholder:text-[#6B7280] outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <span>Search</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </form>
-
-            {/* Quiet inline shortcuts */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF]">
-              <span>Popular:</span>
-              {['Kota', 'Delhi', 'Patna', 'Sikar'].map((city, i) => (
-                <React.Fragment key={city}>
-                  {i > 0 && <span aria-hidden="true">·</span>}
-                  <button
-                    type="button"
-                    onClick={() => navigate('/search', { state: { city } })}
-                    className="text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] font-medium transition-colors cursor-pointer"
-                  >
-                    {city}
-                  </button>
-                </React.Fragment>
-              ))}
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={openLocationModal}
-                className="inline-flex items-center gap-1 text-[#0F766E] dark:text-[#2DD4BF] font-medium hover:underline cursor-pointer"
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                {userLocation?.city || 'Choose city'}
-              </button>
-            </div>
+            <motion.p
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT_EXPO }}
+              className="hidden sm:block text-xs font-medium tracking-[0.14em] uppercase text-white/75"
+            >
+              Zero-Brokerage Network
+            </motion.p>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative h-64 sm:h-80 lg:h-full lg:min-h-[420px] w-full rounded-2xl overflow-hidden border border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D]">
+          {/* Center-Left Editorial Headline & Floating Search Dock */}
+          <motion.div
+            style={{ opacity: heroTextOpacity }}
+            className="relative z-10 px-6 sm:px-10 lg:px-14 pb-7 sm:pb-10 lg:pb-12 pt-16 sm:pt-20 space-y-6 sm:space-y-8"
+          >
+            <div className="max-w-2xl space-y-4">
+              <motion.h1
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+                className="font-display text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-[-0.03em] leading-[1.04] text-white text-balance"
+              >
+                Student living,
+                <br />
+                without the guesswork.
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
+                className="text-base sm:text-lg text-white/80 leading-relaxed max-w-xl"
+              >
+                Discover verified PGs, quiet study libraries, and daily mess plans across India’s top coaching hubs — directly from owners.
+              </motion.p>
+            </div>
+
+            {/* Integrated Multi-Part Floating Search Dock */}
+            <motion.form
+              onSubmit={handleSearch}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.18, ease: EASE_OUT_EXPO }}
+              className="max-w-4xl"
+            >
+              {/* Category Segmented Tabs above Dock */}
+              <div className="inline-flex items-center gap-1 p-1 rounded-t-2xl bg-black/35 backdrop-blur-md border border-b-0 border-white/15 overflow-x-auto max-w-full no-scrollbar">
+                {HERO_CATEGORIES.map((cat) => {
+                  const active = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.label}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`relative px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        active ? 'text-[#0E1116] font-semibold' : 'text-white/80 hover:text-white'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="hero-cat-pill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-xl bg-white"
+                        />
+                      )}
+                      <span className="relative z-10">{cat.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Main Dock Body */}
+              <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 p-2.5 rounded-b-2xl rounded-tr-2xl bg-white dark:bg-[#151921] shadow-floating border border-white/60 dark:border-[#232933]">
+                <button
+                  type="button"
+                  onClick={openLocationModal}
+                  className="flex items-center gap-2.5 px-4 py-3 rounded-xl hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] text-left transition-colors md:w-52 shrink-0 cursor-pointer"
+                >
+                  <MapPin className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#6B7280]">
+                      City
+                    </span>
+                    <span className="block text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] truncate">
+                      {userLocation?.city || 'All Hubs'}
+                    </span>
+                  </div>
+                </button>
+
+                <div className="hidden md:block w-px h-8 bg-[#E5E7EB] dark:bg-[#232933]" />
+
+                <div className="flex-1 flex items-center gap-2.5 px-4 py-2">
+                  <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#6B7280]">
+                      Area or landmark
+                    </span>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Try Landmark City, Mukherjee Nagar, Boring Road..."
+                      className="w-full bg-transparent text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] dark:placeholder:text-[#6B7280] outline-none"
+                    />
+                  </div>
+                </div>
+
+                <motion.button
+                  whileHover={{ scale: 1.015 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={SPRING_SNAPPY}
+                  type="submit"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors cursor-pointer shrink-0"
+                >
+                  <span>Explore</span>
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+              </div>
+            </motion.form>
+          </motion.div>
+        </div>
+
+        {/* Clean Typographic Metric Strip right beneath hero */}
+        <Reveal delay={0.05} className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pt-10 pb-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-b border-[#E5E7EB] dark:border-[#232933] pb-10">
+            <div>
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                <AnimatedCounter value={0} suffix="%" />
+              </p>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                Brokerage fee charged
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                <AnimatedCounter value={20} suffix="+" />
+              </p>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                Major student cities
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                <AnimatedCounter value={1700} suffix="+" />
+              </p>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                Neighborhoods mapped
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
+                Direct
+              </p>
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                Owner calls &amp; in-app chat
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* 2. Asymmetric Bento Grid — Browse Categories */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E] dark:text-[#2DD4BF] mb-2">
+              Curated Essentials
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+              Everything you need to settle in fast.
+            </h2>
+          </div>
+          <Link
+            to="/search"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors shrink-0 group"
+          >
+            <span>Browse all categories</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </Reveal>
+
+        <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5 auto-rows-[240px] lg:auto-rows-[260px]">
+          {/* Flagship Large Bento Card: PGs & Hostels */}
+          <StaggerItem className="md:col-span-2 lg:col-span-6 lg:row-span-2">
+            <Link
+              to="/search?category=PG"
+              className="group relative flex h-full w-full rounded-[24px] overflow-hidden bg-[#151921]"
+            >
               <img
-                src={MEDIA_ASSETS.heroResidence}
-                alt="Sunlit modern student study room and bed"
-                className="w-full h-full object-cover"
+                src={MEDIA_ASSETS.pgRoom}
+                alt="PGs and Hostels"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                 referrerPolicy="no-referrer"
               />
-            </div>
-          </div>
-        </div>
-
-        {/* Full-width 4-column trust strip */}
-        <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-6 border-y border-[#E5E7EB] dark:border-[#232933] py-6">
-          <div>
-            <p className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">0%</p>
-            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Brokerage fee to students</p>
-          </div>
-          <div>
-            <p className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">20+</p>
-            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Major Indian coaching hubs</p>
-          </div>
-          <div>
-            <p className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">Direct</p>
-            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Owner chat &amp; phone details</p>
-          </div>
-          <div>
-            <p className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">Verified</p>
-            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Clear pricing &amp; amenities</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Browse by Category */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-end justify-between gap-4 mb-7">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
-              Browse by category
-            </h2>
-            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-              Everything required to settle into a new student city.
-            </p>
-          </div>
-          <Link
-            to="/search"
-            className="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0"
-          >
-            View all
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.map((cat) => (
-            <Link
-              key={cat.name}
-              to={`/search?category=${encodeURIComponent(cat.name)}`}
-              className="group flex flex-col rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] overflow-hidden transition-all duration-150 hover:border-[#CBD5E1] dark:hover:border-[#323B49] hover:shadow-md dark:hover:shadow-none"
-            >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9] dark:bg-[#1C222D]">
-                <img
-                  src={cat.image}
-                  alt={cat.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                  referrerPolicy="no-referrer"
-                />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/25 to-transparent" />
+              <div className="relative z-10 mt-auto p-6 sm:p-8 flex items-end justify-between w-full gap-4">
+                <div className="space-y-1.5 max-w-md">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5EEAD4]">
+                    <Building2 className="w-3.5 h-3.5" />
+                    From ₹4,500 / month
+                  </span>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    PGs &amp; Hostels
+                  </h3>
+                  <p className="text-sm text-white/80">
+                    Single, twin &amp; triple sharing rooms with Wi-Fi, RO water, and transparent electricity rates.
+                  </p>
+                </div>
+                <span className="h-11 w-11 rounded-full bg-white text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="w-5 h-5" />
+                </span>
               </div>
-              <div className="p-4 flex-1 flex flex-col">
-                <h3 className="font-display text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
-                  {cat.title}
+            </Link>
+          </StaggerItem>
+
+          {/* Wide Right Top Card: Study Libraries */}
+          <StaggerItem className="md:col-span-2 lg:col-span-6">
+            <Link
+              to="/search?category=Library"
+              className="group relative flex h-full w-full rounded-[24px] overflow-hidden bg-[#151921]"
+            >
+              <img
+                src={MEDIA_ASSETS.studyLibrary}
+                alt="Study Libraries"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+              <div className="relative z-10 mt-auto p-6 flex items-end justify-between w-full gap-4">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5EEAD4] mb-1">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    From ₹799 / month
+                  </span>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
+                    Quiet Study Libraries
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/80 mt-0.5">
+                    AC reading halls, dedicated desks &amp; personal lockers.
+                  </p>
+                </div>
+                <span className="h-10 w-10 rounded-full bg-white/95 text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </div>
+            </Link>
+          </StaggerItem>
+
+          {/* Bottom Split 1: Mess & Tiffin */}
+          <StaggerItem className="lg:col-span-3">
+            <Link
+              to="/search?category=Mess"
+              className="group relative flex h-full w-full rounded-[24px] overflow-hidden bg-[#151921]"
+            >
+              <img
+                src={MEDIA_ASSETS.messDining}
+                alt="Mess and Tiffin"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="relative z-10 mt-auto p-5 w-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5EEAD4] mb-1">
+                  <UtensilsCrossed className="w-3 h-3" />
+                  From ₹2,400/mo
+                </span>
+                <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
+                  <span>Mess &amp; Tiffin</span>
+                  <ArrowUpRight className="w-4 h-4 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </h3>
-                <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 line-clamp-2 flex-1">
-                  {cat.description}
-                </p>
-                <p className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] mt-3 tabular-nums">
-                  {cat.price}
-                </p>
               </div>
             </Link>
-          ))}
-        </div>
-      </section>
+          </StaggerItem>
 
-      {/* 3. Featured & Recent Listings */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-end justify-between gap-4 mb-7">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
-              {userLocation?.city ? `Places near ${userLocation.city}` : 'Featured listings'}
-            </h2>
-            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-              Recently listed PGs, libraries and mess services approved on Studolink.
-            </p>
-          </div>
-          <Link
-            to="/search"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0"
-          >
-            Explore all
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        {loading ? (
-          <ListingsGridSkeleton count={3} />
-        ) : featuredListings.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredListings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] p-10 text-center">
-            <h3 className="font-display text-lg font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
-              No listings found yet
-            </h3>
-            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 max-w-md mx-auto">
-              Own a PG, hostel, mess or library? List it for free and reach students directly.
-            </p>
+          {/* Bottom Split 2: Coaching Hubs */}
+          <StaggerItem className="lg:col-span-3">
             <Link
-              to="/add-listing"
-              className="mt-5 inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors"
+              to="/search?category=Coaching%20Institute"
+              className="group relative flex h-full w-full rounded-[24px] overflow-hidden bg-[#151921]"
             >
-              List your property
+              <img
+                src={MEDIA_ASSETS.coachingHub}
+                alt="Coaching Hubs"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="relative z-10 mt-auto p-5 w-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5EEAD4] mb-1">
+                  <GraduationCap className="w-3 h-3" />
+                  20+ hubs
+                </span>
+                <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
+                  <span>Coaching Hubs</span>
+                  <ArrowUpRight className="w-4 h-4 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </h3>
+              </div>
             </Link>
-          </div>
-        )}
+          </StaggerItem>
+        </StaggerGroup>
       </section>
 
-      {/* 4. Major Student Hubs (Clean typographic architectural cards) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex items-end justify-between gap-4 mb-7">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
-              Explore student hubs
-            </h2>
-            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-              Jump straight to popular coaching and university neighborhoods.
+      {/* 3. Featured & Nearby Listings (Horizontal Swipe on Mobile, Clean 3-Col Grid on Desktop) */}
+      <section className="py-12 sm:py-16 bg-white dark:bg-[#11151C] border-y border-[#E5E7EB] dark:border-[#232933]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E] dark:text-[#2DD4BF] mb-2">
+                Handpicked Listings
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+                {userLocation?.city ? `Top stays in ${userLocation.city}` : 'Featured across India'}
+              </h2>
+            </div>
+            <Link
+              to="/search"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors shrink-0 group"
+            >
+              <span>Explore all places</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </Reveal>
+
+          {loading ? (
+            <ListingsGridSkeleton count={3} />
+          ) : featuredListings.length > 0 ? (
+            <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 no-scrollbar">
+              {featuredListings.map((listing, idx) => (
+                <motion.div
+                  key={listing.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{ duration: 0.45, delay: Math.min(idx * 0.06, 0.24), ease: EASE_OUT_EXPO }}
+                  className="w-[84vw] sm:w-[340px] md:w-auto shrink-0 snap-start"
+                >
+                  <ListingCard listing={listing} />
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-[#F8F9FB] dark:bg-[#151921] p-12 text-center">
+              <h3 className="font-display text-lg font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                No approved listings yet
+              </h3>
+              <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 max-w-md mx-auto">
+                Own a PG, hostel, mess or library? Publish it free and connect with students directly.
+              </p>
+              <Link
+                to="/add-listing"
+                className="mt-5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors"
+              >
+                <span>List your property</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Interactive Student Hubs Explorer (Live City Switcher + Crossfading Editorial Preview) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22">
+        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0F766E] dark:text-[#2DD4BF] mb-2">
+              Student Hubs
             </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+              Explore by coaching city.
+            </h2>
           </div>
           <Link
             to="/hubs"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors shrink-0 group"
           >
-            All cities
-            <ArrowRight className="h-4 w-4" />
+            <span>See all hubs</span>
+            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {studentHubs.map((hub) => (
-            <button
-              key={hub.city}
-              type="button"
-              onClick={() => navigate('/search', { state: { city: hub.city } })}
-              className="text-left group rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] p-5 hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors cursor-pointer flex flex-col justify-between min-h-[156px]"
-            >
-              <div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
-                    {hub.city}
-                  </h3>
-                  <span className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+          {/* Interactive City Selector List */}
+          <div className="lg:col-span-5 flex flex-col divide-y divide-[#E5E7EB] dark:divide-[#232933] border-y border-[#E5E7EB] dark:border-[#232933]">
+            {STUDENT_HUBS.map((hub, idx) => {
+              const isActive = idx === activeHubIndex;
+              return (
+                <button
+                  key={hub.city}
+                  type="button"
+                  onMouseEnter={() => setActiveHubIndex(idx)}
+                  onClick={() => setActiveHubIndex(idx)}
+                  className="relative py-5 px-4 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer group"
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="active-hub-bar"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                    />
+                  )}
+                  <div className="pl-2">
+                    <div className="flex items-baseline gap-2.5">
+                      <h3
+                        className={`font-display text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
+                          isActive
+                            ? 'text-[#0F172A] dark:text-[#F3F4F6]'
+                            : 'text-[#64748B] dark:text-[#6B7280] group-hover:text-[#0F172A] dark:group-hover:text-[#F3F4F6]'
+                        }`}
+                      >
+                        {hub.city}
+                      </h3>
+                      <span className="text-xs text-[#64748B] dark:text-[#6B7280]">
+                        {hub.state}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-xs mt-1 transition-colors ${
+                        isActive ? 'text-[#0F766E] dark:text-[#2DD4BF] font-medium' : 'text-[#64748B] dark:text-[#6B7280]'
+                      }`}
+                    >
+                      {hub.focus}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`text-sm font-semibold tabular-nums transition-colors ${
+                      isActive ? 'text-[#0F172A] dark:text-[#F3F4F6]' : 'text-[#94A3B8] dark:text-[#6B7280]'
+                    }`}
+                  >
                     {hub.count}
                   </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Live Crossfading Visual Preview Panel */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeHub.city}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+                className="relative h-full min-h-[380px] sm:min-h-[420px] rounded-[24px] overflow-hidden bg-[#151921] shadow-elevated flex flex-col justify-end"
+              >
+                <img
+                  src={activeHub.image}
+                  alt={`${activeHub.city} student housing`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
+
+                <div className="relative z-10 p-6 sm:p-8 lg:p-10 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-[#5EEAD4] uppercase tracking-wider">
+                        {activeHub.state} · {activeHub.count} listings
+                      </p>
+                      <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight mt-0.5">
+                        {activeHub.city}
+                      </h3>
+                    </div>
+                    <span className="text-xs font-medium text-white/90 bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full tabular-nums">
+                      Avg {activeHub.avgBudget}
+                    </span>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed">
+                    {activeHub.summary}
+                  </p>
+
+                  <p className="text-xs text-white/65">
+                    {activeHub.areas}
+                  </p>
+
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => navigate('/search', { state: { city: activeHub.city } })}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0F172A] hover:bg-[#5EEAD4] text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      <span>Explore {activeHub.city}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-0.5">
-                  {hub.state} · {hub.focus}
-                </p>
-              </div>
-              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] mt-5 leading-relaxed">
-                {hub.areas}
-              </p>
-            </button>
-          ))}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
-      {/* 5. Secondary Spotlight: Marketplace & Planning Tools */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] overflow-hidden">
-          <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
-            <p className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
-              Marketplace · Roommates · Budget Planner
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] text-balance">
-              Save money on books, furniture and monthly living costs.
-            </h2>
-            <p className="text-sm sm:text-base text-[#475569] dark:text-[#9CA3AF] max-w-lg leading-relaxed">
-              Buy second-hand study gear from seniors, estimate your realistic city budget, or match with compatible roommates before moving in.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                to="/marketplace"
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors"
-              >
-                Open Marketplace
-              </Link>
-              <Link
-                to="/budget"
-                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] hover:border-[#CBD5E1] dark:hover:border-[#323B49] text-sm font-semibold transition-colors"
-              >
-                Budget Calculator
-              </Link>
-              <Link
-                to="/roommates"
-                className="inline-flex items-center justify-center px-3 py-2.5 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline"
-              >
-                Find roommates
-              </Link>
+      {/* 5. Deep Teal Editorial Band: Student Ecosystem Tools */}
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pb-16 sm:pb-20">
+        <Reveal>
+          <div className="rounded-[28px] overflow-hidden bg-[#0B2A28] dark:bg-[#112022] text-white grid grid-cols-1 lg:grid-cols-12 border border-[#134E4A]/40">
+            <div className="lg:col-span-7 p-8 sm:p-12 lg:p-16 flex flex-col justify-between gap-10">
+              <div className="space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5EEAD4]">
+                  Student Toolkit
+                </p>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.08] text-balance">
+                  Built for the whole student journey.
+                </h2>
+                <p className="text-sm sm:text-base text-white/75 max-w-lg leading-relaxed">
+                  Beyond finding a room, plan your monthly expenses, buy affordable gear from seniors, and match with compatible flatmates.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Link
+                  to="/marketplace"
+                  className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
+                >
+                  <ShoppingBag className="w-5 h-5 text-[#5EEAD4]" />
+                  <div className="mt-6">
+                    <h3 className="font-display text-base font-semibold flex items-center justify-between">
+                      <span>Marketplace</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </h3>
+                    <p className="text-xs text-white/65 mt-1">Books, cycles &amp; desk gear</p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/roommates"
+                  className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
+                >
+                  <Users className="w-5 h-5 text-[#5EEAD4]" />
+                  <div className="mt-6">
+                    <h3 className="font-display text-base font-semibold flex items-center justify-between">
+                      <span>Roommates</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </h3>
+                    <p className="text-xs text-white/65 mt-1">Verified peer matching</p>
+                  </div>
+                </Link>
+
+                <Link
+                  to="/budget"
+                  className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
+                >
+                  <Calculator className="w-5 h-5 text-[#5EEAD4]" />
+                  <div className="mt-6">
+                    <h3 className="font-display text-base font-semibold flex items-center justify-between">
+                      <span>Budget Plan</span>
+                      <ArrowUpRight className="w-4 h-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </h3>
+                    <p className="text-xs text-white/65 mt-1">Estimate city costs</p>
+                  </div>
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 relative min-h-[280px] lg:min-h-full">
+              <img
+                src={MEDIA_ASSETS.marketplaceEssentials}
+                alt="Student books, lamp and study essentials"
+                loading="lazy"
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#0B2A28]/70 via-transparent to-transparent" />
             </div>
           </div>
+        </Reveal>
+      </section>
 
-          <div className="lg:col-span-5 min-h-[240px] lg:min-h-[320px] bg-[#F1F5F9] dark:bg-[#1C222D]">
-            <img
-              src={MEDIA_ASSETS.marketplaceEssentials}
-              alt="Neatly arranged student textbooks, desk lamp and wooden chair"
-              loading="lazy"
-              className="w-full h-full object-cover"
-              referrerPolicy="no-referrer"
-            />
+      {/* 6. Minimal Editorial 3-Step Flow */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <Reveal>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 border-t border-[#E5E7EB] dark:border-[#232933] pt-14">
+            {[
+              {
+                num: '01',
+                title: 'Search your hub',
+                desc: 'Filter PGs, libraries, and mess plans by neighborhood, monthly rent, and amenities.',
+              },
+              {
+                num: '02',
+                title: 'Connect directly',
+                desc: 'Message or call owners straight from the listing with zero broker interference.',
+              },
+              {
+                num: '03',
+                title: 'Move in prepared',
+                desc: 'Compare costs with the budget planner and pick up used study essentials nearby.',
+              },
+            ].map((step) => (
+              <div key={step.num} className="space-y-3">
+                <span className="font-display text-xs font-semibold tracking-[0.16em] text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
+                  {step.num}
+                </span>
+                <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed max-w-sm">
+                  {step.desc}
+                </p>
+              </div>
+            ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
       <Footer />

@@ -1,7 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Home, Search, ShoppingBag, Plus, User, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserAvatar } from '../common/UserAvatar';
+import { SPRING_SNAPPY } from '../ui/MotionPrimitives';
 
 export function BottomNav() {
   const location = useLocation();
@@ -22,76 +24,89 @@ export function BottomNav() {
   ];
 
   return (
-    <nav
-      aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-50 glass-bottom-nav pb-safe"
-    >
-      <div className="grid grid-cols-5 items-center h-16 px-1">
-        {navItems.map((item) => {
-          const isActive = path === item.path || (item.path !== '/' && path.startsWith(item.path));
-          const Icon = item.icon;
+    <div className="md:hidden fixed bottom-0 inset-x-0 z-50 px-3 pb-3 pt-1 pointer-events-none">
+      <nav
+        aria-label="Mobile navigation"
+        className="pointer-events-auto mx-auto max-w-md rounded-2xl surface-dock shadow-floating px-1.5 py-1.5"
+      >
+        <div className="grid grid-cols-5 items-center">
+          {navItems.map((item) => {
+            const isActive = path === item.path || (item.path !== '/' && path.startsWith(item.path));
+            const Icon = item.icon;
 
-          if (item.isPrimary) {
+            if (item.isPrimary) {
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className="flex flex-col items-center justify-center min-h-[48px] select-none"
+                >
+                  <motion.div
+                    whileTap={{ scale: 0.9 }}
+                    transition={SPRING_SNAPPY}
+                    className="w-11 h-11 rounded-xl bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116] flex items-center justify-center shadow-elevated"
+                  >
+                    <Icon className="h-5 w-5 stroke-[2.4]" />
+                  </motion.div>
+                </Link>
+              );
+            }
+
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className="flex flex-col items-center justify-center h-full min-h-[44px] gap-0.5 select-none active:scale-95 transition-transform"
+                onClick={() => {
+                  if (item.path === '/admin') {
+                    localStorage.setItem('admin_view_mode', 'admin');
+                    window.dispatchEvent(new Event('admin_mode_change'));
+                  }
+                }}
+                className="relative flex flex-col items-center justify-center min-h-[48px] gap-0.5 rounded-xl select-none"
               >
-                <div className="w-8 h-8 rounded-lg bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116] flex items-center justify-center">
-                  <Icon className="h-4 w-4 stroke-[2.5]" />
-                </div>
-                <span className="text-[10px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                  {item.label}
-                </span>
+                {isActive && (
+                  <motion.span
+                    layoutId="mobile-dock-active"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0.5 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/12"
+                  />
+                )}
+                <motion.div
+                  whileTap={{ scale: 0.88 }}
+                  transition={SPRING_SNAPPY}
+                  className="relative z-10 flex flex-col items-center gap-0.5"
+                >
+                  {item.isProfile ? (
+                    <UserAvatar
+                      photoURL={userProfile?.photoURL || currentUser?.photoURL}
+                      name={userProfile?.name || currentUser?.displayName}
+                      email={userProfile?.email || currentUser?.email}
+                      size="xs"
+                    />
+                  ) : (
+                    <Icon
+                      className={`h-[18px] w-[18px] transition-colors ${
+                        isActive
+                          ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                          : 'text-[#64748B] dark:text-[#9CA3AF]'
+                      }`}
+                    />
+                  )}
+                  <span
+                    className={`text-[10px] leading-none transition-colors ${
+                      isActive
+                        ? 'text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
+                        : 'text-[#64748B] dark:text-[#9CA3AF] font-medium'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </motion.div>
               </Link>
             );
-          }
-
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              onClick={() => {
-                if (item.path === '/admin') {
-                  localStorage.setItem('admin_view_mode', 'admin');
-                  window.dispatchEvent(new Event('admin_mode_change'));
-                }
-              }}
-              className="relative flex flex-col items-center justify-center h-full min-h-[44px] gap-0.5 select-none active:scale-95 transition-transform"
-            >
-              {isActive && (
-                <span className="absolute top-0 w-8 h-[2px] bg-[#0F766E] dark:bg-[#2DD4BF] rounded-b-full" />
-              )}
-              {item.isProfile ? (
-                <UserAvatar
-                  photoURL={userProfile?.photoURL || currentUser?.photoURL}
-                  name={userProfile?.name || currentUser?.displayName}
-                  email={userProfile?.email || currentUser?.email}
-                  size="xs"
-                />
-              ) : (
-                <Icon
-                  className={`h-5 w-5 transition-colors ${
-                    isActive
-                      ? 'text-[#0F766E] dark:text-[#2DD4BF]'
-                      : 'text-[#64748B] dark:text-[#9CA3AF]'
-                  }`}
-                />
-              )}
-              <span
-                className={`text-[10px] font-medium transition-colors ${
-                  isActive
-                    ? 'text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
-                    : 'text-[#64748B] dark:text-[#9CA3AF]'
-                }`}
-              >
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+          })}
+        </div>
+      </nav>
+    </div>
   );
 }
