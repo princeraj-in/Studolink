@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown, Search, Check, X } from 'lucide-react';
+import { CaretDown, MagnifyingGlass, Check, X } from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface Option {
@@ -90,11 +90,12 @@ export function SearchableSelect({ options, value, onChange, placeholder, icon, 
               aria-label="Clear selection"
               className="p-1 rounded-md text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
             >
-              <X className="w-3.5 h-3.5" />
+              <X weight="bold" className="w-3.5 h-3.5" />
             </button>
           )}
-          <ChevronDown
-            className={`h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] transition-transform duration-200 ${
+          <CaretDown
+            weight="bold"
+            className={`h-3.5 w-3.5 text-[#64748B] dark:text-[#9CA3AF] transition-transform duration-200 ${
               isOpen ? 'rotate-180 text-[#0F766E] dark:text-[#2DD4BF]' : ''
             }`}
           />
@@ -108,14 +109,14 @@ export function SearchableSelect({ options, value, onChange, placeholder, icon, 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className="absolute z-50 w-full min-w-[260px] sm:min-w-[300px] mt-1.5 bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] rounded-xl shadow-xl overflow-hidden"
+            className="absolute z-50 w-full min-w-[260px] sm:min-w-[300px] mt-1.5 bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#323B49] rounded-2xl shadow-xl overflow-hidden"
           >
-            <div className="p-2.5 border-b border-[#E5E7EB] dark:border-[#232933] relative bg-[#F8F9FB] dark:bg-[#1C222D]/40">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />
+            <div className="p-2.5 border-b border-[#E5E7EB]/70 dark:border-[#232933] relative bg-[#F8F9FB] dark:bg-[#1C222D]/40">
+              <MagnifyingGlass weight="bold" className="absolute left-5.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />
               <input
                 ref={inputRef}
                 type="text"
-                className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] rounded-lg text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors text-sm"
+                className="w-full pl-9 pr-3 py-2 bg-white dark:bg-[#1C222D] border border-[#E5E7EB]/80 dark:border-[#323B49] rounded-full text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors text-sm"
                 placeholder="Type to filter..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -125,7 +126,7 @@ export function SearchableSelect({ options, value, onChange, placeholder, icon, 
 
             <div className="max-h-[300px] overflow-y-auto p-1.5 custom-scrollbar space-y-0.5">
               <div
-                className={`px-3 py-2 rounded-lg cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between text-sm transition-colors ${
                   value === ''
                     ? 'bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
                     : 'text-[#475569] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
@@ -137,7 +138,7 @@ export function SearchableSelect({ options, value, onChange, placeholder, icon, 
                 }}
               >
                 <span>{placeholder}</span>
-                {value === '' && <Check className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
+                {value === '' && <Check weight="bold" className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
               </div>
 
               {Object.entries(groupedOptions).map(([group, opts]) => (
@@ -151,7 +152,7 @@ export function SearchableSelect({ options, value, onChange, placeholder, icon, 
                   {opts.map(option => (
                     <div
                       key={option.value}
-                      className={`px-3 py-2 rounded-lg cursor-pointer flex items-center justify-between text-sm transition-colors ${
+                      className={`px-3 py-2 rounded-xl cursor-pointer flex items-center justify-between text-sm transition-colors ${
                         value === option.value
                           ? 'bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
                           : 'text-[#0F172A] dark:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
@@ -163,7 +164,7 @@ export function SearchableSelect({ options, value, onChange, placeholder, icon, 
                       }}
                     >
                       <span className="truncate">{option.label}</span>
-                      {value === option.value && <Check className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />}
+                      {value === option.value && <Check weight="bold" className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />}
                     </div>
                   ))}
                 </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Settings } from 'lucide-react';
+import { GearSix } from '@phosphor-icons/react';
 import { PersonalPageHeader } from '../components/layout/PersonalPageHeader';
 import AccountSettings from '../components/AccountSettings';
 
@@ -10,7 +10,7 @@ export default function AccountSettingsPage() {
         title="Account Settings"
         subtitle="Manage your student profile, theme appearance, and security credentials"
         badge="Personal Settings"
-        icon={Settings}
+        icon={GearSix}
         exitUrl="/profile"
         backLabel="Profile"
       />

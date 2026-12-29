@@ -148,3 +148,50 @@ export function AnimatedCounter({
     </span>
   );
 }
+
+interface FadeImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+  fallbackSrc?: string;
+}
+
+export function FadeImage({
+  className = '',
+  fallbackSrc,
+  onLoad,
+  onError,
+  src,
+  alt = '',
+  ...props
+}: FadeImageProps) {
+  const [loaded, setLoaded] = useState(false);
+  const [currentSrc, setCurrentSrc] = useState(src);
+
+  useEffect(() => {
+    setCurrentSrc(src);
+    setLoaded(false);
+  }, [src]);
+
+  return (
+    <img
+      {...props}
+      src={currentSrc}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onLoad={(e) => {
+        setLoaded(true);
+        onLoad?.(e);
+      }}
+      onError={(e) => {
+        if (fallbackSrc && currentSrc !== fallbackSrc) {
+          setCurrentSrc(fallbackSrc);
+        } else {
+          setLoaded(true);
+        }
+        onError?.(e);
+      }}
+      className={`${className} transition-opacity duration-500 ease-out ${
+        loaded ? 'opacity-100' : 'opacity-0'
+      }`}
+    />
+  );
+}
+

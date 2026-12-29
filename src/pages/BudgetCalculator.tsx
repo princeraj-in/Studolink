@@ -11,10 +11,27 @@ import { SEOHead } from '../components/common/SEOHead';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
-  Calculator, MapPin, Sparkles, Building2, Utensils,
-  BookOpen, Bike, Shirt, Sliders, Share2, ArrowRight, Lightbulb,
-  CheckCircle2, ShoppingBag, Zap, RotateCcw, Plus, Trash2, Edit3, Coins
-} from 'lucide-react';
+  Calculator,
+  MapPin,
+  Sparkle,
+  Buildings,
+  ForkKnife,
+  BookOpenText,
+  Bicycle,
+  TShirt,
+  SlidersHorizontal,
+  ShareNetwork,
+  ArrowRight,
+  Lightbulb,
+  CheckCircle,
+  Storefront,
+  Lightning,
+  ArrowCounterClockwise,
+  Plus,
+  Trash,
+  PencilSimple,
+  Coins,
+} from '@phosphor-icons/react';
 
 interface CustomExpenseItem {
   id: string;
@@ -209,9 +226,9 @@ export default function BudgetCalculator() {
   const readableFoodPlan = mode === 'manual' ? `Custom Food ₹${manualMess}` : { fullMess3Meals: '3 Meals Full Mess', twoMealsTiffin: '2 Meals Tiffin', selfCooking: 'Self Cooking', budgetThali: 'Basic Thali' }[foodPlan];
   const readableLibShift = mode === 'manual' ? `Custom Library ₹${manualLibrary}` : { twentyFourSevenAC: '24/7 AC Seat', twelveHourShift: '12-Hour Shift', sixHourShift: '6-Hour Shift', none: 'Hostel Study' }[libraryShift];
 
-  const cardCls = 'bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl';
-  const fieldBoxCls = 'p-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors';
-  const numInputCls = 'w-full pl-7 pr-3 py-2 rounded-lg bg-white dark:bg-[#151921] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] tabular-nums';
+  const cardCls = 'bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-3xl';
+  const fieldBoxCls = 'p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors';
+  const numInputCls = 'w-full pl-7 pr-3 py-2 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#2A3240] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] tabular-nums';
 
   return (
     <motion.div
@@ -219,7 +236,7 @@ export default function BudgetCalculator() {
       animate={{ opacity: 1, y: 0 }}
       className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-20 md:pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-24 md:pb-14">
         <SEOHead />
         <PersonalPageHeader
           title="Student Living Budget"
@@ -230,28 +247,28 @@ export default function BudgetCalculator() {
           backLabel="Profile"
         />
 
-        {/* Hero Card */}
-        <div className={`${cardCls} p-5 sm:p-8 mt-5 mb-8`}>
+        {/* Hero Section */}
+        <div className={`${cardCls} p-6 sm:p-8 mt-6 mb-8`}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] uppercase tracking-wider mb-2">
-                <Calculator className="w-3.5 h-3.5" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] uppercase tracking-[0.12em] mb-2">
+                <Calculator className="w-3.5 h-3.5" weight="duotone" />
                 <span>मासिक खर्च कैलकुलेटर</span>
               </div>
               <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
-                Plan Your Monthly Expenses
+                Plan your monthly expenses
               </h1>
-              <p className="text-[#475569] dark:text-[#9CA3AF] text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
+              <p className="text-[#64748B] dark:text-[#9CA3AF] text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
                 Enter your exact numbers manually or use guided estimates for room, mess, library pass, electricity, and custom expenses across Indian study hubs.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
             >
-              <Share2 className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-              <span>Share with Parents</span>
+              <ShareNetwork className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
+              <span>Share with parents</span>
             </button>
           </div>
 
@@ -276,10 +293,10 @@ export default function BudgetCalculator() {
                 <button
                   key={hub}
                   onClick={() => setSelectedCity(hub)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     selectedCity.toLowerCase() === hub.toLowerCase()
-                      ? 'bg-[#0F766E] border-[#0F766E] text-white dark:bg-[#2DD4BF] dark:border-[#2DD4BF] dark:text-[#0E1116]'
-                      : 'bg-[#F8F9FB] border-[#E5E7EB] text-[#475569] hover:border-[#CBD5E1] dark:bg-[#1C222D] dark:border-[#232933] dark:text-[#9CA3AF]'
+                      ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#0E1116]'
+                      : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] dark:bg-[#1C222D] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
                   }`}
                 >
                   {hub}
@@ -306,35 +323,47 @@ export default function BudgetCalculator() {
                 <button
                   type="button"
                   onClick={() => setIsShareModalOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  <ShareNetwork className="w-3.5 h-3.5" weight="duotone" />
                   <span>Share</span>
                 </button>
               </div>
 
-              {/* Mode Switcher */}
-              <div className="flex items-center p-1 rounded-xl bg-[#F1F5F9] dark:bg-[#0E1116] border border-[#E5E7EB] dark:border-[#232933] mb-6 gap-1">
+              {/* Animated Mode Switcher */}
+              <div className="flex items-center p-1 rounded-full bg-[#F1F5F9] dark:bg-[#0E1116] mb-6 gap-1">
                 {[
-                  { id: 'manual', label: 'Manual', extra: 'Entry', icon: Edit3 },
-                  { id: 'custom', label: 'Guided', extra: 'Mode', icon: Sliders },
-                  { id: 'autofit', label: 'Auto-Fit', extra: '', icon: Sparkles },
-                ].map(({ id, label, extra, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setMode(id as any)}
-                    className={`flex-1 py-2 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
-                      mode === id
-                        ? 'bg-white dark:bg-[#1C222D] text-[#0F766E] dark:text-[#2DD4BF] shadow-xs'
-                        : 'text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{label}</span>
-                    {extra && <span className="hidden sm:inline">{extra}</span>}
-                  </button>
-                ))}
+                  { id: 'manual', label: 'Manual', extra: 'Entry', icon: PencilSimple },
+                  { id: 'custom', label: 'Guided', extra: 'Mode', icon: SlidersHorizontal },
+                  { id: 'autofit', label: 'Auto-Fit', extra: '', icon: Sparkle },
+                ].map(({ id, label, extra, icon: Icon }) => {
+                  const active = mode === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setMode(id as any)}
+                      className={`relative flex-1 py-2 px-2 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                        active
+                          ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                          : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="budget-mode-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-white dark:bg-[#1C222D] shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <Icon className="w-3.5 h-3.5 shrink-0" weight={active ? 'fill' : 'regular'} />
+                        <span>{label}</span>
+                        {extra && <span className="hidden sm:inline">{extra}</span>}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* MODE 1: MANUAL */}
@@ -349,36 +378,36 @@ export default function BudgetCalculator() {
                       <button
                         type="button"
                         onClick={prefillWithCityAverage}
-                        className="px-3 py-1.5 rounded-lg bg-[#0F766E]/10 hover:bg-[#0F766E]/15 dark:bg-[#2DD4BF]/10 dark:hover:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[#0F766E]/10 hover:bg-[#0F766E]/15 dark:bg-[#2DD4BF]/12 dark:hover:bg-[#2DD4BF]/20 text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
-                        <Zap className="w-3.5 h-3.5" />
+                        <Lightning className="w-3.5 h-3.5" weight="fill" />
                         <span>Prefill {selectedCity} Avg</span>
                       </button>
                       <button
                         type="button"
                         onClick={resetAllManual}
-                        className="p-1.5 rounded-lg bg-[#F1F5F9] hover:bg-[#E5E7EB] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] cursor-pointer"
+                        className="w-8 h-8 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] flex items-center justify-center cursor-pointer"
                         title="Reset all fields to 0"
                       >
-                        <RotateCcw className="w-4 h-4" />
+                        <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
                       </button>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {[
-                      { label: 'Room / PG Rent', icon: Building2, val: manualRent, set: setManualRent, step: 100 },
-                      { label: 'Electricity & AC', icon: Zap, val: manualElectricity, set: setManualElectricity, step: 50 },
-                      { label: 'Mess / Tiffin / Food', icon: Utensils, val: manualMess, set: setManualMess, step: 100 },
-                      { label: 'Study Library', icon: BookOpen, val: manualLibrary, set: setManualLibrary, step: 50 },
-                      { label: 'Commute / Auto', icon: Bike, val: manualCommute, set: setManualCommute, step: 50 },
-                      { label: 'Laundry', icon: Shirt, val: manualLaundry, set: setManualLaundry, step: 50 },
+                      { label: 'Room / PG Rent', icon: Buildings, val: manualRent, set: setManualRent, step: 100 },
+                      { label: 'Electricity & AC', icon: Lightning, val: manualElectricity, set: setManualElectricity, step: 50 },
+                      { label: 'Mess / Tiffin / Food', icon: ForkKnife, val: manualMess, set: setManualMess, step: 100 },
+                      { label: 'Study Library', icon: BookOpenText, val: manualLibrary, set: setManualLibrary, step: 50 },
+                      { label: 'Commute / Auto', icon: Bicycle, val: manualCommute, set: setManualCommute, step: 50 },
+                      { label: 'Laundry', icon: TShirt, val: manualLaundry, set: setManualLaundry, step: 50 },
                       { label: 'Books / Test Series', icon: Coins, val: manualCoaching, set: setManualCoaching, step: 100 },
-                      { label: 'Snacks & Pocket Buffer', icon: Sparkles, val: manualPersonal, set: setManualPersonal, step: 50 },
+                      { label: 'Snacks & Pocket Buffer', icon: Sparkle, val: manualPersonal, set: setManualPersonal, step: 50 },
                     ].map(({ label, icon: Icon, val, set, step }) => (
                       <div key={label} className={fieldBoxCls}>
                         <label className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5 mb-2">
-                          <Icon className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                          <Icon className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
                           <span>{label}</span>
                         </label>
                         <div className="relative">
@@ -463,7 +492,7 @@ export default function BudgetCalculator() {
                                 className="p-1 text-[#64748B] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                                 title="Delete custom item"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash className="w-3.5 h-3.5" weight="bold" />
                               </button>
                             </div>
                           </div>
@@ -480,7 +509,7 @@ export default function BudgetCalculator() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#9CA3AF] flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        <Buildings className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
                         <span>1. Room Type</span>
                       </label>
                       <span className="text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">₹{benchmark.rentRanges[roomType].toLocaleString('en-IN')}/mo</span>
@@ -515,7 +544,7 @@ export default function BudgetCalculator() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#9CA3AF] flex items-center gap-1.5">
-                        <Utensils className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        <ForkKnife className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
                         <span>2. Mess & Daily Meals</span>
                       </label>
                       <span className="text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">₹{benchmark.messRanges[foodPlan].toLocaleString('en-IN')}/mo</span>
@@ -549,7 +578,7 @@ export default function BudgetCalculator() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#9CA3AF] flex items-center gap-1.5">
-                        <BookOpen className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        <BookOpenText className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
                         <span>3. Self-Study Library Pass</span>
                       </label>
                       <span className="text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">₹{benchmark.libraryRanges[libraryShift].toLocaleString('en-IN')}/mo</span>
@@ -583,7 +612,7 @@ export default function BudgetCalculator() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#9CA3AF] flex items-center gap-1.5">
-                        <Bike className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        <Bicycle className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
                         <span>4. Daily Commute</span>
                       </label>
                       <span className="text-xs font-bold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">₹{benchmark.commuteRanges[commuteMode].toLocaleString('en-IN')}/mo</span>
@@ -617,7 +646,7 @@ export default function BudgetCalculator() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#9CA3AF] flex items-center gap-1.5 mb-2">
-                        <Shirt className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        <TShirt className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
                         <span>5. Laundry Plan</span>
                       </label>
                       <select
@@ -743,31 +772,31 @@ export default function BudgetCalculator() {
 
               <Link
                 to={`/search?city=${encodeURIComponent(selectedCity)}`}
-                className="mt-5 w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center justify-center gap-2 transition-colors tabular-nums"
+                className="mt-5 w-full py-3 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center justify-center gap-2 transition-colors tabular-nums"
               >
-                <span>Find PGs & Mess under ₹{totalCalculated.toLocaleString('en-IN')}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Find PGs &amp; Mess under ₹{totalCalculated.toLocaleString('en-IN')}</span>
+                <ArrowRight className="w-4 h-4" weight="bold" />
               </Link>
             </div>
 
             <div className={`${cardCls} p-6`}>
               <div className="flex items-center gap-2 mb-3">
-                <Lightbulb className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">Saving Tips in {selectedCity}</h3>
+                <Lightbulb className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
+                <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">Saving tips in {selectedCity}</h3>
               </div>
               <p className="text-xs text-[#475569] dark:text-[#9CA3AF] mb-4 leading-relaxed">{benchmark.description}</p>
               <ul className="space-y-2.5 text-xs text-[#475569] dark:text-[#9CA3AF]">
                 {benchmark.savingTips.map((tip, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" weight="fill" />
                     <span>{tip}</span>
                   </li>
                 ))}
               </ul>
               <div className="mt-4 pt-4 border-t border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1.5 text-[#64748B] dark:text-[#9CA3AF]">
-                  <ShoppingBag className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                  Save on books & coolers
+                  <Storefront className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
+                  Save on books &amp; coolers
                 </span>
                 <Link to="/marketplace" className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline">
                   Marketplace &rarr;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@phosphor-icons/react";
 import { Button } from "./button";
 import { cn } from "../../../lib/utils";
 
@@ -33,9 +33,9 @@ export const CopyButton = ({ value, className, size = "icon-xs", ...props }: Cop
       {...props}
     >
       {copied ? (
-        <Check className="text-emerald-400" aria-hidden />
+        <Check weight="bold" className="text-emerald-500" aria-hidden />
       ) : (
-        <Copy aria-hidden />
+        <Copy weight="duotone" aria-hidden />
       )}
     </Button>
   );

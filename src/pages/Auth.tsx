@@ -17,11 +17,20 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { Role } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
-import { 
-  Eye, EyeOff, Lock, User, AlertCircle, Phone, 
-  Building2, MapPin, Briefcase, Github, ExternalLink, 
-  Copy, Check, ShieldAlert, KeyRound, X, RefreshCw, CheckCircle2
-} from 'lucide-react';
+import {
+  Eye,
+  EyeSlash,
+  User,
+  WarningCircle,
+  Buildings,
+  GithubLogo,
+  ArrowSquareOut,
+  ShieldWarning,
+  Key,
+  X,
+  ArrowsClockwise,
+  CheckCircle,
+} from '@phosphor-icons/react';
 import { CATEGORIES, STATE_CITIES } from '../lib/constants';
 import { toast } from 'sonner';
 import { useAuth } from '../contexts/AuthContext';
@@ -551,10 +560,10 @@ export default function Auth() {
           {domainError && (
             <div className="p-3 mb-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 text-xs space-y-2 text-left">
               <div className="flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <ShieldWarning weight="duotone" className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="flex-1 font-medium">{domainError.message}</div>
                 <button type="button" onClick={() => setDomainError(null)} className="text-gray-400 hover:text-gray-600">
-                  <X className="w-3.5 h-3.5" />
+                  <X weight="bold" className="w-3.5 h-3.5" />
                 </button>
               </div>
               {domainError.consoleUrl && (
@@ -565,7 +574,7 @@ export default function Auth() {
                   className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 underline"
                 >
                   <span>Open Firebase Settings</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ArrowSquareOut weight="bold" className="w-3 h-3" />
                 </a>
               )}
             </div>
@@ -609,7 +618,7 @@ export default function Auth() {
                 }}
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                {showPassword ? <EyeSlash weight="duotone" size={16} /> : <Eye weight="duotone" size={16} />}
               </button>
             </div>
           </label>
@@ -660,7 +669,7 @@ export default function Auth() {
             onClick={loginWithGithub}
             disabled={loading}
           >
-            <Github size={16} />
+            <GithubLogo weight="fill" size={16} />
             <span>Continue with GitHub</span>
           </button>
 
@@ -777,7 +786,7 @@ export default function Auth() {
                   }}
                   title={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  {showPassword ? <EyeSlash weight="duotone" size={16} /> : <Eye weight="duotone" size={16} />}
                 </button>
               </div>
             </label>
@@ -895,7 +904,7 @@ export default function Auth() {
               onClick={loginWithGithub}
               disabled={loading}
             >
-              <Github size={16} />
+              <GithubLogo weight="fill" size={16} />
               <span>Join with GitHub</span>
             </button>
 
@@ -928,18 +937,18 @@ export default function Auth() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-8 shadow-xl z-10 text-center"
+              className="relative w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#232933] rounded-3xl p-8 shadow-2xl z-10 text-center"
             >
-              <h3 className="text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2">Select Your Role</h3>
+              <h3 className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2">Select Your Role</h3>
               <p className="text-[#475569] dark:text-[#9CA3AF] text-xs mb-6">Choose how you plan to use Studolink</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => handleRoleSelection('user')}
-                  className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
+                  className="p-5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
                 >
-                  <User className="w-7 h-7 text-[#0F766E] dark:text-[#2DD4BF] mb-2 group-hover:scale-105 transition-transform" />
+                  <User weight="duotone" className="w-7 h-7 text-[#0F766E] dark:text-[#2DD4BF] mb-2 group-hover:scale-105 transition-transform" />
                   <div className="font-bold text-[#0F172A] dark:text-[#F3F4F6] text-sm">User (Student / Aspirant)</div>
                   <div className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-1">Search PGs, mess, libraries & marketplace</div>
                 </button>
@@ -947,9 +956,9 @@ export default function Auth() {
                 <button
                   type="button"
                   onClick={() => handleRoleSelection('contributor')}
-                  className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
+                  className="p-5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
                 >
-                  <Building2 className="w-7 h-7 text-[#0F766E] dark:text-[#2DD4BF] mb-2 group-hover:scale-105 transition-transform" />
+                  <Buildings weight="duotone" className="w-7 h-7 text-[#0F766E] dark:text-[#2DD4BF] mb-2 group-hover:scale-105 transition-transform" />
                   <div className="font-bold text-[#0F172A] dark:text-[#F3F4F6] text-sm">Contributor (Business / Service Owner)</div>
                   <div className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-1">List PGs, mess, libraries, coaching & services</div>
                 </button>
@@ -984,11 +993,11 @@ export default function Auth() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-8 shadow-xl z-10"
+              className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#232933] rounded-3xl p-8 shadow-2xl z-10"
             >
               <div className="text-center mb-6">
-                <AlertCircle className="w-10 h-10 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-3" />
-                <h3 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Link Existing Account</h3>
+                <WarningCircle weight="duotone" className="w-10 h-10 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-3" />
+                <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Link Existing Account</h3>
                 <p className="text-[#475569] dark:text-[#9CA3AF] text-xs mt-1">
                   An account with <strong>{linkEmail}</strong> already exists. Please verify your identity to link accounts.
                 </p>
@@ -1004,13 +1013,13 @@ export default function Auth() {
                       onChange={(e) => setLinkPassword(e.target.value)}
                       placeholder="••••••••"
                       required
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                      className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent text-[#0F172A] dark:text-[#F3F4F6] text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs transition-colors cursor-pointer"
+                    className="w-full py-3 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs transition-colors cursor-pointer"
                   >
                     {loading ? 'Linking...' : 'Verify & Link Account'}
                   </button>
@@ -1020,7 +1029,7 @@ export default function Auth() {
                   type="button"
                   onClick={() => handleLinkAccount()}
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 rounded-full bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <GoogleIcon />
                   <span>Verify with Google</span>
@@ -1061,18 +1070,18 @@ export default function Auth() {
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-8 shadow-xl z-10"
+              className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#232933] rounded-3xl p-8 shadow-2xl z-10"
             >
               {forgotSuccess ? (
                 <div className="text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="w-8 h-8" />
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
+                    <CheckCircle weight="duotone" className="w-8 h-8" />
                   </div>
-                  <h3 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Reset Link Sent</h3>
+                  <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Reset Link Sent</h3>
                   <p className="text-[#475569] dark:text-[#9CA3AF] text-xs">
                     Password reset link email bhej diya gaya hai to <strong className="text-[#0F766E] dark:text-[#2DD4BF]">{forgotEmail}</strong>.
                   </p>
-                  <div className="p-3 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] text-left text-xs text-[#475569] dark:text-[#9CA3AF] space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] text-left text-xs text-[#475569] dark:text-[#9CA3AF] space-y-1">
                     <p>• Apna <strong>Inbox</strong> aur <strong>Spam</strong> folder check karein.</p>
                     <p>• Email link par click karke naya password set karein.</p>
                   </div>
@@ -1082,7 +1091,7 @@ export default function Auth() {
                       setShowForgotModal(false);
                       setForgotSuccess(false);
                     }}
-                    className="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs cursor-pointer"
+                    className="w-full py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs cursor-pointer"
                   >
                     Back to Login
                   </button>
@@ -1090,15 +1099,15 @@ export default function Auth() {
               ) : (
                 <>
                   <div className="text-center mb-6">
-                    <KeyRound className="w-10 h-10 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-2" />
-                    <h3 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Reset Password</h3>
+                    <Key weight="duotone" className="w-10 h-10 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-2" />
+                    <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Reset Password</h3>
                     <p className="text-[#475569] dark:text-[#9CA3AF] text-xs mt-1">
                       Enter your email address to receive password reset instructions.
                     </p>
                   </div>
 
                   {forgotNotice && (
-                    <div className="mb-4 p-3 rounded-xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/30 text-teal-900 dark:text-teal-200 text-xs">
+                    <div className="mb-4 p-3 rounded-2xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/30 text-teal-900 dark:text-teal-200 text-xs">
                       {forgotNotice}
                     </div>
                   )}
@@ -1112,17 +1121,17 @@ export default function Auth() {
                         placeholder="you@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                        className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent text-[#0F172A] dark:text-[#F3F4F6] text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={forgotLoading}
-                      className="w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {forgotLoading ? (
                         <>
-                          <RefreshCw className="w-4 h-4 animate-spin" />
+                          <ArrowsClockwise weight="bold" className="w-4 h-4 animate-spin" />
                           <span>Sending Link...</span>
                         </>
                       ) : (

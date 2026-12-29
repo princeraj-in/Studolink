@@ -3,7 +3,14 @@ import { collection, query, getDocs, where } from 'firebase/firestore';
 import { motion } from 'motion/react';
 import { db } from '../lib/firebase';
 import { Listing } from '../types';
-import { Search as SearchIcon, MapPin, X, Navigation, Loader2, SlidersHorizontal } from 'lucide-react';
+import {
+  MagnifyingGlass,
+  MapPin,
+  X,
+  NavigationArrow,
+  CircleNotch,
+  SlidersHorizontal,
+} from '@phosphor-icons/react';
 import { useLocation, Link } from 'react-router-dom';
 import { ListingCard } from '../components/ListingCard';
 import { useLocationContext } from '../contexts/LocationContext';
@@ -122,7 +129,7 @@ export default function Search() {
             {/* Integrated Airbnb-Style Pill Search Bar */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl sm:rounded-full bg-[#F8F9FB] dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] shadow-xs w-full lg:w-auto lg:min-w-[540px]">
               <div className="relative flex-1 flex items-center px-3">
-                <SearchIcon className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] shrink-0 mr-2" />
+                <MagnifyingGlass size={16} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF] shrink-0 mr-2" />
                 <input
                   type="text"
                   placeholder="Area, PG or library name..."
@@ -137,7 +144,7 @@ export default function Search() {
                     className="text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] cursor-pointer p-1"
                     aria-label="Clear search"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X size={14} weight="bold" />
                   </button>
                 )}
               </div>
@@ -165,11 +172,11 @@ export default function Search() {
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl sm:rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {isLoadingLocation ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <CircleNotch size={14} weight="bold" className="animate-spin" />
                 ) : !userLocation ? (
-                  <Navigation className="w-3.5 h-3.5" />
+                  <NavigationArrow size={14} weight="fill" />
                 ) : (
-                  <MapPin className="w-3.5 h-3.5" />
+                  <MapPin size={14} weight="fill" />
                 )}
                 <span>{!userLocation ? 'Near me' : 'City'}</span>
               </button>
@@ -206,7 +213,7 @@ export default function Search() {
             </div>
 
             <div className="hidden md:flex items-center gap-2 pb-2 shrink-0">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF]" />
+              <SlidersHorizontal size={15} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
@@ -262,10 +269,8 @@ export default function Search() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-14 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-4">
-              <SearchIcon className="h-5 w-5" />
-            </div>
+          <div className="py-20 text-center">
+            <MagnifyingGlass size={36} weight="duotone" className="text-[#94A3B8] dark:text-[#6B7280] mx-auto mb-3" />
             <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">
               {selectedCity ? `No listings in ${selectedCity} yet` : 'No matching places found'}
             </h3>

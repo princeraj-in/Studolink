@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import {
-  X, MessageCircle, Copy, Check, Share2, Download
-} from 'lucide-react';
+  X,
+  WhatsappLogo,
+  Copy,
+  Check,
+  ShareNetwork,
+  DownloadSimple,
+} from '@phosphor-icons/react';
 import { BudgetCategoryItem } from './BudgetChart';
 import { APP_CONFIG } from '../../lib/appConfig';
 
@@ -29,9 +34,9 @@ export const BudgetShareModal: React.FC<BudgetShareModalProps> = ({
 
   if (!isOpen) return null;
 
-  const activeItems = items.filter(i => i.amount > 0);
+  const activeItems = items.filter((i) => i.amount > 0);
   const lines = activeItems
-    .map(i => `• ${i.name}: ₹${i.amount.toLocaleString('en-IN')} (${i.percentage}%)`)
+    .map((i) => `• ${i.name}: ₹${i.amount.toLocaleString('en-IN')} (${i.percentage}%)`)
     .join('\n');
 
   const shareText = `🎓 *Student Monthly Budget Plan for ${city}*
@@ -53,14 +58,20 @@ ${lines}
 
   const handleWhatsAppShare = () => {
     const encoded = encodeURIComponent(shareText);
-    window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+    const link = document.createElement('a');
+    link.href = `https://api.whatsapp.com/send?text=${encoded}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const generatePrintableHtml = () => {
     const dateStr = new Date().toLocaleDateString('en-IN', {
       day: 'numeric',
       month: 'long',
-      year: 'numeric'
+      year: 'numeric',
     });
 
     return `<!DOCTYPE html>
@@ -170,13 +181,17 @@ ${lines}
         </tr>
       </thead>
       <tbody>
-        ${activeItems.map(item => `
+        ${activeItems
+          .map(
+            (item) => `
           <tr>
             <td><strong>${item.name}</strong></td>
             <td class="amount-col">₹${item.amount.toLocaleString('en-IN')}</td>
             <td class="percent-col">${item.percentage}%</td>
           </tr>
-        `).join('')}
+        `
+          )
+          .join('')}
         <tr class="total-row">
           <td>TOTAL MONTHLY ESTIMATE</td>
           <td class="amount-col">₹${totalMonthly.toLocaleString('en-IN')}</td>
@@ -215,19 +230,19 @@ ${lines}
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-sm">
-      <div className="relative w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 sm:p-7 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50 dark:bg-black/70 backdrop-blur-sm">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-3xl p-6 sm:p-7 shadow-2xl">
         <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#232933] mb-5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
-              <Share2 className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
+              <ShareNetwork className="w-5 h-5" weight="duotone" />
             </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-                Share & Save Budget
+              <h3 className="font-display text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
+                Share budget
               </h3>
               <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
-                Send to parents or download statement
+                Send to parents or save statement
               </p>
             </div>
           </div>
@@ -235,32 +250,35 @@ ${lines}
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" weight="bold" />
           </button>
         </div>
 
-        <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] mb-5 space-y-3">
+        <div className="p-4 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] mb-5 space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold uppercase text-[#0F766E] dark:text-[#2DD4BF] tracking-wider">
-              Monthly Estimate · {city}
+            <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              {city} · Monthly estimate
             </span>
-            <span className="text-[#64748B] dark:text-[#9CA3AF]">Studolink</span>
+            <span className="text-[#94A3B8]">Studolink</span>
           </div>
 
           <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+            <span className="font-display text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
               ₹{totalMonthly.toLocaleString('en-IN')}
             </span>
             <span className="text-xs text-[#64748B] dark:text-[#9CA3AF]">/ month</span>
           </div>
 
-          <div className="space-y-1.5 pt-2.5 border-t border-[#E5E7EB] dark:border-[#232933] text-xs max-h-48 overflow-y-auto pr-1">
-            {activeItems.map(item => (
+          <div className="space-y-1.5 pt-3 border-t border-[#E5E7EB] dark:border-[#2A3240] text-xs max-h-48 overflow-y-auto pr-1">
+            {activeItems.map((item) => (
               <div key={item.id} className="flex justify-between text-[#475569] dark:text-[#9CA3AF]">
                 <span className="flex items-center gap-2 truncate pr-2">
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: item.color }}
+                  />
                   <span className="truncate">{item.name}</span>
                 </span>
                 <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] shrink-0 tabular-nums">
@@ -275,17 +293,17 @@ ${lines}
           <button
             type="button"
             onClick={handleDownload}
-            className="w-full py-3 px-4 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-3 px-4 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             {isDownloaded ? (
               <>
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4" weight="bold" />
                 <span>Downloaded</span>
               </>
             ) : (
               <>
-                <Download className="w-4 h-4" />
-                <span>Download Statement</span>
+                <DownloadSimple className="w-4 h-4" weight="bold" />
+                <span>Download statement</span>
               </>
             )}
           </button>
@@ -294,26 +312,26 @@ ${lines}
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>Share on WhatsApp</span>
+              <WhatsappLogo className="w-4 h-4" weight="fill" />
+              <span>WhatsApp</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopy}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E2E8F0] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" weight="bold" />
                   <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4" />
-                  <span>Copy Summary</span>
+                  <Copy className="w-4 h-4" weight="bold" />
+                  <span>Copy summary</span>
                 </>
               )}
             </button>

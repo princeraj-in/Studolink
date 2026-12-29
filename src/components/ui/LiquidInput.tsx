@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { cn } from '../../lib/utils';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 
 interface LiquidInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: React.ReactNode;
@@ -53,7 +53,7 @@ export const LiquidInput = React.forwardRef<HTMLInputElement, LiquidInputProps>(
               className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#64748B] hover:text-[#0F172A] dark:text-[#6B7280] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {showPassword ? <EyeSlash weight="duotone" className="h-4 w-4" /> : <Eye weight="duotone" className="h-4 w-4" />}
             </button>
           )}
         </div>

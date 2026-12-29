@@ -1,24 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Building2,
+  Buildings,
   Bed,
-  Utensils,
-  UtensilsCrossed,
+  ForkKnife,
+  CookingPot,
   BookOpen,
-  BookMarked,
+  BookBookmark,
   GraduationCap,
   Briefcase,
-  Dumbbell,
-  Shirt,
-  PenTool,
-  Wifi,
-  Sparkles,
-  Search,
-  ChevronDown,
+  Barbell,
+  TShirt,
+  PenNib,
+  WifiHigh,
+  Sparkle,
+  MagnifyingGlass,
+  CaretDown,
   Check,
   X,
-  Layers
-} from 'lucide-react';
+  Stack,
+} from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CATEGORIES } from '../../lib/constants';
 
@@ -33,14 +33,14 @@ interface CategorySelectProps {
 
 interface CategoryMeta {
   name: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; weight?: 'thin' | 'light' | 'regular' | 'bold' | 'fill' | 'duotone' }>;
   badge?: string;
   description: string;
 }
 
 const CATEGORY_DETAILS: Record<string, Omit<CategoryMeta, 'name'>> = {
   'PG': {
-    icon: Building2,
+    icon: Buildings,
     badge: 'Popular',
     description: 'Single & sharing rooms with food, Wi-Fi & power backup'
   },
@@ -50,12 +50,12 @@ const CATEGORY_DETAILS: Record<string, Omit<CategoryMeta, 'name'>> = {
     description: 'Dedicated student hostels near major coaching hubs'
   },
   'Mess': {
-    icon: Utensils,
+    icon: ForkKnife,
     badge: 'Hygienic',
     description: 'Nutritious daily meal thalis & pure veg kitchens'
   },
   'Tiffin Service': {
-    icon: UtensilsCrossed,
+    icon: CookingPot,
     description: 'Doorstep hot meal tiffin delivery for students'
   },
   'Library': {
@@ -64,7 +64,7 @@ const CATEGORY_DETAILS: Record<string, Omit<CategoryMeta, 'name'>> = {
     description: 'Air-conditioned silent reading halls with personal lockers'
   },
   'Study Room': {
-    icon: BookMarked,
+    icon: BookBookmark,
     description: 'Private quiet study cabins with high-speed internet'
   },
   'Coaching Institute': {
@@ -77,23 +77,23 @@ const CATEGORY_DETAILS: Record<string, Omit<CategoryMeta, 'name'>> = {
     description: 'Quiet collaborative desks, printing & fast broadband'
   },
   'Gym': {
-    icon: Dumbbell,
+    icon: Barbell,
     description: 'Student fitness, strength weights & morning workout zones'
   },
   'Laundry': {
-    icon: Shirt,
+    icon: TShirt,
     description: 'Express wash, dry clean & iron service for students'
   },
   'Stationery Shop': {
-    icon: PenTool,
+    icon: PenNib,
     description: 'Competitive exam books, study notes, xerox & printout'
   },
   'Wifi Service': {
-    icon: Wifi,
+    icon: WifiHigh,
     description: 'High-speed student broadband & fiber connections'
   },
   'Others': {
-    icon: Sparkles,
+    icon: Sparkle,
     description: 'Student moving, medical, groceries & local assistance'
   }
 };
@@ -140,7 +140,7 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
   }, [isOpen]);
 
   const selectedDetails = value ? CATEGORY_DETAILS[value] : null;
-  const SelectedIcon = selectedDetails?.icon || Layers;
+  const SelectedIcon = selectedDetails?.icon || Stack;
 
   const filteredCategories = CATEGORIES.filter(cat => {
     const details = CATEGORY_DETAILS[cat];
@@ -176,7 +176,7 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
                   : 'bg-[#F1F5F9] dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#323B49] text-[#64748B] dark:text-[#9CA3AF]'
               }`}
             >
-              <SelectedIcon className="w-4 h-4" />
+              <SelectedIcon weight="duotone" className="w-4 h-4" />
             </div>
 
             <div className="flex flex-col text-left overflow-hidden">
@@ -202,14 +202,15 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
                   onChange('');
                   setSearch('');
                 }}
-                className="p-1 rounded-md text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
+                className="p-1 rounded-full text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
                 title="Clear Category"
               >
-                <X className="w-4 h-4" />
+                <X weight="bold" className="w-3.5 h-3.5" />
               </button>
             )}
-            <ChevronDown
-              className={`w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] transition-transform duration-200 ${
+            <CaretDown
+              weight="bold"
+              className={`w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF] transition-transform duration-200 ${
                 isOpen ? 'rotate-180 text-[#0F766E] dark:text-[#2DD4BF]' : ''
               }`}
             />
@@ -223,11 +224,11 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={{ duration: 0.16 }}
-              className="absolute z-50 left-0 right-0 sm:left-0 sm:right-auto sm:w-[400px] md:w-[460px] max-w-[calc(100vw-32px)] mt-2 rounded-2xl overflow-hidden bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] shadow-xl"
+              className="absolute z-50 left-0 right-0 sm:left-0 sm:right-auto sm:w-[400px] md:w-[460px] max-w-[calc(100vw-32px)] mt-2 rounded-3xl overflow-hidden bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#323B49] shadow-2xl"
             >
-              <div className="p-3.5 border-b border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D]/40">
-                <div className="relative flex items-center bg-white dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
-                  <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] ml-3 shrink-0" />
+              <div className="p-3.5 border-b border-[#E5E7EB]/70 dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D]/40">
+                <div className="relative flex items-center bg-white dark:bg-[#1C222D] rounded-full border border-[#E5E7EB]/80 dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
+                  <MagnifyingGlass weight="bold" className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] ml-3.5 shrink-0" />
                   <input
                     ref={inputRef}
                     type="text"
@@ -240,9 +241,9 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearch('')}
-                      className="mr-2.5 p-1 rounded-md text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]"
+                      className="mr-3 p-1 rounded-full text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X weight="bold" className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
@@ -261,10 +262,10 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
                           onChange(active ? '' : catName);
                           handleToggle(false);
                         }}
-                        className={`text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-colors ${
+                        className={`text-[11px] font-medium px-3 py-1 rounded-full border transition-colors ${
                           active
                             ? 'bg-[#0F766E] dark:bg-[#2DD4BF] border-[#0F766E] dark:border-[#2DD4BF] text-white dark:text-[#0E1116]'
-                            : 'bg-white dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF] hover:border-[#CBD5E1] dark:hover:border-[#4B5563]'
+                            : 'bg-white dark:bg-[#1C222D] border-[#E5E7EB]/80 dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF] hover:border-[#CBD5E1] dark:hover:border-[#4B5563]'
                         }`}
                       >
                         {catName}
@@ -282,28 +283,28 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
                     handleToggle(false);
                     setSearch('');
                   }}
-                  className={`w-full p-2.5 rounded-xl border transition-colors text-left flex items-center justify-between ${
+                  className={`w-full p-2.5 rounded-2xl border transition-colors text-left flex items-center justify-between ${
                     !value
                       ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E]/40 dark:border-[#2DD4BF]/40 text-[#0F172A] dark:text-[#F3F4F6]'
                       : 'bg-transparent border-transparent hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] text-[#475569] dark:text-[#9CA3AF]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
-                      <Layers className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
+                      <Stack weight="duotone" className="w-4 h-4" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">All Categories</p>
                       <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">Show all accommodations & services</p>
                     </div>
                   </div>
-                  {!value && <Check className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
+                  {!value && <Check weight="bold" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
                 </button>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                   {filteredCategories.map((cat) => {
                     const details = CATEGORY_DETAILS[cat];
-                    const Icon = details?.icon || Sparkles;
+                    const Icon = details?.icon || Sparkle;
                     const isSelected = value === cat;
 
                     return (
@@ -315,25 +316,25 @@ export const CategorySelect: React.FC<CategorySelectProps> = ({
                           handleToggle(false);
                           setSearch('');
                         }}
-                        className={`p-3 rounded-xl border transition-colors text-left flex flex-col justify-between ${
+                        className={`p-3 rounded-2xl border transition-colors text-left flex flex-col justify-between ${
                           isSelected
                             ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E]/50 dark:border-[#2DD4BF]/50'
-                            : 'bg-[#F8F9FB] dark:bg-[#1C222D]/40 border-[#E5E7EB] dark:border-[#232933] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
+                            : 'bg-[#F8F9FB] dark:bg-[#1C222D]/40 border-transparent hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                               isSelected
                                 ? 'bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116]'
-                                : 'bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F766E] dark:text-[#2DD4BF]'
+                                : 'bg-white dark:bg-[#151921] text-[#0F766E] dark:text-[#2DD4BF]'
                             }`}
                           >
-                            <Icon className="w-4 h-4" />
+                            <Icon weight="duotone" className="w-4 h-4" />
                           </div>
 
                           {isSelected ? (
-                            <Check className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+                            <Check weight="bold" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
                           ) : details?.badge ? (
                             <span className="text-[10px] font-medium text-[#64748B] dark:text-[#9CA3AF]">
                               {details.badge}

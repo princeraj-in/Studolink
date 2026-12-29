@@ -5,10 +5,19 @@ import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { db } from '../lib/firebase';
 import { Listing } from '../types';
 import {
-  Search, ArrowRight, ArrowUpRight, MapPin,
-  ChevronRight, Calculator, Users, ShoppingBag,
-  Building2, BookOpen, UtensilsCrossed, GraduationCap
-} from 'lucide-react';
+  MagnifyingGlass,
+  ArrowRight,
+  ArrowUpRight,
+  MapPin,
+  CaretRight,
+  Calculator,
+  Users,
+  Storefront,
+  Buildings,
+  BookOpen,
+  ForkKnife,
+  GraduationCap,
+} from '@phosphor-icons/react';
 import { ListingCard } from '../components/ListingCard';
 import { useLocationContext } from '../contexts/LocationContext';
 import { Footer } from '../components/layout/Footer';
@@ -192,9 +201,9 @@ export default function Home() {
               onClick={openLocationModal}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/20 text-white text-xs font-medium transition-colors cursor-pointer"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#5EEAD4]" />
+              <MapPin size={14} weight="duotone" className="text-[#5EEAD4]" />
               <span>{userLocation?.city ? `${userLocation.city}, India` : 'Select your city'}</span>
-              <ChevronRight className="w-3.5 h-3.5 opacity-75" />
+              <CaretRight size={13} weight="bold" className="opacity-75" />
             </motion.button>
 
             <motion.p
@@ -275,7 +284,7 @@ export default function Home() {
                   onClick={openLocationModal}
                   className="flex items-center gap-2.5 px-4 py-3 rounded-xl hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] text-left transition-colors md:w-52 shrink-0 cursor-pointer"
                 >
-                  <MapPin className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+                  <MapPin size={17} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
                   <div className="min-w-0">
                     <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#6B7280]">
                       City
@@ -289,7 +298,7 @@ export default function Home() {
                 <div className="hidden md:block w-px h-8 bg-[#E5E7EB] dark:bg-[#232933]" />
 
                 <div className="flex-1 flex items-center gap-2.5 px-4 py-2">
-                  <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] shrink-0" />
+                  <MagnifyingGlass size={17} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF] shrink-0" />
                   <div className="flex-1 min-w-0">
                     <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#6B7280]">
                       Area or landmark
@@ -396,7 +405,7 @@ export default function Home() {
               <div className="relative z-10 mt-auto p-6 sm:p-8 flex items-end justify-between w-full gap-4">
                 <div className="space-y-1.5 max-w-md">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5EEAD4]">
-                    <Building2 className="w-3.5 h-3.5" />
+                    <Buildings size={14} weight="duotone" />
                     From ₹4,500 / month
                   </span>
                   <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
@@ -430,7 +439,7 @@ export default function Home() {
               <div className="relative z-10 mt-auto p-6 flex items-end justify-between w-full gap-4">
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5EEAD4] mb-1">
-                    <BookOpen className="w-3.5 h-3.5" />
+                    <BookOpen size={14} weight="duotone" />
                     From ₹799 / month
                   </span>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
@@ -463,7 +472,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
               <div className="relative z-10 mt-auto p-5 w-full">
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5EEAD4] mb-1">
-                  <UtensilsCrossed className="w-3 h-3" />
+                  <ForkKnife size={13} weight="duotone" />
                   From ₹2,400/mo
                 </span>
                 <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
@@ -490,7 +499,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
               <div className="relative z-10 mt-auto p-5 w-full">
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5EEAD4] mb-1">
-                  <GraduationCap className="w-3 h-3" />
+                  <GraduationCap size={13} weight="duotone" />
                   20+ hubs
                 </span>
                 <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
@@ -542,19 +551,20 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-[#F8F9FB] dark:bg-[#151921] p-12 text-center">
-              <h3 className="font-display text-lg font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+            <div className="py-16 text-center space-y-3">
+              <Buildings size={36} weight="duotone" className="mx-auto text-[#94A3B8] dark:text-[#6B7280]" />
+              <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
                 No approved listings yet
               </h3>
-              <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 max-w-md mx-auto">
+              <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-md mx-auto">
                 Own a PG, hostel, mess or library? Publish it free and connect with students directly.
               </p>
               <Link
                 to="/add-listing"
-                className="mt-5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors"
+                className="mt-3 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors"
               >
                 <span>List your property</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight size={15} weight="bold" />
               </Link>
             </div>
           )}
@@ -718,11 +728,11 @@ export default function Home() {
                   to="/marketplace"
                   className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
                 >
-                  <ShoppingBag className="w-5 h-5 text-[#5EEAD4]" />
+                  <Storefront size={24} weight="duotone" className="text-[#5EEAD4]" />
                   <div className="mt-6">
                     <h3 className="font-display text-base font-semibold flex items-center justify-between">
                       <span>Marketplace</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight size={16} weight="bold" className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </h3>
                     <p className="text-xs text-white/65 mt-1">Books, cycles &amp; desk gear</p>
                   </div>
@@ -732,11 +742,11 @@ export default function Home() {
                   to="/roommates"
                   className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
                 >
-                  <Users className="w-5 h-5 text-[#5EEAD4]" />
+                  <Users size={24} weight="duotone" className="text-[#5EEAD4]" />
                   <div className="mt-6">
                     <h3 className="font-display text-base font-semibold flex items-center justify-between">
                       <span>Roommates</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight size={16} weight="bold" className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </h3>
                     <p className="text-xs text-white/65 mt-1">Verified peer matching</p>
                   </div>
@@ -746,11 +756,11 @@ export default function Home() {
                   to="/budget"
                   className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
                 >
-                  <Calculator className="w-5 h-5 text-[#5EEAD4]" />
+                  <Calculator size={24} weight="duotone" className="text-[#5EEAD4]" />
                   <div className="mt-6">
                     <h3 className="font-display text-base font-semibold flex items-center justify-between">
                       <span>Budget Plan</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight size={16} weight="bold" className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </h3>
                     <p className="text-xs text-white/65 mt-1">Estimate city costs</p>
                   </div>

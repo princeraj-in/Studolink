@@ -2,9 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MarketplaceItem, MarketplacePrivateContact } from '../../types';
 import {
-  X, MapPin, Phone, MessageCircle, ShieldAlert, CheckCircle,
-  Trash2, Calendar, Share2, Check, MessageSquareText, Loader2, ShieldCheck, Lock
-} from 'lucide-react';
+  X,
+  MapPin,
+  Phone,
+  WhatsappLogo,
+  ShieldWarning,
+  SealCheck,
+  Trash,
+  CalendarBlank,
+  ShareNetwork,
+  Check,
+  ChatCircleDots,
+  CircleNotch,
+  ShieldCheck,
+  LockKey,
+} from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { doc, updateDoc, deleteDoc } from 'firebase/firestore';
@@ -13,6 +25,7 @@ import { APP_CONFIG } from '../../lib/appConfig';
 import { getOrCreateConversation } from '../../lib/chatService';
 import { getMarketplaceContactDetails } from '../../lib/marketplaceService';
 import { MEDIA_ASSETS } from '../../lib/mediaAssets';
+import { FadeImage } from '../ui/MotionPrimitives';
 import { toast } from 'sonner';
 import { formatWhatsAppUrl } from '../../lib/utils';
 
@@ -27,7 +40,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
   item,
   onClose,
   onItemUpdated,
-  onItemDeleted
+  onItemDeleted,
 }) => {
   const navigate = useNavigate();
   const { currentUser, userProfile } = useAuth();
@@ -73,11 +86,14 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
       : null;
 
   const phone = contact?.sellerPhone || item.sellerPhone;
-  const whatsapp = contact?.whatsappNumber || contact?.sellerPhone || item.whatsappNumber || item.sellerPhone;
+  const whatsapp =
+    contact?.whatsappNumber || contact?.sellerPhone || item.whatsappNumber || item.sellerPhone;
   const allowWhatsApp =
-    item.allowWhatsApp !== false && (item.contactPreference === 'phone_whatsapp' || !!item.whatsappNumber);
+    item.allowWhatsApp !== false &&
+    (item.contactPreference === 'phone_whatsapp' || !!item.whatsappNumber);
   const allowDirectCall =
-    item.allowDirectCall !== false && (item.contactPreference === 'phone_whatsapp' || !!item.sellerPhone);
+    item.allowDirectCall !== false &&
+    (item.contactPreference === 'phone_whatsapp' || !!item.sellerPhone);
 
   const handleWhatsApp = () => {
     if (!currentUser) {
@@ -92,7 +108,13 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
     }
     const itemUrl = APP_CONFIG.getMarketplaceUrl(item.id);
     const text = `Hi ${item.sellerName}, maine Studolink Student Marketplace (${itemUrl}) par aapka item "${item.title}" dekha. Kya ye abhi available hai?`;
-    window.open(formatWhatsAppUrl(whatsapp, text), '_blank', 'noopener,noreferrer');
+    const link = document.createElement('a');
+    link.href = formatWhatsAppUrl(whatsapp, text);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleShare = () => {
@@ -104,7 +126,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
         .share({
           title: `${item.title} - Studolink Marketplace`,
           text: shareText,
-          url: itemUrl
+          url: itemUrl,
         })
         .catch(() => {
           navigator.clipboard.writeText(itemUrl);
@@ -153,7 +175,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
         {
           uid: item.sellerId,
           name: item.sellerName,
-          role: 'user'
+          role: 'user',
         },
         {
           id: item.id,
@@ -161,7 +183,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
           price: item.price,
           category: item.category,
           image: item.images?.[0] || '',
-          city: item.city
+          city: item.city,
         }
       );
       onClose();
@@ -178,7 +200,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
     if (!item.id || item.id.startsWith('m-')) {
       const updated: MarketplaceItem = {
         ...item,
-        status: item.status === 'available' ? 'sold' : 'available'
+        status: item.status === 'available' ? 'sold' : 'available',
       };
       onItemUpdated?.(updated);
       return;
@@ -188,7 +210,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
       setIsUpdating(true);
       const newStatus = item.status === 'available' ? 'sold' : 'available';
       await updateDoc(doc(db, 'marketplace_items', item.id), {
-        status: newStatus
+        status: newStatus,
       });
       onItemUpdated?.({ ...item, status: newStatus });
     } catch (err) {
@@ -228,33 +250,34 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 bg-[#0F172A]/50 dark:bg-black/70 backdrop-blur-sm"
         />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          className="relative w-full max-w-3xl my-auto z-10 bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] shadow-2xl rounded-2xl overflow-hidden"
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          className="relative w-full max-w-3xl my-auto z-10 bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] shadow-2xl rounded-3xl overflow-hidden"
         >
           <button
             onClick={onClose}
             aria-label="Close details"
-            className="absolute top-3.5 right-3.5 z-20 p-2 rounded-lg bg-[#0F172A]/75 text-white hover:bg-[#0F172A] transition-colors cursor-pointer"
+            className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 dark:bg-[#0E1116]/85 backdrop-blur-md text-[#0F172A] dark:text-[#F3F4F6] flex items-center justify-center shadow-sm hover:scale-105 transition-transform cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" weight="bold" />
           </button>
 
           <div className="max-h-[86vh] overflow-y-auto">
-            <div className="relative aspect-[16/9] w-full bg-[#F1F5F9] dark:bg-[#1C222D]">
-              <img
+            <div className="relative aspect-[16/9] w-full bg-[#EAECEF] dark:bg-[#1C222D]">
+              <FadeImage
                 src={images[activeImageIndex] || images[0]}
                 alt={item.title}
                 className="w-full h-full object-cover"
               />
               {item.status === 'sold' && (
                 <div className="absolute inset-0 bg-[#0F172A]/50 flex items-center justify-center">
-                  <span className="px-4 py-1.5 rounded-lg bg-red-600 text-white text-sm font-bold uppercase tracking-wider">
+                  <span className="px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider">
                     Sold Out
                   </span>
                 </div>
@@ -266,10 +289,10 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                     <button
                       key={idx}
                       onClick={() => setActiveImageIndex(idx)}
-                      className={`h-12 w-16 rounded-lg overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
+                      className={`h-12 w-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                         activeImageIndex === idx
-                          ? 'border-[#0F766E] dark:border-[#2DD4BF]'
-                          : 'border-white/60 opacity-80 hover:opacity-100'
+                          ? 'border-white shadow-md scale-[1.03]'
+                          : 'border-white/50 opacity-75 hover:opacity-100'
                       }`}
                     >
                       <img src={img} alt="" className="w-full h-full object-cover" />
@@ -279,37 +302,37 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
               )}
             </div>
 
-            <div className="p-5 sm:p-7 space-y-6">
+            <div className="p-6 sm:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-[#E5E7EB] dark:border-[#232933]">
                 <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mb-1.5">
-                    <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] uppercase tracking-wider">
+                  <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mb-1.5">
+                    <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] capitalize">
                       {item.category}
                     </span>
-                    <span>·</span>
+                    <span className="mx-1.5 text-[#CBD5E1] dark:text-[#334155]">·</span>
                     <span>{item.condition}</span>
-                  </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] leading-tight">
+                  </p>
+                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] leading-tight">
                     {item.title}
                   </h2>
-                  <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-[#475569] dark:text-[#9CA3AF]">
-                    <span className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" weight="bold" />
                       {item.city}
                       {item.area ? `, ${item.area}` : ''}
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
+                    <span className="flex items-center gap-1">
+                      <CalendarBlank className="w-3.5 h-3.5" weight="duotone" />
                       {new Date(item.createdAt).toLocaleDateString('en-IN', {
                         month: 'short',
-                        day: 'numeric'
+                        day: 'numeric',
                       })}
                     </span>
                   </div>
                 </div>
 
                 <div className="sm:text-right shrink-0">
-                  <div className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
                     {item.price === 0 ? (
                       <span className="text-[#0F766E] dark:text-[#2DD4BF]">Free</span>
                     ) : (
@@ -318,7 +341,7 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                   </div>
                   {item.originalPrice && item.originalPrice > item.price && (
                     <div className="flex items-center sm:justify-end gap-2 text-xs mt-0.5 tabular-nums">
-                      <span className="text-[#64748B] dark:text-[#9CA3AF] line-through">
+                      <span className="text-[#94A3B8] line-through">
                         MRP ₹{item.originalPrice.toLocaleString('en-IN')}
                       </span>
                       <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
@@ -338,23 +361,23 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] flex flex-col justify-between gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="p-5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] flex flex-col justify-between gap-4">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#9CA3AF] uppercase tracking-wider">
-                        Seller Details
+                        Seller
                       </span>
                       {item.contactPreference === 'in_app_chat' && (
                         <span className="inline-flex items-center gap-1 text-[11px] text-[#0F766E] dark:text-[#2DD4BF] font-medium">
-                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <ShieldCheck className="w-3.5 h-3.5" weight="duotone" />
                           Chat protected
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center font-bold text-base shrink-0">
+                      <div className="w-11 h-11 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center font-display font-bold text-base shrink-0">
                         {item.sellerName.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
@@ -362,39 +385,39 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                           {item.sellerName}
                         </h4>
                         <span className="text-xs text-[#0F766E] dark:text-[#2DD4BF] flex items-center gap-1">
-                          <CheckCircle className="w-3.5 h-3.5" /> Verified student
+                          <SealCheck className="w-3.5 h-3.5" weight="fill" /> Verified student
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-2 pt-3 border-t border-[#E5E7EB] dark:border-[#232933]">
+                  <div className="space-y-2 pt-3 border-t border-[#E5E7EB] dark:border-[#2A3240]">
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={handleStartChat}
                         disabled={item.status === 'sold' || startingChat}
-                        className="py-2.5 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                        className="py-2.5 px-3 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                       >
                         {startingChat ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <CircleNotch className="w-3.5 h-3.5 animate-spin" />
                         ) : (
-                          <MessageSquareText className="w-3.5 h-3.5" />
+                          <ChatCircleDots className="w-3.5 h-3.5" weight="fill" />
                         )}
-                        <span>In-App Chat</span>
+                        <span>Message</span>
                       </button>
 
                       <button
                         onClick={handleShare}
-                        className="py-2.5 px-3 rounded-lg bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] border border-[#E5E7EB] dark:border-[#323B49] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="py-2.5 px-3 rounded-full bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         {copiedShare ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" weight="bold" />
                             <span>Copied</span>
                           </>
                         ) : (
                           <>
-                            <Share2 className="w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF]" />
+                            <ShareNetwork className="w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF]" weight="duotone" />
                             <span>Share</span>
                           </>
                         )}
@@ -404,9 +427,9 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                         <button
                           onClick={handleWhatsApp}
                           disabled={item.status === 'sold' || loadingContact}
-                          className="py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                          className="py-2.5 px-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                         >
-                          <MessageCircle className="w-3.5 h-3.5" />
+                          <WhatsappLogo className="w-3.5 h-3.5" weight="fill" />
                           <span>WhatsApp</span>
                         </button>
                       )}
@@ -415,29 +438,29 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                         <button
                           onClick={handleCall}
                           disabled={item.status === 'sold' || loadingContact}
-                          className="py-2.5 px-3 rounded-lg bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] border border-[#E5E7EB] dark:border-[#323B49] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                          className="py-2.5 px-3 rounded-full bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                         >
-                          <Phone className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                          <Phone className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" weight="fill" />
                           <span>Call</span>
                         </button>
                       )}
                     </div>
 
                     {!currentUser && (allowWhatsApp || allowDirectCall) && (
-                      <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1">
-                        <Lock className="w-3 h-3 shrink-0" />
+                      <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1 pt-0.5">
+                        <LockKey className="w-3 h-3 shrink-0" weight="duotone" />
                         <span>Sign in to access direct call or WhatsApp.</span>
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50">
-                  <div className="flex items-center gap-2 mb-2 font-semibold text-xs uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    <ShieldAlert className="w-4 h-4 shrink-0" />
-                    <span>Safety Tips</span>
+                <div className="p-5 rounded-2xl bg-amber-50/75 dark:bg-amber-500/10">
+                  <div className="flex items-center gap-2 mb-2.5 font-semibold text-xs uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                    <ShieldWarning className="w-4 h-4 shrink-0" weight="fill" />
+                    <span>Safety tips</span>
                   </div>
-                  <ul className="text-xs space-y-1.5 text-[#475569] dark:text-[#9CA3AF] list-disc list-inside leading-relaxed">
+                  <ul className="text-xs space-y-2 text-[#475569] dark:text-[#9CA3AF] list-disc list-inside leading-relaxed">
                     <li>Meet in daylight near hostel or coaching reception.</li>
                     <li>Inspect books or appliances thoroughly before paying.</li>
                     <li>Never send UPI advance money without physical check.</li>
@@ -451,26 +474,28 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                     type="button"
                     onClick={handleToggleSold}
                     disabled={isUpdating}
-                    className="px-4 py-2 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#323B49] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E2E8F0] dark:hover:bg-[#232933] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] transition-colors cursor-pointer"
                   >
-                    {item.status === 'available' ? 'Mark as Sold' : 'Mark as Available'}
+                    {item.status === 'available' ? 'Mark as sold' : 'Mark as available'}
                   </button>
 
                   {deleteConfirm ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-red-600 dark:text-red-400 font-medium">Delete this listing?</span>
+                      <span className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                        Delete this listing?
+                      </span>
                       <button
                         type="button"
                         onClick={handleDelete}
                         disabled={isUpdating}
-                        className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-semibold text-white transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-xs font-semibold text-white transition-colors cursor-pointer"
                       >
-                        Yes, Delete
+                        Delete
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteConfirm(false)}
-                        className="px-3 py-1.5 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] text-xs text-[#475569] dark:text-[#9CA3AF] font-medium"
+                        className="px-3.5 py-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] text-xs text-[#475569] dark:text-[#9CA3AF] font-medium cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -479,10 +504,10 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setDeleteConfirm(true)}
-                      className="px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/50 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete Post</span>
+                      <Trash className="w-3.5 h-3.5" weight="bold" />
+                      <span>Delete post</span>
                     </button>
                   )}
                 </div>

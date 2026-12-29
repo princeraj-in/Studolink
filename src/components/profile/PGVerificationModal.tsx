@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Building2, ShieldCheck, CheckCircle2, Clock } from 'lucide-react';
+import { X, Buildings, ShieldCheck, CheckCircle, Clock } from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { doc, updateDoc, setDoc, getDoc } from 'firebase/firestore';
@@ -14,9 +14,13 @@ interface PGVerificationModalProps {
 }
 
 const inputClasses =
-  'w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/20 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors';
+  'w-full px-4 py-2.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#2A3240] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#94A3B8] text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15 dark:focus:ring-[#2DD4BF]/15 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors';
 
-export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listing, onClose, onSuccess }) => {
+export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({
+  listing,
+  onClose,
+  onSuccess,
+}) => {
   const { currentUser } = useAuth();
   const { language } = useLanguage();
 
@@ -123,48 +127,50 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/50 dark:bg-black/70 backdrop-blur-sm">
       <div
-        className="relative w-full max-w-lg rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar"
+        className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-6 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute right-4 top-4 p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
+          className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" weight="bold" />
         </button>
 
         <div className="flex items-center gap-3 pr-8">
-          <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-            <Building2 className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <Buildings className="w-5 h-5" weight="duotone" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-              {language === 'hi' ? 'सत्यापित पीजी बैज आवेदन' : 'Apply for Verified PG Badge'}
+            <h3 className="font-display text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
+              {language === 'hi' ? 'सत्यापित पीजी बैज आवेदन' : 'Apply for verified PG badge'}
             </h3>
-            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate">
-              {listing.title}
-            </p>
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate">{listing.title}</p>
           </div>
         </div>
 
         {isAlreadyVerified ? (
-          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center gap-3">
+            <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" weight="fill" />
             <div>
-              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Property is Verified</h4>
+              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                Property is verified
+              </h4>
               <p className="text-xs text-emerald-700 dark:text-emerald-300">
-                Your trust badge is live on search cards & details page.
+                Your trust badge is live on search cards &amp; details page.
               </p>
             </div>
           </div>
         ) : isPending ? (
-          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 flex items-center gap-3">
-            <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 flex items-center gap-3">
+            <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" weight="duotone" />
             <div>
-              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Verification Under Review</h4>
+              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                Verification under review
+              </h4>
               <p className="text-xs text-amber-700 dark:text-amber-300">
                 Submitted on{' '}
                 {listing.pgVerificationData?.submittedAt
@@ -176,10 +182,10 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
           </div>
         ) : null}
 
-        <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933] text-xs text-[#475569] dark:text-[#9CA3AF] space-y-2">
+        <div className="p-4 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] text-xs text-[#475569] dark:text-[#9CA3AF] space-y-2">
           <h4 className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] text-[11px] uppercase tracking-wider flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4" />
-            Verification Criteria
+            <ShieldCheck className="w-4 h-4" weight="duotone" />
+            Verification criteria
           </h4>
           <ul className="space-y-1 list-disc list-inside leading-relaxed">
             <li>Verified listings get higher visibility and more direct student calls.</li>
@@ -189,9 +195,9 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] block">
                 Electricity Consumer / K-Number *
               </label>
               <input
@@ -204,8 +210,8 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] block">
                 Sub-Meter Rate (₹ / Unit) *
               </label>
               <input
@@ -220,9 +226,11 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">Caretaker / Owner Name</label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] block">
+                Caretaker / Owner Name
+              </label>
               <input
                 type="text"
                 value={caretakerName}
@@ -231,8 +239,10 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
                 className={inputClasses}
               />
             </div>
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">Verification Phone</label>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] block">
+                Verification Phone
+              </label>
               <input
                 type="tel"
                 value={caretakerPhone}
@@ -243,17 +253,19 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">Ownership Proof Document</label>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] block">
+              Ownership Proof Document
+            </label>
             <select value={idType} onChange={(e) => setIdType(e.target.value)} className={inputClasses}>
               <option value="Electricity Bill (Latest)">Electricity Bill (Latest 3 Months)</option>
               <option value="Municipal House Tax Receipt">Municipal / Property Tax Slip</option>
-              <option value="Owner Aadhaar / Land Deed">Owner Aadhaar & Property Record</option>
+              <option value="Owner Aadhaar / Land Deed">Owner Aadhaar &amp; Property Record</option>
               <option value="Commercial Hostel License">Commercial Hostel License</option>
             </select>
           </div>
 
-          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933] cursor-pointer">
+          <label className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] cursor-pointer">
             <input
               type="checkbox"
               checked={inspectionAgreement}
@@ -269,17 +281,19 @@ export const PGVerificationModal: React.FC<PGVerificationModalProps> = ({ listin
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-semibold text-xs transition-colors cursor-pointer"
+              className="w-1/3 py-2.5 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E2E8F0] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-semibold text-xs transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-2/3 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-2/3 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
             >
-              <ShieldCheck className="w-4 h-4" />
-              <span>{isSubmitting ? 'Submitting...' : isPending ? 'Update Application' : 'Submit Verification'}</span>
+              <ShieldCheck className="w-4 h-4" weight="duotone" />
+              <span>
+                {isSubmitting ? 'Submitting…' : isPending ? 'Update application' : 'Submit verification'}
+              </span>
             </button>
           </div>
         </form>

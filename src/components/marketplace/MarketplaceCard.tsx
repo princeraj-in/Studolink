@@ -1,12 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { MarketplaceItem } from '../../types';
-import { MapPin, Phone, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Phone, WhatsappLogo, SealCheck } from '@phosphor-icons/react';
 import { APP_CONFIG } from '../../lib/appConfig';
 import { VerifiedStudentBadge } from '../common/TrustBadge';
 import { formatWhatsAppUrl } from '../../lib/utils';
 import { MEDIA_ASSETS } from '../../lib/mediaAssets';
-import { SPRING_SNAPPY } from '../ui/MotionPrimitives';
+import { FadeImage, SPRING_SNAPPY } from '../ui/MotionPrimitives';
 
 interface MarketplaceCardProps {
   item: MarketplaceItem;
@@ -48,23 +48,20 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
 
   return (
     <motion.div
-      whileHover={{ y: -3 }}
+      whileHover={{ y: -2 }}
       transition={SPRING_SNAPPY}
       onClick={() => onOpenDetails(item)}
       className="group flex flex-col h-full cursor-pointer card-content-auto"
     >
       {/* Frameless Photo Container */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#E5E7EB]/60 dark:bg-[#1C222D]">
-        <img
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#EAECEF] dark:bg-[#1C222D]">
+        <FadeImage
           src={displayImage}
+          fallbackSrc={fallbackImage}
           alt={item.title}
-          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           loading="lazy"
           decoding="async"
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = fallbackImage;
-          }}
         />
 
         {item.price === 0 && item.status !== 'sold' && (
@@ -80,7 +77,7 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
         )}
 
         {item.status === 'sold' && (
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/58 backdrop-blur-[2px] flex items-center justify-center">
             <span className="px-4 py-1.5 rounded-full bg-white text-[#0F172A] font-semibold text-xs">
               {item.price === 0 ? 'Handed over' : 'Sold out'}
             </span>
@@ -88,32 +85,24 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
         )}
       </div>
 
-      {/* Crisp Open Editorial Metadata */}
+      {/* Quiet Editorial Unboxed Metadata */}
       <div className="pt-3.5 px-0.5 flex-1 flex flex-col">
-        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#9CA3AF]">
-          <span className="truncate">
-            <span className="font-medium text-[#0F766E] dark:text-[#2DD4BF]">{item.category}</span>
-            {' · '}
-            {item.price === 0 ? 'Giveaway' : item.condition}
-          </span>
-          <span className="inline-flex items-center gap-1 shrink-0 truncate max-w-[42%]">
-            <MapPin className="w-3 h-3 shrink-0" />
-            <span className="truncate">{item.city}</span>
-          </span>
-        </div>
+        <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate">
+          {item.category} · {item.city}
+        </p>
 
-        <h3 className="font-display text-[15px] font-semibold text-[#0F172A] dark:text-[#F3F4F6] line-clamp-2 mt-1 group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
+        <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#F3F4F6] line-clamp-2 mt-1 group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors">
           {item.title}
         </h3>
 
-        <div className="flex items-baseline gap-2 mt-2 tabular-nums">
+        <div className="flex items-baseline gap-2 mt-1.5 tabular-nums">
           {item.price === 0 ? (
-            <span className="font-display text-base font-bold text-emerald-700 dark:text-emerald-400">
+            <span className="font-display text-[15px] font-bold text-emerald-700 dark:text-emerald-400">
               Free (₹0)
             </span>
           ) : (
             <>
-              <span className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+              <span className="font-display text-[15px] font-bold text-[#0F172A] dark:text-[#F3F4F6]">
                 ₹{item.price.toLocaleString('en-IN')}
               </span>
               {item.originalPrice && item.originalPrice > item.price && (
@@ -126,10 +115,13 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
         </div>
 
         <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#9CA3AF] min-w-0">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+          <div className="flex items-center gap-1 text-xs text-[#64748B] dark:text-[#9CA3AF] min-w-0">
+            {item.isStudentVerified ? (
+              <VerifiedStudentBadge size="sm" variant="icon-only" />
+            ) : (
+              <SealCheck size={13} weight="duotone" className="text-[#94A3B8] dark:text-[#6B7280] shrink-0" />
+            )}
             <span className="truncate">{item.sellerName}</span>
-            {item.isStudentVerified && <VerifiedStudentBadge size="sm" />}
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
@@ -140,7 +132,7 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
               aria-label="WhatsApp seller"
               className="h-8 w-8 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] hover:border-emerald-600 dark:hover:border-emerald-400 text-emerald-600 dark:text-emerald-400 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
             >
-              <MessageCircle className="w-3.5 h-3.5" />
+              <WhatsappLogo size={15} weight="fill" />
             </button>
             <button
               type="button"
@@ -149,7 +141,7 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({ item, onOpenDe
               aria-label="Call seller"
               className="h-8 w-8 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
             >
-              <Phone className="w-3.5 h-3.5" />
+              <Phone size={14} weight="fill" />
             </button>
           </div>
         </div>

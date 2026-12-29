@@ -1,15 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { Listing, MarketplaceItem } from '../types';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  User, LogOut, Settings, Building2, MapPin,
-  Star, ShoppingBag, Calculator,
-  ShieldCheck, ArrowRight, Scale, AlertTriangle
-} from 'lucide-react';
+  User,
+  SignOut,
+  GearSix,
+  Buildings,
+  MapPin,
+  BookmarkSimple,
+  Storefront,
+  Calculator,
+  SealCheck,
+  ShieldCheck,
+  CaretRight,
+  Plus,
+  ArrowRight,
+  Scales,
+  WarningCircle,
+  ChatCircleDots,
+  PhoneCall,
+  CheckCircle,
+  Circle,
+  Bed,
+  Gift,
+  FirstAid,
+} from '@phosphor-icons/react';
 import { useLocationContext } from '../contexts/LocationContext';
 import { ProfileRoommateSection } from '../components/profile/ProfileRoommateSection';
 import { ProfileFreeNotesSection } from '../components/profile/ProfileFreeNotesSection';
@@ -17,6 +36,10 @@ import { ProfileEmergencySection } from '../components/profile/ProfileEmergencyS
 import { UserAvatar } from '../components/common/UserAvatar';
 import { VerifiedStudentBadge } from '../components/common/TrustBadge';
 import { StudentVerificationModal } from '../components/profile/StudentVerificationModal';
+import { ListingCard } from '../components/ListingCard';
+import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
+
+type ProfileTab = 'overview' | 'saved' | 'listings' | 'roommate' | 'books' | 'safety';
 
 export default function Profile() {
   const { currentUser, userProfile, logout } = useAuth();
@@ -25,6 +48,7 @@ export default function Profile() {
   const [savedListings, setSavedListings] = useState<Listing[]>([]);
   const [myMarketplaceItems, setMyMarketplaceItems] = useState<MarketplaceItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const navigate = useNavigate();
@@ -92,330 +116,740 @@ export default function Profile() {
     navigate('/login');
   };
 
+  const completionSteps = useMemo(() => {
+    if (!currentUser) return [];
+    return [
+      { label: 'Account created', done: true },
+      { label: 'Display name added', done: Boolean(userProfile?.name || currentUser.displayName) },
+      { label: 'Profile photo uploaded', done: Boolean(userProfile?.photoURL || currentUser.photoURL) },
+      { label: 'Phone number saved', done: Boolean(userProfile?.phone) },
+      { label: 'Student ID verified', done: Boolean(userProfile?.isStudentVerified) },
+    ];
+  }, [currentUser, userProfile]);
+
+  const completionPercent = useMemo(() => {
+    if (!completionSteps.length) return 0;
+    const done = completionSteps.filter((s) => s.done).length;
+    return Math.round((done / completionSteps.length) * 100);
+  }, [completionSteps]);
+
   if (!currentUser) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[65vh] px-4 bg-[#F8F9FB] dark:bg-[#0E1116]">
-        <div className="p-8 sm:p-10 text-center max-w-md w-full bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 flex items-center justify-center mx-auto mb-4 text-[#0F766E] dark:text-[#2DD4BF]">
-            <User className="h-7 w-7" />
+      <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 bg-[#F8F9FB] dark:bg-[#0E1116]">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+          className="text-center max-w-sm w-full space-y-5"
+        >
+          <div className="w-16 h-16 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/12 flex items-center justify-center mx-auto text-[#0F766E] dark:text-[#2DD4BF]">
+            <User size={28} weight="duotone" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2">Not Signed In</h2>
-          <p className="text-[#475569] dark:text-[#9CA3AF] text-sm mb-6 leading-relaxed">
-            Sign in to access your personal dashboard, saved accommodations, marketplace ads, and account settings.
-          </p>
+          <div className="space-y-1.5">
+            <h1 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+              Sign in to your account
+            </h1>
+            <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
+              Access your Digital Student ID, saved PGs, marketplace listings, roommate profile, and emergency contacts.
+            </p>
+          </div>
           <Link
             to="/login"
-            className="block w-full py-3 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] rounded-xl font-semibold text-sm transition-colors"
+            className="inline-flex items-center justify-center w-full py-3 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm transition-colors"
           >
-            Sign In / Register
+            Sign in or create account
           </Link>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   const pendingCount = myListings.filter(l => l.status === 'pending').length;
+  const memberYear = userProfile?.createdAt
+    ? new Date(userProfile.createdAt).getFullYear()
+    : currentUser.metadata?.creationTime
+      ? new Date(currentUser.metadata.creationTime).getFullYear()
+      : new Date().getFullYear();
+
+  const cityLabel = userLocation
+    ? `${userLocation.city}${userLocation.state ? `, ${userLocation.state}` : ''}`
+    : userProfile?.city || 'Kota';
+
+  const roleLabel =
+    userProfile?.role === 'admin'
+      ? 'Administrator'
+      : userProfile?.role === 'contributor'
+        ? 'Host / Contributor'
+        : 'Student Member';
+
+  const tabs: { id: ProfileTab; label: string; count?: number; icon: React.ComponentType<any> }[] = [
+    { id: 'overview', label: 'Overview', icon: User },
+    { id: 'saved', label: 'Saved', count: savedListings.length, icon: BookmarkSimple },
+    { id: 'listings', label: 'My Listings', count: myListings.length, icon: Buildings },
+    { id: 'roommate', label: 'Roommate', icon: Bed },
+    { id: 'books', label: 'Free Books', icon: Gift },
+    { id: 'safety', label: 'Safety & SOS', icon: FirstAid },
+  ];
+
+  const ringRadius = 42;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - completionPercent / 100);
 
   return (
     <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-16 space-y-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-20">
 
-        {/* Top Profile Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
+        {/* 1. Digital Student Membership Pass (Apple Wallet × Airbnb Editorial Style) */}
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933]"
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="relative overflow-hidden rounded-[28px] bg-[#0B2222] dark:bg-[#121C1E] text-white shadow-floating"
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-              <UserAvatar
-                photoURL={userProfile?.photoURL || currentUser?.photoURL}
-                name={userProfile?.name || currentUser?.displayName}
-                email={userProfile?.email || currentUser?.email}
-                size="xl"
-              />
+          {/* Subtle architectural top light hairline & tonal wash (no neon blobs) */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0F766E]/35 via-transparent to-black/35" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/15" />
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5 flex-wrap mb-1">
-                  <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight truncate">
-                    {userProfile?.name || 'Student User'}
-                  </h1>
-                  <span className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                    · {userProfile?.role === 'admin' ? 'Administrator' : userProfile?.role === 'contributor' ? 'Host / Contributor' : 'Student'}
-                  </span>
-                  {userProfile?.isStudentVerified && <VerifiedStudentBadge size="md" />}
+          <div className="relative z-10 p-6 sm:p-8 lg:p-9">
+            {/* Top row of pass */}
+            <div className="flex items-center justify-between gap-4 mb-7">
+              <div className="flex items-center gap-2 text-xs text-white/70 font-medium">
+                <span className="font-display font-semibold tracking-[-0.01em] text-white">Studolink Pass</span>
+                <span aria-hidden="true">·</span>
+                <span>{roleLabel}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/settings"
+                  aria-label="Account settings"
+                  title="Settings"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/18 text-white text-xs font-medium transition-colors"
+                >
+                  <GearSix size={15} weight="duotone" />
+                  <span className="hidden sm:inline">Settings</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Identity Row with Circular Profile Completion Ring */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="flex items-center gap-5 min-w-0">
+                <div className="relative w-[94px] h-[94px] shrink-0 flex items-center justify-center">
+                  <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 94 94" aria-hidden="true">
+                    <circle
+                      cx="47"
+                      cy="47"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="rgba(255,255,255,0.14)"
+                      strokeWidth="3"
+                    />
+                    <motion.circle
+                      cx="47"
+                      cy="47"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="#5EEAD4"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeDasharray={ringCircumference}
+                      initial={{ strokeDashoffset: ringCircumference }}
+                      animate={{ strokeDashoffset: ringOffset }}
+                      transition={{ duration: 0.9, ease: EASE_OUT_EXPO, delay: 0.15 }}
+                    />
+                  </svg>
+                  <UserAvatar
+                    photoURL={userProfile?.photoURL || currentUser?.photoURL}
+                    name={userProfile?.name || currentUser?.displayName}
+                    email={userProfile?.email || currentUser?.email}
+                    size="xl"
+                    className="w-[78px] h-[78px] border-0 bg-white/10 text-white"
+                  />
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#475569] dark:text-[#9CA3AF] truncate mb-2">
-                  {userProfile?.email || currentUser.email}
-                </p>
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white truncate">
+                      {userProfile?.name || currentUser.displayName || 'Student User'}
+                    </h1>
+                    {userProfile?.isStudentVerified && (
+                      <SealCheck size={22} weight="fill" className="text-[#5EEAD4] shrink-0" />
+                    )}
+                  </div>
 
-                <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-[#64748B] dark:text-[#9CA3AF]">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                    <span className="font-medium text-[#0F172A] dark:text-[#F3F4F6]">
-                      {userLocation ? `${userLocation.city}${userLocation.state ? `, ${userLocation.state}` : ''}` : 'Kota'}
+                  <p className="text-sm text-white/70 truncate">
+                    {userProfile?.email || currentUser.email}
+                  </p>
+
+                  <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 pt-1 text-xs text-white/75">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={13} weight="duotone" className="text-[#5EEAD4]" />
+                      <span>{cityLabel}</span>
+                      <button
+                        type="button"
+                        onClick={openLocationModal}
+                        className="ml-1 text-[#5EEAD4] hover:underline font-semibold cursor-pointer"
+                      >
+                        Change
+                      </button>
                     </span>
-                    <button
-                      type="button"
-                      onClick={openLocationModal}
-                      className="ml-1 font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
-                    >
-                      Change
-                    </button>
-                  </span>
-                  {userProfile?.phone && (
-                    <>
-                      <span>·</span>
-                      <span className="tabular-nums">{userProfile.phone}</span>
-                    </>
-                  )}
+                    {userProfile?.phone && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">{userProfile.phone}</span>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-[#E5E7EB] dark:border-[#232933]">
-              <Link
-                to="/settings"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] border border-[#CBD5E1] dark:border-[#323B49] font-semibold text-xs transition-colors"
-              >
-                <Settings className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <span>Settings</span>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setShowLogoutConfirm(true)}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 font-semibold text-xs transition-colors cursor-pointer"
-                title="Log Out"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Log Out</span>
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Student Verification Banner */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="p-2.5 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-                  {userProfile?.isStudentVerified ? (
-                    <span className="text-emerald-700 dark:text-emerald-400">Official Verified Student Active</span>
-                  ) : userProfile?.studentVerificationStatus === 'pending' ? (
-                    <span className="text-amber-700 dark:text-amber-400">Student ID Verification Under Review</span>
-                  ) : (
-                    <span>Get Your Free Verified Student Mark</span>
-                  )}
-                </h2>
-                {userProfile?.isStudentVerified && <VerifiedStudentBadge size="sm" />}
-              </div>
-              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] mt-0.5">
-                {userProfile?.isStudentVerified
-                  ? `Verified with ${userProfile.studentVerificationData?.collegeOrCoaching || 'Coaching Institute'} · Higher trust on Roommate Finder & Marketplace`
-                  : userProfile?.studentVerificationStatus === 'pending'
-                    ? 'Moderators verify coaching enrollment & college cards within 12–24 hours.'
-                    : 'Verify coaching or college enrollment to boost trust on Roommate matching & Marketplace.'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowVerificationModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1.5"
-          >
-            <span>{userProfile?.isStudentVerified ? 'View Verification' : userProfile?.studentVerificationStatus === 'pending' ? 'Review Details' : 'Verify Student ID'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* 4 Metric Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <Link
-            to="/saved-listings"
-            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <Star className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-                {loading ? '...' : savedListings.length}
-              </div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Saved Bookmarks</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/my-marketplace"
-            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <ShoppingBag className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-                {loading ? '...' : myMarketplaceItems.length}
-              </div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Marketplace Ads</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/my-listings"
-            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <Building2 className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
-            </div>
-            <div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-                  {loading ? '...' : myListings.length}
+              <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowVerificationModal(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-[#0B2222] hover:bg-[#5EEAD4] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ShieldCheck size={15} weight="fill" />
+                  <span>
+                    {userProfile?.isStudentVerified
+                      ? 'Verified Student'
+                      : userProfile?.studentVerificationStatus === 'pending'
+                        ? 'Verification in review'
+                        : 'Verify Student ID'}
+                  </span>
+                </button>
+                <span className="text-[11px] text-white/60 tabular-nums">
+                  Profile {completionPercent}% complete
                 </span>
-                {pendingCount > 0 && (
-                  <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                    {pendingCount} review
+              </div>
+            </div>
+
+            {/* Bottom Hairline Footer Strip */}
+            <div className="mt-7 pt-5 border-t border-white/12 flex flex-wrap items-center justify-between gap-4 text-xs text-white/70">
+              <div className="flex items-center flex-wrap gap-x-5 gap-y-1 tabular-nums">
+                <span>
+                  <strong className="text-white font-semibold">{loading ? '–' : savedListings.length}</strong> saved
+                </span>
+                <span>
+                  <strong className="text-white font-semibold">{loading ? '–' : myListings.length}</strong> listings
+                </span>
+                <span>
+                  <strong className="text-white font-semibold">{loading ? '–' : myMarketplaceItems.length}</strong> market ads
+                </span>
+              </div>
+              <span className="tabular-nums">Member since {memberYear}</span>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 2. Animated Underline Tab Bar */}
+        <div className="mt-8 border-b border-[#E5E7EB] dark:border-[#232933] flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative inline-flex items-center gap-2 px-4 py-3.5 text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'text-[#0F172A] dark:text-[#F3F4F6] font-semibold'
+                    : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] font-medium'
+                }`}
+              >
+                <Icon size={16} weight={active ? 'fill' : 'regular'} className={active ? 'text-[#0F766E] dark:text-[#2DD4BF]' : ''} />
+                <span>{tab.label}</span>
+                {typeof tab.count === 'number' && !loading && tab.count > 0 && (
+                  <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
+                    {tab.count}
                   </span>
                 )}
-              </div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Hosted Listings</p>
-            </div>
-          </Link>
-
-          <Link
-            to="/budget"
-            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <Calculator className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
-            </div>
-            <div>
-              <div className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Planner</div>
-              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Student Budget Tool</p>
-            </div>
-          </Link>
+                {active && (
+                  <motion.span
+                    layoutId="profile-tab-underline"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Profile feature sections */}
-        <ProfileRoommateSection />
-        <ProfileFreeNotesSection />
-        <ProfileEmergencySection />
-
-        {/* Safety & Legal Hub */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] space-y-5">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#232933] pb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">Student Safety & Platform Policy</h3>
-                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
-                  Zero-brokerage directory, anti-scam rules · IT Act Sec. 79
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                to="/terms"
-                className="px-3.5 py-1.5 rounded-lg bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold border border-[#E5E7EB] dark:border-[#232933] transition-colors"
+        {/* 3. Tab Content */}
+        <div className="mt-8">
+          <AnimatePresence mode="wait">
+            {activeTab === 'overview' && (
+              <motion.div
+                key="overview"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10"
               >
-                Terms of Service
-              </Link>
-              <Link
-                to="/safety"
-                className="px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-500/30 transition-colors"
+                {/* Left Main Column: Clean iOS/Airbnb Grouped Action Rows */}
+                <div className="lg:col-span-7 xl:col-span-8 space-y-10">
+                  <div>
+                    <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F3F4F6] mb-3">
+                      Your activity
+                    </h2>
+                    <div className="rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] divide-y divide-[#F1F5F9] dark:divide-[#232933] overflow-hidden">
+                      {[
+                        {
+                          label: 'Saved places',
+                          desc: 'Shortlisted PGs, hostels & study libraries',
+                          value: loading ? '…' : `${savedListings.length}`,
+                          to: '/saved-listings',
+                          icon: BookmarkSimple,
+                        },
+                        {
+                          label: 'Marketplace ads',
+                          desc: 'Pre-owned books, cycles & room essentials',
+                          value: loading ? '…' : `${myMarketplaceItems.length}`,
+                          to: '/my-marketplace',
+                          icon: Storefront,
+                        },
+                        {
+                          label: 'Hosted listings',
+                          desc: pendingCount > 0 ? `${pendingCount} waiting for review` : 'Properties you manage directly',
+                          value: loading ? '…' : `${myListings.length}`,
+                          to: '/my-listings',
+                          icon: Buildings,
+                        },
+                        {
+                          label: 'Direct messages',
+                          desc: 'Chats with owners and fellow students',
+                          value: 'Open',
+                          to: '/messages',
+                          icon: ChatCircleDots,
+                        },
+                        {
+                          label: 'Student budget planner',
+                          desc: 'Estimate monthly living costs by city',
+                          value: 'Tool',
+                          to: '/budget',
+                          icon: Calculator,
+                        },
+                      ].map((row) => {
+                        const Icon = row.icon;
+                        return (
+                          <Link
+                            key={row.to}
+                            to={row.to}
+                            className="group flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#F8F9FB] dark:hover:bg-[#1C222D]/60 transition-colors"
+                          >
+                            <div className="flex items-center gap-4 min-w-0">
+                              <Icon
+                                size={22}
+                                weight="duotone"
+                                className="text-[#0F766E] dark:text-[#2DD4BF] shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[14px] font-semibold text-[#0F172A] dark:text-[#F3F4F6] truncate">
+                                  {row.label}
+                                </p>
+                                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate mt-0.5">
+                                  {row.desc}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2.5 shrink-0">
+                              <span className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                                {row.value}
+                              </span>
+                              <CaretRight
+                                size={15}
+                                weight="bold"
+                                className="text-[#94A3B8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF]"
+                              />
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Quiet Editorial Safety & Policy Strip (Zero Nested Boxes) */}
+                  <div>
+                    <div className="flex items-center justify-between gap-3 mb-3">
+                      <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F3F4F6]">
+                        Safety &amp; policies
+                      </h2>
+                      <Link
+                        to="/safety"
+                        className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline"
+                      >
+                        Safety guide
+                      </Link>
+                    </div>
+
+                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#232933] border-y border-[#E5E7EB] dark:border-[#232933]">
+                      <div className="py-4 flex items-start gap-3.5">
+                        <WarningCircle size={19} weight="duotone" className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                            Never pay token advance online
+                          </p>
+                          <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
+                            Always inspect the room physically before transferring any booking or deposit amount.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="py-4 flex items-start gap-3.5">
+                        <Scales size={19} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                            Zero-brokerage intermediary
+                          </p>
+                          <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
+                            Studolink connects students directly with owners under Section 79 of the IT Act, 2000.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="py-4 flex items-start gap-3.5">
+                        <PhoneCall size={19} weight="duotone" className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+                          <div>
+                            <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                              24x7 National helplines
+                            </p>
+                            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-0.5 tabular-nums">
+                              Emergency <strong className="text-[#0F172A] dark:text-[#F3F4F6]">112</strong> · Tele-MANAS <strong className="text-[#0F172A] dark:text-[#F3F4F6]">14416</strong>
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('safety')}
+                            className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
+                          >
+                            Open SOS
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                      <Link to="/terms" className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Terms of Service</Link>
+                      <Link to="/privacy" className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Privacy Policy</Link>
+                      <Link to="/legal?tab=grievance" className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Grievance Cell</Link>
+                      <Link to="/help" className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Help Center</Link>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Sidebar: Profile Completion & Quick Create */}
+                <div className="lg:col-span-5 xl:col-span-4 space-y-8">
+                  <div className="rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-6 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                        Trust checklist
+                      </h3>
+                      <span className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
+                        {completionPercent}%
+                      </span>
+                    </div>
+
+                    <div className="h-1.5 w-full rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${completionPercent}%` }}
+                        transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
+                        className="h-full rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                      />
+                    </div>
+
+                    <ul className="space-y-2.5 pt-1">
+                      {completionSteps.map((step) => (
+                        <li key={step.label} className="flex items-center gap-2.5 text-xs">
+                          {step.done ? (
+                            <CheckCircle size={16} weight="fill" className="text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+                          ) : (
+                            <Circle size={16} weight="regular" className="text-[#CBD5E1] dark:text-[#323B49] shrink-0" />
+                          )}
+                          <span
+                            className={
+                              step.done
+                                ? 'text-[#0F172A] dark:text-[#F3F4F6] font-medium'
+                                : 'text-[#64748B] dark:text-[#9CA3AF]'
+                            }
+                          >
+                            {step.label}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {userProfile?.isStudentVerified ? (
+                      <div className="pt-3 border-t border-[#F1F5F9] dark:border-[#232933] flex items-center justify-between gap-2">
+                        <VerifiedStudentBadge size="sm" />
+                        <button
+                          type="button"
+                          onClick={() => setShowVerificationModal(true)}
+                          className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] cursor-pointer"
+                        >
+                          View ID
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowVerificationModal(true)}
+                        className="w-full py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        {userProfile?.studentVerificationStatus === 'pending' ? 'Review verification' : 'Verify student ID'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Quick Publish Actions */}
+                  <div className="space-y-2.5">
+                    <h3 className="text-xs font-semibold text-[#64748B] dark:text-[#9CA3AF] px-1">
+                      Quick actions
+                    </h3>
+                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#232933] border-y border-[#E5E7EB] dark:border-[#232933]">
+                      <Link
+                        to="/add-listing"
+                        className="py-3.5 px-1 flex items-center justify-between text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Plus size={16} weight="bold" className="text-[#0F766E] dark:text-[#2DD4BF]" />
+                          List a PG, mess or library
+                        </span>
+                        <ArrowRight size={15} />
+                      </Link>
+                      <Link
+                        to="/sell-item"
+                        className="py-3.5 px-1 flex items-center justify-between text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Storefront size={16} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
+                          Sell or donate study gear
+                        </span>
+                        <ArrowRight size={15} />
+                      </Link>
+                      <Link
+                        to="/settings"
+                        className="py-3.5 px-1 flex items-center justify-between text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors"
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <GearSix size={16} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF]" />
+                          Edit profile &amp; theme
+                        </span>
+                        <ArrowRight size={15} />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Calm Bottom Sign Out Action */}
+                  <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowLogoutConfirm(true)}
+                      className="inline-flex items-center gap-2 text-sm font-medium text-[#64748B] hover:text-rose-600 dark:text-[#9CA3AF] dark:hover:text-rose-400 transition-colors cursor-pointer px-1"
+                    >
+                      <SignOut size={16} weight="duotone" />
+                      <span>Sign out of this device</span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === 'saved' && (
+              <motion.div
+                key="saved"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                className="space-y-6"
               >
-                Safety Advisory
-              </Link>
-            </div>
-          </div>
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F3F4F6]">
+                    Saved places
+                  </h2>
+                  <Link
+                    to="/saved-listings"
+                    className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline"
+                  >
+                    Open full view
+                  </Link>
+                </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] space-y-1">
-              <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                Never Pay Token Online
-              </span>
-              <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed">
-                Bina physically room dekhe WhatsApp ya call par kisi ko gate pass ya booking advance na bhejein.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] space-y-1">
-              <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
-                <Scale className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                Intermediary Portal
-              </span>
-              <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed">
-                Studolink connects students and owners directly. Lease agreement aur deposit ki zimmedari landlord-tenant ki hoti hai.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] space-y-1">
-              <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Emergency & Support
-              </span>
-              <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed tabular-nums">
-                National Helpline: <strong className="text-[#0F172A] dark:text-[#F3F4F6]">112</strong> · Tele-MANAS: <strong className="text-[#0F172A] dark:text-[#F3F4F6]">14416</strong> (24x7 Free).
-              </p>
-            </div>
-          </div>
+                {savedListings.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+                    {savedListings.map((listing) => (
+                      <ListingCard key={listing.id} listing={listing} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-16 text-center space-y-3">
+                    <BookmarkSimple size={34} weight="duotone" className="mx-auto text-[#94A3B8] dark:text-[#6B7280]" />
+                    <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                      No saved places yet
+                    </h3>
+                    <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-sm mx-auto">
+                      Tap the heart on any PG, library, or mess to keep it shortlisted here.
+                    </p>
+                    <Link
+                      to="/search"
+                      className="inline-flex items-center gap-2 mt-2 px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold"
+                    >
+                      Explore stays
+                    </Link>
+                  </div>
+                )}
+              </motion.div>
+            )}
 
-          <div className="flex items-center justify-between flex-wrap gap-2 pt-2 text-xs text-[#64748B] dark:text-[#9CA3AF] border-t border-[#E5E7EB] dark:border-[#232933]">
-            <span>By using Studolink, you agree to our student platform terms.</span>
-            <div className="flex items-center gap-4">
-              <Link to="/privacy" className="hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:underline">Privacy Policy</Link>
-              <Link to="/legal?tab=grievance" className="hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:underline">Grievance Cell</Link>
-              <Link to="/help" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-semibold">Help Center</Link>
-            </div>
-          </div>
+            {activeTab === 'listings' && (
+              <motion.div
+                key="listings"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                className="space-y-6"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0F172A] dark:text-[#F3F4F6]">
+                    Hosted listings
+                  </h2>
+                  <div className="flex items-center gap-4">
+                    <Link
+                      to="/my-listings"
+                      className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]"
+                    >
+                      Manage all
+                    </Link>
+                    <Link
+                      to="/add-listing"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold"
+                    >
+                      <Plus size={14} weight="bold" />
+                      Add new
+                    </Link>
+                  </div>
+                </div>
+
+                {myListings.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+                    {myListings.map((listing) => (
+                      <ListingCard key={listing.id} listing={listing} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="py-16 text-center space-y-3">
+                    <Buildings size={34} weight="duotone" className="mx-auto text-[#94A3B8] dark:text-[#6B7280]" />
+                    <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                      No hosted properties yet
+                    </h3>
+                    <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] max-w-sm mx-auto">
+                      Own a PG, hostel, mess, or library? Publish it free to reach students directly.
+                    </p>
+                    <Link
+                      to="/add-listing"
+                      className="inline-flex items-center gap-2 mt-2 px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold"
+                    >
+                      List a property
+                    </Link>
+                  </div>
+                )}
+              </motion.div>
+            )}
+
+            {activeTab === 'roommate' && (
+              <motion.div
+                key="roommate"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              >
+                <ProfileRoommateSection />
+              </motion.div>
+            )}
+
+            {activeTab === 'books' && (
+              <motion.div
+                key="books"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              >
+                <ProfileFreeNotesSection />
+              </motion.div>
+            )}
+
+            {activeTab === 'safety' && (
+              <motion.div
+                key="safety"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              >
+                <ProfileEmergencySection />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
-      {/* Logout Modal */}
-      {showLogoutConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+      {/* Sign Out Modal */}
+      <AnimatePresence>
+        {showLogoutConfirm && (
           <motion.div
-            initial={{ scale: 0.96, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-6 shadow-xl text-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+            onClick={() => setShowLogoutConfirm(false)}
           >
-            <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-500/15 flex items-center justify-center mx-auto mb-4 text-rose-600 dark:text-rose-400">
-              <LogOut className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5">Log Out of Your Account?</h3>
-            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-6 leading-relaxed">
-              Are you sure you want to end your active session on this device?
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setShowLogoutConfirm(false)}
-                className="py-2.5 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition-colors cursor-pointer"
-              >
-                Yes, Log Out
-              </button>
-            </div>
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 8 }}
+              transition={SPRING_SNAPPY}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-7 shadow-floating text-center space-y-5"
+            >
+              <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-500/12 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
+                <SignOut size={22} weight="duotone" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                  Sign out of Studolink?
+                </h3>
+                <p className="text-sm text-[#64748B] dark:text-[#9CA3AF]">
+                  You can sign back in anytime with the same account.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowLogoutConfirm(false)}
+                  className="py-2.5 rounded-full bg-[#F1F5F9] hover:bg-[#E5E7EB] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  Sign out
+                </button>
+              </div>
+            </motion.div>
           </motion.div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {showVerificationModal && (
         <StudentVerificationModal

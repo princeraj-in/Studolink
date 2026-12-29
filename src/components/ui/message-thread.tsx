@@ -1,13 +1,10 @@
 import * as React from "react";
 import {
   ArrowDown,
-  ChevronDown,
-  ChevronRight,
-  RefreshCw,
-  Sparkles,
-  ThumbsDown,
-  ThumbsUp,
-} from "lucide-react";
+  CaretDown,
+  CaretRight,
+  Sparkle,
+} from "@phosphor-icons/react";
 
 import { cn } from "../../lib/utils";
 import { CopyButton } from "./message-thread-utils/copy-button";
@@ -160,7 +157,7 @@ export const MessageThreadScrollButton = ({
         className={cn("-translate-y-full bg-white dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] border-[#E5E7EB] dark:border-[#323B49] shadow-md", className)}
         {...props}
       >
-        <ArrowDown className="size-3.5" aria-hidden />
+        <ArrowDown weight="bold" className="size-3.5" aria-hidden />
         {children}
       </Button>
     </div>
@@ -234,7 +231,7 @@ export const MessageAvatar = ({
       {...props}
     >
       {children ??
-        (role === "assistant" ? <Sparkles className="size-3.5" /> : null)}
+        (role === "assistant" ? <Sparkle weight="duotone" className="size-3.5" /> : null)}
     </span>
   );
 };
@@ -416,7 +413,8 @@ export const MessageToolCall = ({
             <span className="ms-auto shrink-0 text-xs text-[#64748B] dark:text-[#9CA3AF] uppercase">
               {tone.label}
             </span>
-            <ChevronDown
+            <CaretDown
+              weight="bold"
               className="size-3.5 shrink-0 text-[#64748B] dark:text-[#9CA3AF] transition-transform group-data-[state=open]/tool:rotate-180 motion-reduce:transition-none"
               aria-hidden
             />
@@ -487,7 +485,8 @@ export const MessageReasoning = ({
           type="button"
           className="inline-flex w-fit items-center gap-1.5 rounded-md py-1 ps-1 pe-2 text-xs text-[#0F766E] dark:text-[#2DD4BF] outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[#0F766E] cursor-pointer"
         >
-          <ChevronRight
+          <CaretRight
+            weight="bold"
             className={cn(
               "size-3.5 shrink-0 transition-transform motion-reduce:transition-none",
               open ? "rotate-90" : "rtl:rotate-180",

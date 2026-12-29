@@ -5,9 +5,22 @@ import { db } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Listing, Review } from '../types';
 import {
-  MapPin, Phone, User, Star, Calendar, MessageCircle, ArrowLeft,
-  Heart, Share2, Check, MessageSquareText, Loader2, ShieldCheck, X, Building2
-} from 'lucide-react';
+  MapPin,
+  Phone,
+  User,
+  Star,
+  CalendarBlank,
+  WhatsappLogo,
+  ArrowLeft,
+  Heart,
+  ShareNetwork,
+  Check,
+  ChatCircleDots,
+  CircleNotch,
+  SealCheck,
+  X,
+  Buildings,
+} from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 import { APP_CONFIG } from '../lib/appConfig';
 import { getOrCreateConversation } from '../lib/chatService';
@@ -258,7 +271,7 @@ export default function ListingDetails() {
               onClick={handleShare}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] hover:border-[#CBD5E1] dark:hover:border-[#323B49] transition-colors cursor-pointer"
             >
-              {copiedLink ? <Check className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" /> : <Share2 className="h-3.5 w-3.5" />}
+              {copiedLink ? <Check size={14} weight="bold" className="text-[#0F766E] dark:text-[#2DD4BF]" /> : <ShareNetwork size={14} weight="duotone" />}
               <span>{copiedLink ? 'Copied' : 'Share'}</span>
             </button>
 
@@ -270,7 +283,7 @@ export default function ListingDetails() {
                 onClick={toggleSave}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] hover:border-[#CBD5E1] dark:hover:border-[#323B49] transition-colors cursor-pointer"
               >
-                <Heart className={`h-3.5 w-3.5 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} />
+                <Heart size={14} weight={isSaved ? 'fill' : 'regular'} className={isSaved ? 'text-rose-500' : ''} />
                 <span>{isSaved ? 'Saved' : 'Save'}</span>
               </motion.button>
             )}
@@ -289,7 +302,7 @@ export default function ListingDetails() {
           </h1>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#475569] dark:text-[#9CA3AF] mt-2">
             <span className="inline-flex items-center gap-1 font-semibold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-              <Star className="h-4 w-4 fill-current" />
+              <Star size={14} weight="fill" />
               {averageRating}
             </span>
             <span>·</span>
@@ -300,7 +313,7 @@ export default function ListingDetails() {
             <span className="text-[#0F766E] dark:text-[#2DD4BF] font-medium">{listing.category}</span>
             <span>·</span>
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" />
+              <MapPin size={14} weight="duotone" />
               {listing.city}
             </span>
             {listing.isVerifiedPG && (
@@ -321,7 +334,7 @@ export default function ListingDetails() {
         >
           {images.length === 0 ? (
             <div className="h-72 sm:h-96 rounded-3xl bg-[#F1F5F9] dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col items-center justify-center text-[#64748B] dark:text-[#6B7280] gap-2">
-              <Building2 className="w-10 h-10 opacity-50" />
+              <Buildings size={40} weight="duotone" className="opacity-50" />
               <span className="text-sm">No photos attached yet</span>
             </div>
           ) : images.length === 1 && images[0] ? (
@@ -393,7 +406,7 @@ export default function ListingDetails() {
               </div>
               {listing.isVerifiedPG && (
                 <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                  <ShieldCheck className="w-4 h-4" />
+                  <SealCheck size={16} weight="fill" />
                   Verified stay
                 </div>
               )}
@@ -448,7 +461,7 @@ export default function ListingDetails() {
             <section className="space-y-6">
               <div className="flex items-center justify-between gap-4">
                 <h3 className="font-display text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-2">
-                  <Star className="w-5 h-5 fill-current text-[#0F172A] dark:text-[#F3F4F6]" />
+                  <Star size={18} weight="fill" className="text-[#0F172A] dark:text-[#F3F4F6]" />
                   <span>{averageRating}</span>
                   <span className="text-[#CBD5E1] dark:text-[#323B49]">·</span>
                   <span className="tabular-nums">{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</span>
@@ -523,7 +536,7 @@ export default function ListingDetails() {
                               {review.userName}
                             </span>
                             <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
+                              <CalendarBlank size={12} weight="duotone" />
                               {new Date(review.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
                             </span>
                           </div>
@@ -532,7 +545,9 @@ export default function ListingDetails() {
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`h-3.5 w-3.5 ${i < review.rating ? 'text-amber-500 fill-amber-500' : 'text-[#CBD5E1] dark:text-[#323B49]'}`}
+                              size={13}
+                              weight="fill"
+                              className={i < review.rating ? 'text-amber-500' : 'text-[#CBD5E1] dark:text-[#323B49]'}
                             />
                           ))}
                         </div>
@@ -544,7 +559,7 @@ export default function ListingDetails() {
                   ))
                 ) : (
                   <div className="text-center py-10">
-                    <MessageCircle className="h-8 w-8 text-[#94A3B8] dark:text-[#6B7280] mx-auto mb-2" />
+                    <ChatCircleDots size={32} weight="duotone" className="text-[#94A3B8] dark:text-[#6B7280] mx-auto mb-2" />
                     <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">No reviews yet</p>
                     <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Be the first student to rate this place.</p>
                   </div>
@@ -578,7 +593,7 @@ export default function ListingDetails() {
                   disabled={startingChat}
                   className="w-full flex items-center justify-center gap-2 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold py-3.5 px-4 rounded-xl transition-colors disabled:opacity-50 cursor-pointer text-sm"
                 >
-                  {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquareText className="h-4 w-4" />}
+                  {startingChat ? <CircleNotch size={16} weight="bold" className="animate-spin" /> : <ChatCircleDots size={17} weight="fill" />}
                   <span>Message Owner</span>
                 </motion.button>
 
@@ -587,7 +602,7 @@ export default function ListingDetails() {
                     href={`tel:${listing.contact}`}
                     className="flex items-center justify-center gap-1.5 bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] border border-[#E5E7EB] dark:border-[#323B49] font-semibold py-3 px-3 rounded-xl transition-colors text-sm"
                   >
-                    <Phone className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                    <Phone size={15} weight="fill" className="text-[#0F766E] dark:text-[#2DD4BF]" />
                     <span>Call</span>
                   </a>
 
@@ -600,7 +615,7 @@ export default function ListingDetails() {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 font-semibold py-3 px-3 rounded-xl transition-colors text-sm"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <WhatsappLogo size={16} weight="fill" />
                     <span>WhatsApp</span>
                   </a>
                 </div>

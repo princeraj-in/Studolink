@@ -9,7 +9,7 @@ import { MarketplaceDetailModal } from '../components/marketplace/MarketplaceDet
 import { MarketplaceGridSkeleton } from '../components/common/SkeletonLoaders';
 import { useLocationContext } from '../contexts/LocationContext';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ShoppingBag, Search, Plus, MapPin, X } from 'lucide-react';
+import { Storefront, MagnifyingGlass, Plus, MapPin, X } from '@phosphor-icons/react';
 import { SEOHead } from '../components/common/SEOHead';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
@@ -144,7 +144,7 @@ export default function Marketplace() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative flex-1 sm:w-64">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] dark:text-[#9CA3AF]" />
+                <MagnifyingGlass size={16} weight="duotone" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#64748B] dark:text-[#9CA3AF]" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -169,7 +169,7 @@ export default function Marketplace() {
                 onClick={openLocationModal}
                 className="px-3.5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5 cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
               >
-                <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <MapPin size={14} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
                 <span>{selectedCity || 'All cities'}</span>
               </button>
 
@@ -177,7 +177,7 @@ export default function Marketplace() {
                 to="/sell-item"
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
               >
-                <Plus className="w-4 h-4" />
+                <Plus size={15} weight="bold" />
                 <span>Sell / Donate</span>
               </Link>
             </div>
@@ -292,10 +292,8 @@ export default function Marketplace() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-14 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-4">
-              <ShoppingBag className="w-5 h-5" />
-            </div>
+          <div className="py-20 text-center">
+            <Storefront size={36} weight="duotone" className="text-[#94A3B8] dark:text-[#6B7280] mx-auto mb-3" />
             <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
               {selectedCity ? `No items in ${selectedCity}` : 'No marketplace items found'}
             </h3>

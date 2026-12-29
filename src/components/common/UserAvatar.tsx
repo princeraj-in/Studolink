@@ -34,7 +34,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 
   return (
     <div
-      className={`${selectedSizeClass} rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center overflow-hidden relative select-none shrink-0 ${className}`}
+      className={`${selectedSizeClass} rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 ring-1 ring-[#E5E7EB]/80 dark:ring-[#323B49]/80 flex items-center justify-center overflow-hidden relative select-none shrink-0 ${className}`}
     >
       {hasPhoto ? (
         <img
@@ -45,7 +45,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
           className="w-full h-full object-cover object-top rounded-full"
         />
       ) : (
-        <span className="font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+        <span className="font-display font-bold text-[#0F766E] dark:text-[#2DD4BF]">
           {initial}
         </span>
       )}

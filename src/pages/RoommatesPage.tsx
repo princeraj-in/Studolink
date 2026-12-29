@@ -10,7 +10,7 @@ import { useLocationContext } from '../contexts/LocationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { ALL_CITIES } from '../lib/constants';
 import { SEOHead } from '../components/common/SEOHead';
-import { BedDouble, Search, Plus, X } from 'lucide-react';
+import { Bed, MagnifyingGlass, Plus, X } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
@@ -124,7 +124,7 @@ export default function RoommatesPage() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative flex-1 sm:w-56">
-                <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <MagnifyingGlass size={16} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -161,7 +161,7 @@ export default function RoommatesPage() {
                 onClick={handleOpenListModal}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus size={15} weight="bold" />
                 <span>List myself</span>
               </button>
             </div>
@@ -261,7 +261,7 @@ export default function RoommatesPage() {
         {loading ? (
           <RoommatesGridSkeleton count={6} />
         ) : filteredProfiles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
             {filteredProfiles.map((p, idx) => (
               <motion.div
                 key={p.id}
@@ -282,10 +282,8 @@ export default function RoommatesPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-14 text-center max-w-lg mx-auto">
-            <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-3">
-              <BedDouble className="w-5 h-5" />
-            </div>
+          <div className="py-20 text-center max-w-lg mx-auto">
+            <Bed size={36} weight="duotone" className="text-[#94A3B8] dark:text-[#6B7280] mx-auto mb-3" />
             <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
               No roommates found
             </h3>

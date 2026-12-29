@@ -13,17 +13,24 @@ import { PersonalPageHeader } from '../components/layout/PersonalPageHeader';
 import { ListingSuccessModal } from '../components/common/ListingSuccessModal';
 import { SEOHead } from '../components/common/SEOHead';
 import {
-  ShoppingBag, UploadCloud, X, AlertCircle,
-  CheckCircle, Phone, MessageCircle, Loader2,
-  ShieldCheck, MessageSquareText
-} from 'lucide-react';
+  Bag,
+  CloudArrowUp,
+  X,
+  WarningCircle,
+  CheckCircle,
+  Phone,
+  WhatsappLogo,
+  CircleNotch,
+  ShieldCheck,
+  ChatTeardropText,
+} from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 
 const inputClasses =
-  'w-full px-4 py-3 rounded-xl bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/20 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors text-sm';
+  'w-full px-4 py-3 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:bg-white dark:focus:bg-[#151921] focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/25 focus:border-[#0F766E]/40 dark:focus:border-[#2DD4BF]/40 transition-all text-sm';
 
 const labelClasses =
-  'block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] uppercase tracking-wider mb-1.5';
+  'block text-[11px] font-semibold text-[#64748B] dark:text-[#9CA3AF] uppercase tracking-[0.06em] mb-1.5';
 
 export default function SellItem() {
   const [searchParams] = useSearchParams();
@@ -226,15 +233,15 @@ export default function SellItem() {
         title="Sell Student Item"
         subtitle="Sell books, cycle, cooler, study table or mattress directly to students"
         badge="Zero Commission"
-        icon={ShoppingBag}
+        icon={Bag}
         exitUrl="/marketplace"
         backLabel="Marketplace"
       />
 
-      <div className="bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-sm mb-8">
-        <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-[#E5E7EB] dark:border-[#232933]">
-          <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-            <ShoppingBag className="w-5 h-5" />
+      <div className="bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#232933] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:shadow-none mb-8">
+        <div className="flex items-center gap-3.5 mb-6 pb-5 border-b border-[#E5E7EB]/70 dark:border-[#232933]">
+          <div className="w-11 h-11 rounded-2xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <Bag weight="duotone" className="w-5 h-5" />
           </div>
           <div>
             <h2 className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
@@ -247,15 +254,15 @@ export default function SellItem() {
         </div>
 
         {error && (
-          <div className="mb-6 p-3.5 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 text-sm flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="mb-6 p-3.5 rounded-2xl bg-red-50/80 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/60 text-red-700 dark:text-red-300 text-sm flex items-center gap-2.5">
+            <WarningCircle weight="duotone" className="w-5 h-5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="mb-6 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-sm flex items-center gap-2.5">
-            <CheckCircle className="w-4 h-4 shrink-0" />
+          <div className="mb-6 p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-sm flex items-center gap-2.5">
+            <CheckCircle weight="duotone" className="w-5 h-5 shrink-0" />
             <span>Item successfully listed! Redirecting to marketplace...</span>
           </div>
         )}
@@ -345,7 +352,7 @@ export default function SellItem() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelClasses}>Student Hub / City *</label>
-              <div className="bg-white dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
+              <div className="bg-[#F8F9FB] dark:bg-[#1C222D] rounded-2xl border border-transparent focus-within:bg-white dark:focus-within:bg-[#151921] focus-within:border-[#0F766E]/40 dark:focus-within:border-[#2DD4BF]/40 focus-within:ring-2 focus-within:ring-[#0F766E]/20 dark:focus-within:ring-[#2DD4BF]/25 transition-all">
                 <SearchableSelect
                   options={cityOptions}
                   value={city}
@@ -381,10 +388,10 @@ export default function SellItem() {
           </div>
 
           {/* Privacy-First Contact Section */}
-          <div className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933] space-y-4">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <ShieldCheck weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                 <span className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                   Contact & Privacy Preference
                 </span>
@@ -398,14 +405,14 @@ export default function SellItem() {
               <button
                 type="button"
                 onClick={() => setContactPreference('in_app_chat')}
-                className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                   contactPreference === 'in_app_chat'
-                    ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E] dark:border-[#2DD4BF]'
-                    : 'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#323B49] hover:border-[#CBD5E1] dark:hover:border-[#4B5563]'
+                    ? 'bg-white dark:bg-[#151921] border-[#0F766E] dark:border-[#2DD4BF] shadow-xs'
+                    : 'bg-white/60 dark:bg-[#151921]/60 border-transparent hover:bg-white dark:hover:bg-[#151921]'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <MessageSquareText className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  <ChatTeardropText weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                   <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                     In-App Chat Only
                   </span>
@@ -418,14 +425,14 @@ export default function SellItem() {
               <button
                 type="button"
                 onClick={() => setContactPreference('phone_whatsapp')}
-                className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+                className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                   contactPreference === 'phone_whatsapp'
-                    ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E] dark:border-[#2DD4BF]'
-                    : 'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#323B49] hover:border-[#CBD5E1] dark:hover:border-[#4B5563]'
+                    ? 'bg-white dark:bg-[#151921] border-[#0F766E] dark:border-[#2DD4BF] shadow-xs'
+                    : 'bg-white/60 dark:bg-[#151921]/60 border-transparent hover:bg-white dark:hover:bg-[#151921]'
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <Phone className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  <Phone weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                   <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                     In-App + Direct Contact
                   </span>
@@ -440,20 +447,20 @@ export default function SellItem() {
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
-                className="space-y-4 pt-3 border-t border-[#E5E7EB] dark:border-[#232933]"
+                className="space-y-4 pt-3 border-t border-[#E5E7EB]/70 dark:border-[#232933]"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className={labelClasses}>Phone Number *</label>
                     <div className="relative">
-                      <Phone className="w-4 h-4 absolute left-3.5 top-3.5 text-[#64748B] dark:text-[#9CA3AF]" />
+                      <Phone weight="duotone" className="w-4 h-4 absolute left-3.5 top-3.5 text-[#64748B] dark:text-[#9CA3AF]" />
                       <input
                         type="tel"
                         required={contactPreference === 'phone_whatsapp'}
                         value={phone}
                         onChange={e => setPhone(e.target.value)}
                         placeholder="10-digit mobile number"
-                        className={`${inputClasses} pl-10 tabular-nums`}
+                        className={`${inputClasses} bg-white dark:bg-[#151921] pl-10 tabular-nums`}
                       />
                     </div>
                   </div>
@@ -461,13 +468,13 @@ export default function SellItem() {
                   <div>
                     <label className={labelClasses}>WhatsApp Number (Optional)</label>
                     <div className="relative">
-                      <MessageCircle className="w-4 h-4 absolute left-3.5 top-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <WhatsappLogo weight="duotone" className="w-4 h-4 absolute left-3.5 top-3.5 text-emerald-600 dark:text-emerald-400" />
                       <input
                         type="tel"
                         value={whatsapp}
                         onChange={e => setWhatsapp(e.target.value)}
                         placeholder="Defaults to phone number"
-                        className={`${inputClasses} pl-10 tabular-nums`}
+                        className={`${inputClasses} bg-white dark:bg-[#151921] pl-10 tabular-nums`}
                       />
                     </div>
                   </div>
@@ -501,7 +508,7 @@ export default function SellItem() {
           {/* Photo Upload Section */}
           <div>
             <label className={labelClasses}>Item Photos (Up to 5)</label>
-            <div className="p-6 rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors text-center relative bg-[#F8F9FB] dark:bg-[#1C222D]/60">
+            <div className="p-8 rounded-2xl border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E]/40 dark:hover:border-[#2DD4BF]/40 hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-all text-center relative bg-[#F8F9FB] dark:bg-[#1C222D]/60 group">
               <input
                 type="file"
                 multiple
@@ -510,13 +517,13 @@ export default function SellItem() {
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
               <div className="flex flex-col items-center justify-center pointer-events-none">
-                <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 flex items-center justify-center mb-2.5">
-                  <UploadCloud className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[#151921] shadow-xs flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                  <CloudArrowUp weight="duotone" className="w-6 h-6 text-[#0F766E] dark:text-[#2DD4BF]" />
                 </div>
                 <p className="text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6]">
-                  Click or drag photos here
+                  <span className="text-[#0F766E] dark:text-[#2DD4BF] font-semibold">Click or drag photos</span> here
                 </p>
-                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-0.5">
+                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-1">
                   PNG, JPG or WEBP (Max 5MB each)
                 </p>
               </div>
@@ -527,16 +534,16 @@ export default function SellItem() {
                 {previewUrls.map((url, idx) => (
                   <div
                     key={idx}
-                    className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D]"
+                    className="relative w-24 h-24 rounded-2xl overflow-hidden border border-[#E5E7EB]/80 dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D]"
                   >
                     <img src={url} alt="" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => removeImage(idx)}
                       aria-label="Remove photo"
-                      className="absolute top-1.5 right-1.5 p-1 rounded-lg bg-[#0F172A]/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
+                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0F172A]/75 backdrop-blur-xs text-white hover:bg-red-600 flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X weight="bold" className="w-3 h-3" />
                     </button>
                   </div>
                 ))}
@@ -544,10 +551,10 @@ export default function SellItem() {
             )}
           </div>
 
-          <div className="pt-5 border-t border-[#E5E7EB] dark:border-[#232933] flex items-center justify-end gap-3">
+          <div className="pt-5 border-t border-[#E5E7EB]/70 dark:border-[#232933] flex items-center justify-end gap-3">
             <Link
               to="/marketplace"
-              className="px-5 py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-medium text-sm transition-colors border border-[#E5E7EB] dark:border-[#323B49]"
+              className="px-5 py-2.5 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-medium text-sm transition-colors"
             >
               Cancel
             </Link>
@@ -555,11 +562,11 @@ export default function SellItem() {
               type="submit"
               disabled={loading}
               variant="primary"
-              className="px-6 py-2.5 font-semibold text-sm flex items-center gap-2"
+              className="px-6 py-2.5 rounded-full font-semibold text-sm flex items-center gap-2"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <CircleNotch weight="bold" className="w-4 h-4 animate-spin" />
                   <span>{uploadProgressText || 'Publishing Item...'}</span>
                 </>
               ) : (

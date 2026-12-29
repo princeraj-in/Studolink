@@ -8,9 +8,25 @@ import { sendPasswordResetEmail, updateProfile } from 'firebase/auth';
 import { handleFirestoreError, OperationType } from '../lib/firestoreError';
 import { parseAuthError } from '../lib/authError';
 import {
-  User, Camera, Moon, Sun, Monitor, Lock, Bell, Shield,
-  Mail, Code, ChevronRight, LogOut, Scale, ExternalLink, ShieldAlert, Languages
-} from 'lucide-react';
+  User,
+  Camera,
+  Moon,
+  Sun,
+  Monitor,
+  Lock,
+  Bell,
+  ShieldCheck,
+  EnvelopeSimple,
+  Code,
+  CaretRight,
+  SignOut,
+  Scales,
+  ArrowSquareOut,
+  WarningCircle,
+  Translate,
+} from '@phosphor-icons/react';
+import { motion } from 'motion/react';
+import { SPRING_SNAPPY } from './ui/MotionPrimitives';
 import { Link } from 'react-router-dom';
 import { useLanguage, LANGUAGE_OPTIONS } from '../contexts/LanguageContext';
 
@@ -205,9 +221,9 @@ export default function AccountSettings() {
 
       {/* Profile Management */}
       <div className={cardCls}>
-        <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-5 flex items-center gap-2">
-          <User className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-          Profile Management
+        <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-5 flex items-center gap-2.5">
+          <User size={19} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
+          Profile management
         </h3>
 
         <div className="flex flex-col sm:flex-row gap-6 items-start">
@@ -327,14 +343,14 @@ export default function AccountSettings() {
 
       {/* Appearance / Theme Settings */}
       <div className={cardCls}>
-        <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5 flex items-center gap-2">
-          <Sun className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+        <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5 flex items-center gap-2.5">
+          <Sun size={19} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
           Appearance
         </h3>
         <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-4">
           Choose between Clean Light, Matte Dark, or match your device automatically.
         </p>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="inline-grid grid-cols-3 gap-1 p-1 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] w-full sm:w-auto sm:min-w-[340px]">
           {([
             { id: 'light', label: 'Light', icon: Sun },
             { id: 'dark', label: 'Dark', icon: Moon },
@@ -346,14 +362,21 @@ export default function AccountSettings() {
                 key={id}
                 type="button"
                 onClick={() => handleThemeChange(id)}
-                className={`flex flex-col items-center justify-center p-4 rounded-xl border transition-colors cursor-pointer ${
+                className={`relative flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#0F766E]/10 border-[#0F766E] text-[#0F766E] dark:bg-[#2DD4BF]/10 dark:border-[#2DD4BF] dark:text-[#2DD4BF]'
-                    : 'bg-[#F8F9FB] border-[#E5E7EB] text-[#475569] hover:border-[#CBD5E1] dark:bg-[#1C222D] dark:border-[#232933] dark:text-[#9CA3AF] dark:hover:border-[#323B49]'
+                    ? 'text-[#0F172A] dark:text-[#F3F4F6]'
+                    : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
                 }`}
               >
-                <Icon className="h-5 w-5 mb-2" />
-                <span className="text-xs font-semibold">{label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="settings-theme-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-full bg-white dark:bg-[#151921] shadow-xs"
+                  />
+                )}
+                <Icon size={15} weight={isActive ? 'fill' : 'duotone'} className="relative z-10" />
+                <span className="relative z-10">{label}</span>
               </button>
             );
           })}
@@ -362,9 +385,9 @@ export default function AccountSettings() {
 
       {/* Language Preferences */}
       <div className={cardCls}>
-        <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5 flex items-center gap-2">
-          <Languages className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-          Language & Reading Preferences (भाषा चयन)
+        <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5 flex items-center gap-2.5">
+          <Translate size={19} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
+          Language &amp; reading preferences
         </h3>
         <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-4">
           Choose the language you are most comfortable reading safety guidelines, legal terms, and help articles in.
@@ -464,8 +487,8 @@ export default function AccountSettings() {
       {/* Admin Settings */}
       {userProfile?.role === 'admin' && (
         <div className={cardCls}>
-          <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2 flex items-center gap-2">
-            <Shield className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+          <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2 flex items-center gap-2.5">
+            <ShieldCheck size={19} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
             Admin Settings
           </h3>
           <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-4">
@@ -473,9 +496,9 @@ export default function AccountSettings() {
           </p>
           <Link
             to="/admin"
-            className="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] rounded-xl font-semibold text-sm transition-colors"
+            className="inline-flex items-center justify-center w-full sm:w-auto px-5 py-2.5 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] rounded-full font-semibold text-sm transition-colors"
           >
-            Go to Admin Dashboard <ChevronRight className="h-4 w-4 ml-1.5" />
+            Go to Admin Dashboard <CaretRight size={15} weight="bold" className="ml-1.5" />
           </Link>
         </div>
       )}
@@ -483,32 +506,32 @@ export default function AccountSettings() {
       {/* Legal & Information */}
       <div className={cardCls}>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-2">
-            <Scale className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-            Legal, Privacy & Compliance
+          <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-2.5">
+            <Scales size={19} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
+            Legal, Privacy &amp; Compliance
           </h3>
           <Link
             to="/legal"
             className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline flex items-center gap-1"
           >
             <span>Open Legal Center</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ArrowSquareOut size={13} weight="duotone" />
           </Link>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
           {[
             { to: '/privacy', label: 'Privacy Policy', icon: Lock },
-            { to: '/terms', label: 'Terms of Service', icon: Scale },
-            { to: '/safety', label: 'Safety & Scams', icon: ShieldAlert },
-            { to: '/legal?tab=grievance', label: 'Grievance Officer', icon: Mail },
+            { to: '/terms', label: 'Terms of Service', icon: Scales },
+            { to: '/safety', label: 'Safety & Scams', icon: WarningCircle },
+            { to: '/legal?tab=grievance', label: 'Grievance Officer', icon: EnvelopeSimple },
           ].map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               className="p-3 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#232933] text-center transition-colors"
             >
-              <Icon className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-1" />
+              <Icon size={17} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-1" />
               <span className="text-[11px] font-semibold text-[#0F172A] dark:text-[#F3F4F6] block">{label}</span>
             </Link>
           ))}
@@ -521,7 +544,7 @@ export default function AccountSettings() {
                 <Lock className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                 Privacy & Personal Data Protection
               </div>
-              <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
+              <CaretRight size={15} weight="bold" className="text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
             </summary>
             <div className="px-4 pb-4 text-xs text-[#475569] dark:text-[#9CA3AF] border-t border-[#E5E7EB] dark:border-[#232933] pt-3 space-y-2 leading-relaxed">
               <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Privacy Commitment – Studolink (studolink.imprince.me)</p>
@@ -541,10 +564,10 @@ export default function AccountSettings() {
           <details className="group bg-[#F8F9FB] dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#232933] overflow-hidden">
             <summary className="flex items-center justify-between p-4 cursor-pointer text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
               <div className="flex items-center gap-2">
-                <Scale className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <Scales size={16} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
                 Terms of Service & Zero Brokerage Policy
               </div>
-              <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
+              <CaretRight size={15} weight="bold" className="text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
             </summary>
             <div className="px-4 pb-4 text-xs text-[#475569] dark:text-[#9CA3AF] border-t border-[#E5E7EB] dark:border-[#232933] pt-3 space-y-2 leading-relaxed">
               <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Information Intermediary Guidelines</p>
@@ -564,10 +587,10 @@ export default function AccountSettings() {
           <details className="group bg-[#F8F9FB] dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#232933] overflow-hidden">
             <summary className="flex items-center justify-between p-4 cursor-pointer text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
               <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <WarningCircle size={16} weight="duotone" className="text-amber-600 dark:text-amber-400" />
                 Student Safety, Tele-MANAS & Scam Warning
               </div>
-              <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
+              <CaretRight size={15} weight="bold" className="text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
             </summary>
             <div className="px-4 pb-4 text-xs text-[#475569] dark:text-[#9CA3AF] border-t border-[#E5E7EB] dark:border-[#232933] pt-3 space-y-2 leading-relaxed">
               <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-200">
@@ -585,10 +608,10 @@ export default function AccountSettings() {
           <details className="group bg-[#F8F9FB] dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#232933] overflow-hidden">
             <summary className="flex items-center justify-between p-4 cursor-pointer text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
               <div className="flex items-center gap-2">
-                <Code className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />
+                <Code size={16} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF]" />
                 About Studolink & Founder
               </div>
-              <ChevronRight className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
+              <CaretRight size={15} weight="bold" className="text-[#64748B] dark:text-[#9CA3AF] group-open:rotate-90 transition-transform" />
             </summary>
             <div className="px-4 pb-4 text-xs text-[#475569] dark:text-[#9CA3AF] border-t border-[#E5E7EB] dark:border-[#232933] pt-3 space-y-2 leading-relaxed">
               <p>
@@ -602,14 +625,17 @@ export default function AccountSettings() {
         </div>
       </div>
 
-      {/* Logout Button */}
-      <button
-        onClick={logout}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 rounded-xl font-semibold text-sm transition-colors border border-rose-200 dark:border-rose-500/30 cursor-pointer"
-      >
-        <LogOut className="h-4 w-4" />
-        Log Out
-      </button>
+      {/* Calm Bottom Sign Out Action */}
+      <div className="pt-2 text-center">
+        <button
+          type="button"
+          onClick={logout}
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium text-[#64748B] hover:text-rose-600 dark:text-[#9CA3AF] dark:hover:text-rose-400 hover:bg-rose-50/70 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+        >
+          <SignOut size={16} weight="duotone" />
+          <span>Sign out of this device</span>
+        </button>
+      </div>
 
       {/* Footer note */}
       <div className="pt-6 border-t border-[#E5E7EB] dark:border-[#232933] text-center pb-8 space-y-1">

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Check } from 'lucide-react';
+import { Check } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 
 interface LiquidCheckboxProps {
@@ -31,7 +31,7 @@ export const LiquidCheckbox: React.FC<LiquidCheckboxProps> = ({
           transition={{ duration: 0.14 }}
           className="absolute inset-0 bg-[#0F766E] dark:bg-[#2DD4BF] flex items-center justify-center"
         >
-          <Check className="w-3.5 h-3.5 text-white dark:text-[#0E1116]" strokeWidth={3} />
+          <Check weight="bold" className="w-3.5 h-3.5 text-white dark:text-[#0E1116]" />
         </motion.div>
       </div>
       {label && (

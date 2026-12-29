@@ -3,15 +3,15 @@ import {
   X,
   GraduationCap,
   ShieldCheck,
-  CheckCircle2,
+  CheckCircle,
   Clock,
   Camera,
-  Link as LinkIcon,
-  Trash2,
+  LinkSimple,
+  Trash,
   Lock,
-  RefreshCw,
-  Check
-} from 'lucide-react';
+  ArrowsClockwise,
+  Check,
+} from '@phosphor-icons/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { doc, updateDoc, setDoc, getDoc } from 'firebase/firestore';
@@ -25,7 +25,7 @@ interface StudentVerificationModalProps {
 }
 
 const inputClasses =
-  'w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/20 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors';
+  'w-full px-3.5 py-2.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] text-xs focus:outline-none focus:bg-white dark:focus:bg-[#151921] focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/25 focus:border-[#0F766E]/40 dark:focus:border-[#2DD4BF]/40 transition-all';
 
 export const StudentVerificationModal: React.FC<StudentVerificationModalProps> = ({ onClose, onSuccess }) => {
   const { currentUser, userProfile, updateLocalProfile } = useAuth();
@@ -301,7 +301,7 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-sm">
       <div
-        className="relative w-full max-w-lg rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar"
+        className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#232933] p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -310,14 +310,14 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             onClose();
           }}
           aria-label="Close modal"
-          className="absolute right-4 top-4 p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer"
+          className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X weight="bold" className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-3 pr-8">
-          <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
-            <GraduationCap className="w-6 h-6" />
+        <div className="flex items-center gap-3 pr-10">
+          <div className="w-11 h-11 rounded-2xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <GraduationCap weight="duotone" className="w-6 h-6" />
           </div>
           <div>
             <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
@@ -332,8 +332,8 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
         </div>
 
         {isAlreadyVerified ? (
-          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 flex items-center gap-3">
+            <CheckCircle weight="duotone" className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <div>
               <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                 {language === 'hi' ? 'आप पहले से सत्यापित छात्र हैं!' : 'You are a Verified Student'}
@@ -344,8 +344,8 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             </div>
           </div>
         ) : isPending ? (
-          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 flex items-center gap-3">
-            <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div className="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 flex items-center gap-3">
+            <Clock weight="duotone" className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
             <div>
               <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                 {language === 'hi' ? 'सत्यापन प्रक्रियाधीन है' : 'Verification Under Review'}
@@ -361,8 +361,8 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
           </div>
         ) : null}
 
-        <div className="p-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933] text-xs flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 text-xs flex items-start gap-2.5">
+          <ShieldCheck weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
               {language === 'hi' ? 'असली आईडी कार्ड नीति' : 'Anti-Fake Verification Policy'}
@@ -425,10 +425,10 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             </div>
           </div>
 
-          <div className="space-y-3 p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933]">
+          <div className="space-y-3 p-4 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]/60">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <ShieldCheck weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                 {language === 'hi' ? 'आईडी प्रूफ सत्यापन *' : 'ID Proof Verification *'}
               </span>
               <span className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] font-medium">
@@ -446,26 +446,26 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             />
 
             <div
-              className={`p-3.5 rounded-xl border transition-colors ${
+              className={`p-3.5 rounded-2xl border transition-colors ${
                 isUrlEntered
-                  ? 'bg-[#F1F5F9]/60 dark:bg-[#151921]/40 border-[#E5E7EB] dark:border-[#232933] opacity-60'
+                  ? 'bg-[#F1F5F9]/60 dark:bg-[#151921]/40 border-transparent opacity-60'
                   : isPhotoCaptured
                   ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-900/60'
-                  : 'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#323B49]'
+                  : 'bg-white dark:bg-[#151921] border-[#E5E7EB]/80 dark:border-[#232933]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  <Camera weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                   {language === 'hi' ? 'विकल्प 1: लाइव कैमरा फोटो' : 'Option 1: Live Camera Photo'}
                 </span>
                 {isUrlEntered ? (
                   <span className="text-[10px] text-[#64748B] flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Disabled
+                    <Lock weight="duotone" className="w-3 h-3" /> Disabled
                   </span>
                 ) : isPhotoCaptured ? (
                   <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                    <Check className="w-3 h-3" /> Attached
+                    <Check weight="bold" className="w-3 h-3" /> Attached
                   </span>
                 ) : null}
               </div>
@@ -477,15 +477,15 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                     : 'Clear the URL field below to use live camera instead.'}
                 </p>
               ) : isPhotoCaptured ? (
-                <div className="flex items-center gap-3 bg-white dark:bg-[#151921] p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60">
+                <div className="flex items-center gap-3 bg-white dark:bg-[#151921] p-2.5 rounded-xl border border-emerald-200 dark:border-emerald-900/60">
                   <img
                     src={capturedPhoto}
                     alt="Captured ID"
-                    className="w-14 h-14 object-cover rounded-lg border border-[#E5E7EB] dark:border-[#232933] shrink-0"
+                    className="w-14 h-14 object-cover rounded-xl border border-[#E5E7EB] dark:border-[#232933] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <CheckCircle weight="duotone" className="w-3.5 h-3.5" />
                       {language === 'hi' ? 'फोटो सुरक्षित' : 'Snapshot Ready'}
                     </span>
                     <button
@@ -493,24 +493,24 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                       onClick={handleStartCamera}
                       className="text-[11px] text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-medium flex items-center gap-1 mt-1 cursor-pointer"
                     >
-                      <RefreshCw className="w-3 h-3" />
+                      <ArrowsClockwise weight="bold" className="w-3 h-3" />
                       {language === 'hi' ? 'दोबारा खींचें' : 'Retake'}
                     </button>
                   </div>
                   <button
                     type="button"
                     onClick={handleClearPhoto}
-                    className="p-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash weight="duotone" className="w-4 h-4" />
                   </button>
                 </div>
               ) : isCameraActive ? (
                 <div className="space-y-3">
-                  <div className="relative rounded-xl overflow-hidden bg-black aspect-video border-2 border-[#0F766E] dark:border-[#2DD4BF] flex items-center justify-center">
+                  <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border-2 border-[#0F766E] dark:border-[#2DD4BF] flex items-center justify-center">
                     <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
-                    <div className="absolute inset-4 border-2 border-dashed border-white/70 rounded-lg pointer-events-none flex items-end justify-center p-2">
-                      <span className="text-[10px] bg-black/70 px-2 py-0.5 rounded text-white">
+                    <div className="absolute inset-4 border-2 border-dashed border-white/70 rounded-xl pointer-events-none flex items-end justify-center p-2">
+                      <span className="text-[10px] bg-black/70 px-2.5 py-0.5 rounded-full text-white">
                         {language === 'hi' ? 'आईडी कार्ड को बॉक्स में रखें' : 'Place ID card inside frame'}
                       </span>
                     </div>
@@ -519,15 +519,15 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                     <button
                       type="button"
                       onClick={handleSnapPhoto}
-                      className="flex-1 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Camera className="w-4 h-4" />
+                      <Camera weight="duotone" className="w-4 h-4" />
                       <span>{language === 'hi' ? 'फोटो खींचें' : 'Snap Photo'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={stopCameraStream}
-                      className="py-2.5 px-4 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#475569] dark:text-[#9CA3AF] font-medium text-xs cursor-pointer"
+                      className="py-2.5 px-4 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] text-[#475569] dark:text-[#9CA3AF] font-medium text-xs cursor-pointer"
                     >
                       {language === 'hi' ? 'रद्द करें' : 'Cancel'}
                     </button>
@@ -539,10 +539,14 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                     type="button"
                     onClick={handleStartCamera}
                     disabled={isCameraInitializing}
-                    className="w-full py-3.5 px-4 rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] bg-[#F8F9FB] dark:bg-[#1C222D]/60 transition-colors flex items-center justify-center gap-3 cursor-pointer"
+                    className="w-full py-3.5 px-4 rounded-2xl border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E]/50 dark:hover:border-[#2DD4BF]/50 bg-[#F8F9FB] dark:bg-[#1C222D]/60 hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-all flex items-center justify-center gap-3 cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
-                      {isCameraInitializing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                    <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#151921] shadow-xs text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
+                      {isCameraInitializing ? (
+                        <ArrowsClockwise weight="bold" className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Camera weight="duotone" className="w-4 h-4" />
+                      )}
                     </div>
                     <div className="text-left">
                       <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] block">
@@ -567,28 +571,28 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             </div>
 
             <div className="relative flex py-0.5 items-center">
-              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#232933]" />
+              <div className="flex-grow border-t border-[#E5E7EB]/80 dark:border-[#232933]" />
               <span className="mx-3 text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#9CA3AF] font-semibold">
                 {language === 'hi' ? 'या' : 'OR'}
               </span>
-              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#232933]" />
+              <div className="flex-grow border-t border-[#E5E7EB]/80 dark:border-[#232933]" />
             </div>
 
             <div
-              className={`p-3.5 rounded-xl border transition-colors ${
+              className={`p-3.5 rounded-2xl border transition-colors ${
                 isPhotoCaptured
-                  ? 'bg-[#F1F5F9]/60 dark:bg-[#151921]/40 border-[#E5E7EB] dark:border-[#232933] opacity-60'
-                  : 'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#323B49]'
+                  ? 'bg-[#F1F5F9]/60 dark:bg-[#151921]/40 border-transparent opacity-60'
+                  : 'bg-white dark:bg-[#151921] border-[#E5E7EB]/80 dark:border-[#232933]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
-                  <LinkIcon className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  <LinkSimple weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                   {language === 'hi' ? 'विकल्प 2: ड्राइव / फोटो URL लिंक' : 'Option 2: Photo / Drive URL'}
                 </span>
                 {isPhotoCaptured && (
                   <span className="text-[10px] text-[#64748B] flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Disabled
+                    <Lock weight="duotone" className="w-3 h-3" /> Disabled
                   </span>
                 )}
               </div>
@@ -613,9 +617,9 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                       <button
                         type="button"
                         onClick={() => setExternalUrl('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-red-500 p-1"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-red-500 p-1 cursor-pointer"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X weight="bold" className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
@@ -625,7 +629,7 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                       : 'Ensure Drive links are set to "Anyone with the link".'}
                   </p>
                   {isUrlEntered && (
-                    <div className="mt-2 rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#232933] max-h-28 bg-[#F8F9FB] dark:bg-[#1C222D] p-2 flex items-center justify-center">
+                    <div className="mt-2 rounded-xl overflow-hidden border border-[#E5E7EB]/80 dark:border-[#232933] max-h-28 bg-[#F8F9FB] dark:bg-[#1C222D] p-2 flex items-center justify-center">
                       <img
                         src={externalUrl}
                         alt="URL Preview"
@@ -642,7 +646,7 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
           </div>
 
           <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <Lock weight="duotone" className="w-3.5 h-3.5 shrink-0" />
             <span>Your student ID details are stored privately and used only for verification.</span>
           </p>
 
@@ -653,16 +657,16 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                 stopCameraStream();
                 onClose();
               }}
-              className="w-1/3 py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-semibold text-xs transition-colors cursor-pointer"
+              className="w-1/3 py-2.5 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-semibold text-xs transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isCameraActive}
-              className="w-2/3 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-2/3 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck weight="duotone" className="w-4 h-4" />
               <span>
                 {isSubmitting ? 'Submitting...' : isPending ? 'Update Request' : 'Submit for Verification'}
               </span>

@@ -1,11 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '../contexts/AuthContext';
 import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { Listing } from '../types';
-import { Building2, PlusCircle, MapPin, Trash2, Edit3, ArrowRight, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
+import {
+  Buildings,
+  Plus,
+  MapPin,
+  Trash,
+  PencilSimple,
+  ArrowRight,
+  CheckCircle,
+  Clock,
+  ShieldCheck,
+} from '@phosphor-icons/react';
 import { PersonalPageHeader } from '../components/layout/PersonalPageHeader';
+import { FadeImage } from '../components/ui/MotionPrimitives';
 import { toast } from 'sonner';
 import { VerifiedPGBadge } from '../components/common/TrustBadge';
 import { PGVerificationModal } from '../components/profile/PGVerificationModal';
@@ -60,149 +72,180 @@ export default function MyListingsPage() {
     }
   };
 
+  const tabs: { id: 'all' | 'pending' | 'approved' | 'rejected'; label: string; count: number }[] = [
+    { id: 'all', label: 'All', count: listings.length },
+    { id: 'pending', label: 'Under Review', count: pendingCount },
+    { id: 'approved', label: 'Live', count: approvedCount },
+    ...(rejectedCount > 0 ? [{ id: 'rejected' as const, label: 'Needs Changes', count: rejectedCount }] : []),
+  ];
+
   return (
     <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-20 md:pb-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-24 md:pb-14">
         <PersonalPageHeader
-          title="My Hosted Accommodations"
-          subtitle="Manage your listed student PGs, hostels, silent study libraries, and mess facilities"
+          title="My Listings"
+          subtitle="Manage your hosted PGs, hostels, silent libraries & mess services"
           badge={`${listings.length} Listed`}
-          icon={Building2}
+          icon={Buildings}
           exitUrl="/profile"
           backLabel="Profile"
           rightAction={
             <Link
               to="/add-listing"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors shrink-0"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span className="hidden sm:inline">Add Listing</span>
+              <Plus className="w-3.5 h-3.5" weight="bold" />
+              <span className="hidden sm:inline">Add listing</span>
             </Link>
           }
         />
 
-        {/* Guidance Banner */}
-        <div className="mt-6 mb-5 p-4 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
-              <Clock className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="font-bold text-[#0F172A] dark:text-[#F3F4F6] text-sm">Admin Verification & Approval</h4>
-              <p className="text-[#475569] dark:text-[#9CA3AF] mt-0.5">
-                Newly submitted listings undergo a quick review before appearing in public search.
-              </p>
-            </div>
+        {/* Subtle editorial guidance strip */}
+        <div className="mt-6 py-3.5 px-4 rounded-2xl bg-[#F1F5F9]/80 dark:bg-[#151921] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3 text-sm">
+            <Clock className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5 sm:mt-0" weight="duotone" />
+            <p className="text-[#475569] dark:text-[#9CA3AF] leading-snug">
+              New listings go through a quick review before appearing in public search.
+            </p>
           </div>
           <Link
             to="/add-listing"
-            className="px-3.5 py-2 rounded-lg bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F766E] dark:text-[#2DD4BF] font-semibold text-xs border border-[#E5E7EB] dark:border-[#232933] transition-colors inline-flex items-center gap-1 shrink-0"
+            className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline inline-flex items-center gap-1 shrink-0"
           >
-            <PlusCircle className="w-3.5 h-3.5" />
-            <span>Post Another PG</span>
+            <span>List another</span>
+            <ArrowRight className="w-3 h-3" weight="bold" />
           </Link>
         </div>
 
-        {/* Filter Tabs */}
-        <div className="flex items-center gap-1.5 p-1.5 rounded-xl bg-[#F1F5F9] dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] mb-6 overflow-x-auto scrollbar-none w-fit max-w-full">
-          {[
-            { id: 'all', label: `All (${listings.length})` },
-            { id: 'pending', label: `Under Review (${pendingCount})` },
-            { id: 'approved', label: `Live (${approvedCount})` },
-            ...(rejectedCount > 0 ? [{ id: 'rejected', label: `Needs Changes (${rejectedCount})` }] : []),
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setStatusFilter(tab.id as any)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                statusFilter === tab.id
-                  ? 'bg-white dark:bg-[#1C222D] text-[#0F766E] dark:text-[#2DD4BF] shadow-xs'
-                  : 'text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        {/* Animated underline tabs */}
+        <div className="mt-6 mb-8 border-b border-[#E5E7EB] dark:border-[#232933] flex items-center gap-6 overflow-x-auto scrollbar-none">
+          {tabs.map((tab) => {
+            const active = statusFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setStatusFilter(tab.id)}
+                className={`relative pb-3 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  active
+                    ? 'text-[#0F172A] dark:text-[#F3F4F6] font-semibold'
+                    : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className="ml-1.5 text-xs tabular-nums opacity-70">{tab.count}</span>
+                {active && (
+                  <motion.span
+                    layoutId="my-listings-filter"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="rounded-2xl h-64 animate-pulse bg-[#E5E7EB]/60 dark:bg-[#1C222D]" />
+              <div key={i} className="space-y-3">
+                <div className="aspect-[4/3] rounded-2xl animate-pulse bg-[#EAECEF] dark:bg-[#1C222D]" />
+                <div className="h-3.5 w-1/3 rounded-full animate-pulse bg-[#EAECEF] dark:bg-[#1C222D]" />
+                <div className="h-5 w-3/4 rounded-full animate-pulse bg-[#EAECEF] dark:bg-[#1C222D]" />
+                <div className="h-4 w-1/2 rounded-full animate-pulse bg-[#EAECEF] dark:bg-[#1C222D]" />
+              </div>
             ))}
           </div>
         ) : filteredListings.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
             {filteredListings.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl overflow-hidden flex flex-col"
-              >
-                <div className="relative aspect-[4/3] w-full bg-[#F1F5F9] dark:bg-[#1C222D] overflow-hidden">
-                  {item.images && item.images.length > 0 ? (
-                    <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#94A3B8]">
-                      <Building2 className="w-10 h-10" />
-                    </div>
-                  )}
+              <article key={item.id} className="group flex flex-col">
+                <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#EAECEF] dark:bg-[#1C222D]">
+                  <Link to={`/listing/${item.id}`} className="block w-full h-full">
+                    {item.images && item.images.length > 0 ? (
+                      <FadeImage
+                        src={item.images[0]}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#94A3B8]">
+                        <Buildings className="w-10 h-10" weight="duotone" />
+                      </div>
+                    )}
+                  </Link>
+
                   <div className="absolute top-3 right-3 flex items-center gap-1.5">
                     <Link
                       to={`/edit-listing/${item.id}`}
-                      className="w-8 h-8 rounded-full bg-white/95 dark:bg-[#151921]/95 border border-[#E5E7EB] dark:border-[#232933] text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] flex items-center justify-center transition-colors"
+                      className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#0E1116]/85 backdrop-blur-md text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] flex items-center justify-center shadow-sm transition-colors"
                       title="Edit listing"
+                      aria-label="Edit listing"
                     >
-                      <Edit3 className="w-4 h-4" />
+                      <PencilSimple className="w-4 h-4" weight="bold" />
                     </Link>
                     <button
                       type="button"
                       onClick={() => deleteListing(item.id)}
-                      className="w-8 h-8 rounded-full bg-white/95 dark:bg-[#151921]/95 border border-[#E5E7EB] dark:border-[#232933] text-[#0F172A] dark:text-[#F3F4F6] hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-full bg-white/90 dark:bg-[#0E1116]/85 backdrop-blur-md text-[#0F172A] dark:text-[#F3F4F6] hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                       title="Delete listing"
+                      aria-label="Delete listing"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash className="w-4 h-4" weight="bold" />
                     </button>
                   </div>
                 </div>
 
-                <div className="p-4 flex flex-col flex-grow justify-between">
+                <div className="pt-3.5 flex flex-col flex-grow justify-between gap-3">
                   <div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium mb-1">
-                      <span className="uppercase tracking-wider font-semibold text-[#0F766E] dark:text-[#2DD4BF]">{item.category}</span>
-                      <span className="text-[#94A3B8]">·</span>
-                      <span className={
-                        item.status === 'approved'
-                          ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-medium">
+                      <span className="capitalize font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                        {item.category}
+                      </span>
+                      <span className="text-[#CBD5E1] dark:text-[#334155]">·</span>
+                      <span
+                        className={
+                          item.status === 'approved'
+                            ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                            : item.status === 'rejected'
+                            ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                            : 'text-amber-700 dark:text-amber-400 font-semibold'
+                        }
+                      >
+                        {item.status === 'approved'
+                          ? 'Live'
                           : item.status === 'rejected'
-                          ? 'text-rose-600 dark:text-rose-400 font-semibold'
-                          : 'text-amber-700 dark:text-amber-400 font-semibold'
-                      }>
-                        {item.status === 'approved' ? 'Live' : item.status === 'rejected' ? 'Needs Changes' : 'Under Review'}
+                          ? 'Needs Changes'
+                          : 'Under Review'}
                       </span>
                       {item.isVerifiedPG && (
                         <>
-                          <span className="text-[#94A3B8]">·</span>
+                          <span className="text-[#CBD5E1] dark:text-[#334155]">·</span>
                           <VerifiedPGBadge size="sm" />
                         </>
                       )}
                     </div>
-                    <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] line-clamp-1">{item.title}</h3>
-                    <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1 mt-1 truncate">
-                      <MapPin className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{item.city} · {item.address}</span>
+                    <h3 className="font-display text-[17px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] line-clamp-1 mt-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-[13px] text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1 mt-1 truncate">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" weight="bold" />
+                      <span className="truncate">
+                        {item.city} · {item.address}
+                      </span>
                     </p>
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-[#E5E7EB] dark:border-[#232933] text-xs">
+                  <div className="pt-3 border-t border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between gap-2 text-xs">
                     {item.isVerifiedPG ? (
                       <span className="text-emerald-700 dark:text-emerald-400 font-semibold inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Verified PG active
+                        <CheckCircle className="w-3.5 h-3.5" weight="fill" />
+                        Verified PG
                       </span>
                     ) : item.pgVerificationStatus === 'pending' ? (
                       <span className="text-amber-700 dark:text-amber-400 font-medium inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
+                        <Clock className="w-3.5 h-3.5" weight="duotone" />
                         Verification in review
                       </span>
                     ) : (
@@ -211,44 +254,47 @@ export default function MyListingsPage() {
                         onClick={() => setSelectedListingForVerification(item)}
                         className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Apply for Verification &rarr;
+                        <ShieldCheck className="w-3.5 h-3.5" weight="duotone" />
+                        Verify PG
                       </button>
                     )}
-                  </div>
 
-                  <div className="pt-3 mt-3 border-t border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between">
-                    <p className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-                      ₹{item.price.toLocaleString('en-IN')}
-                      <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] font-normal"> /mo</span>
-                    </p>
-                    <Link
-                      to={`/listing/${item.id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs border border-[#E5E7EB] dark:border-[#232933]"
-                    >
-                      <span>Preview</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <p className="text-[15px] font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                        ₹{item.price.toLocaleString('en-IN')}
+                        <span className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] font-normal">/mo</span>
+                      </p>
+                      <Link
+                        to={`/listing/${item.id}`}
+                        className="w-8 h-8 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E2E8F0] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] flex items-center justify-center transition-colors"
+                        title="Preview listing"
+                        aria-label="Preview listing"
+                      >
+                        <ArrowRight className="w-3.5 h-3.5" weight="bold" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         ) : (
-          <div className="p-12 text-center max-w-lg mx-auto bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl">
-            <div className="w-12 h-12 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-4">
-              <Building2 className="w-6 h-6" />
+          <div className="py-20 px-4 text-center max-w-md mx-auto">
+            <div className="w-14 h-14 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-5">
+              <Buildings className="w-7 h-7" weight="duotone" />
             </div>
-            <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5">No Hosted Listings Yet</h3>
-            <p className="text-[#475569] dark:text-[#9CA3AF] text-sm mb-6 leading-relaxed">
-              Own or manage a student PG, hostel, silent library, or tiffin service? List it for free.
+            <h3 className="font-display text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] mb-2">
+              {statusFilter === 'all' ? 'No hosted listings yet' : 'No listings in this view'}
+            </h3>
+            <p className="text-[#64748B] dark:text-[#9CA3AF] text-sm mb-7 leading-relaxed">
+              Own or manage a student PG, hostel, silent library, or tiffin service? Publish it for free.
             </p>
             <Link
               to="/add-listing"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm transition-colors"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>Add Accommodation</span>
+              <Plus className="w-4 h-4" weight="bold" />
+              <span>Add accommodation</span>
             </Link>
           </div>
         )}

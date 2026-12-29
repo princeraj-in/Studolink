@@ -1,5 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Maximize2, ShieldAlert, RotateCcw, Mic, MicOff } from 'lucide-react';
+import {
+  ChatCircleDots,
+  X,
+  PaperPlaneTilt,
+  CornersOut,
+  ShieldWarning,
+  ArrowCounterClockwise,
+  Microphone,
+  MicrophoneSlash,
+} from '@phosphor-icons/react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { sendChatMessage, ChatMessage } from '../../services/aiChatService';
@@ -17,7 +26,7 @@ export const AiFloatingAssistant: React.FC = () => {
   const toggleListening = () => {
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRec) {
-      toast.info("Voice input is supported in Google Chrome, Edge, and Android browsers.");
+      toast.info('Voice input is supported in Google Chrome, Edge, and Android browsers.');
       return;
     }
     if (isListening) {
@@ -122,14 +131,17 @@ export const AiFloatingAssistant: React.FC = () => {
       const aiMsgId = `ai-${Date.now()}`;
       const fullText = response.text;
 
-      setMessages((prev) => [...prev, {
-        id: aiMsgId,
-        role: 'model',
-        text: '',
-        timestamp: Date.now(),
-        suggestions: response.suggestions,
-        actionLink: response.actionLink,
-      }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: aiMsgId,
+          role: 'model',
+          text: '',
+          timestamp: Date.now(),
+          suggestions: response.suggestions,
+          actionLink: response.actionLink,
+        },
+      ]);
       setLoading(false);
       setTypingMsgId(aiMsgId);
 
@@ -151,29 +163,34 @@ export const AiFloatingAssistant: React.FC = () => {
       activeTypingRef.current = { intervalId, msgId: aiMsgId, fullText };
     } catch {
       setLoading(false);
-      setMessages((prev) => [...prev, {
-        id: `err-${Date.now()}`,
-        role: 'model',
-        text: 'Maaf kijiye, server se connect hone me thodi dikkat hui. Kripya thodi der baad dobara koshish karein ya prompt select karein.',
-        timestamp: Date.now(),
-      }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'model',
+          text: 'Maaf kijiye, server se connect hone me thodi dikkat hui. Kripya thodi der baad dobara koshish karein ya prompt select karein.',
+          timestamp: Date.now(),
+        },
+      ]);
     }
   };
 
   const resetChat = () => {
     stopCurrentTyping();
-    setMessages([{
-      id: `welcome-${Date.now()}`,
-      role: 'model',
-      text: `Chat reset ho gaya hai! Bataiye, aaj aap kis educational hub ke baare me janna chahte hain?`,
-      timestamp: Date.now(),
-      suggestions: [
-        'Kota me best PGs under ₹7,000?',
-        'Patna Boring Road room rates?',
-        'Online advance token fraud check',
-        'Calculate monthly budget',
-      ],
-    }]);
+    setMessages([
+      {
+        id: `welcome-${Date.now()}`,
+        role: 'model',
+        text: `Chat reset ho gaya hai! Bataiye, aaj aap kis educational hub ke baare me janna chahte hain?`,
+        timestamp: Date.now(),
+        suggestions: [
+          'Kota me best PGs under ₹7,000?',
+          'Patna Boring Road room rates?',
+          'Online advance token fraud check',
+          'Calculate monthly budget',
+        ],
+      },
+    ]);
   };
 
   if (!isHomePage) return null;
@@ -188,7 +205,7 @@ export const AiFloatingAssistant: React.FC = () => {
             title="Ask AI Mitra"
             className="flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] shadow-lg transition-transform hover:scale-105 active:scale-95 cursor-pointer focus:outline-none"
           >
-            <Bot className="w-6 h-6" />
+            <ChatCircleDots className="w-6 h-6" weight="fill" />
           </button>
         </div>
       )}
@@ -201,16 +218,17 @@ export const AiFloatingAssistant: React.FC = () => {
       )}
 
       {isOpen && (
-        <div className="fixed inset-x-0 bottom-0 top-0 sm:top-auto sm:inset-x-auto sm:bottom-6 sm:right-6 z-[80] w-full sm:w-[420px] h-full sm:h-[600px] max-h-screen sm:max-h-[calc(100vh-2rem)] flex flex-col sm:rounded-2xl bg-white dark:bg-[#151921] sm:border sm:border-[#E5E7EB] sm:dark:border-[#232933] shadow-2xl overflow-hidden">
-
+        <div className="fixed inset-x-0 bottom-0 top-0 sm:top-auto sm:inset-x-auto sm:bottom-6 sm:right-6 z-[80] w-full sm:w-[410px] h-full sm:h-[590px] max-h-screen sm:max-h-[calc(100vh-2rem)] flex flex-col sm:rounded-3xl bg-white dark:bg-[#151921] sm:border sm:border-[#E5E7EB] sm:dark:border-[#232933] shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="px-4 py-3 bg-white dark:bg-[#151921] border-b border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between shrink-0">
+          <div className="px-4 py-3.5 bg-white dark:bg-[#151921] border-b border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
-                <Bot className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
+                <ChatCircleDots className="w-5 h-5" weight="duotone" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">AI Mitra</h3>
+                <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                  AI Mitra
+                </h3>
                 <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">Student Housing Guide</p>
               </div>
             </div>
@@ -219,9 +237,9 @@ export const AiFloatingAssistant: React.FC = () => {
               <button
                 onClick={resetChat}
                 title="Reset Chat"
-                className="p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
               >
-                <RotateCcw className="w-4 h-4" />
+                <ArrowCounterClockwise className="w-4 h-4" weight="bold" />
               </button>
               <button
                 onClick={() => {
@@ -229,25 +247,25 @@ export const AiFloatingAssistant: React.FC = () => {
                   navigate('/chat');
                 }}
                 title="Open Fullscreen Chat"
-                className="p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
               >
-                <Maximize2 className="w-4 h-4" />
+                <CornersOut className="w-4 h-4" weight="bold" />
               </button>
               <button
                 onClick={() => setIsOpen(false)}
                 title="Close"
-                className="p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" weight="bold" />
               </button>
             </div>
           </div>
 
           {/* Safety Strip */}
-          <div className="bg-amber-50 dark:bg-amber-500/10 border-b border-amber-200 dark:border-amber-500/25 px-3 py-1.5 flex items-center gap-2 text-[11px] text-amber-900 dark:text-amber-200 shrink-0">
-            <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div className="bg-amber-50 dark:bg-amber-500/10 px-3.5 py-2 flex items-center gap-2 text-[11px] text-amber-900 dark:text-amber-200 shrink-0">
+            <ShieldWarning className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-400" weight="fill" />
             <span className="truncate font-medium">
-              Bina physical room visit kiye online advance token transfer na karein!
+              Bina physical room visit kiye online advance token transfer na karein.
             </span>
           </div>
 
@@ -259,7 +277,7 @@ export const AiFloatingAssistant: React.FC = () => {
                   className={`max-w-[90%] sm:max-w-[85%] rounded-2xl p-3.5 ${
                     msg.role === 'user'
                       ? 'bg-[#0F172A] text-white dark:bg-[#F1F3F5] dark:text-[#0A0F1A] rounded-br-sm'
-                      : 'bg-white text-[#0F172A] border border-[#E5E7EB] dark:bg-[#151921] dark:text-[#F3F4F6] dark:border-[#232933] rounded-bl-sm'
+                      : 'bg-white text-[#0F172A] dark:bg-[#151921] dark:text-[#F3F4F6] rounded-bl-sm'
                   }`}
                 >
                   <AiMessageRenderer
@@ -278,7 +296,7 @@ export const AiFloatingAssistant: React.FC = () => {
                       <button
                         key={i}
                         onClick={() => handleSend(sug)}
-                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-[#0F766E]/8 dark:bg-[#151921] dark:hover:bg-[#2DD4BF]/10 border border-[#E5E7EB] dark:border-[#232933] text-[11px] font-medium text-[#475569] hover:text-[#0F766E] dark:text-[#9CA3AF] dark:hover:text-[#2DD4BF] transition-colors text-left cursor-pointer"
+                        className="px-3 py-1 rounded-full bg-white hover:bg-[#0F766E]/10 dark:bg-[#151921] dark:hover:bg-[#2DD4BF]/15 text-[11px] font-medium text-[#475569] hover:text-[#0F766E] dark:text-[#9CA3AF] dark:hover:text-[#2DD4BF] transition-colors text-left cursor-pointer"
                       >
                         {sug}
                       </button>
@@ -289,9 +307,9 @@ export const AiFloatingAssistant: React.FC = () => {
             ))}
 
             {loading && (
-              <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] w-fit">
-                <Bot className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                <span className="text-xs text-[#64748B] dark:text-[#9CA3AF]">Thinking...</span>
+              <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-[#151921] w-fit">
+                <ChatCircleDots className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
+                <span className="text-xs text-[#64748B] dark:text-[#9CA3AF]">Thinking…</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -312,38 +330,42 @@ export const AiFloatingAssistant: React.FC = () => {
                   type="text"
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
-                  placeholder={isListening ? "Listening..." : "Ask about Kota, Patna, PGs, rent..."}
+                  placeholder={isListening ? 'Listening…' : 'Ask about Kota, Patna, PGs, rent…'}
                   disabled={loading}
-                  className={`w-full bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-xs sm:text-sm pl-3.5 pr-10 py-2.5 rounded-xl border transition-colors placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none ${
+                  className={`w-full bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-xs sm:text-sm pl-4 pr-10 py-2.5 rounded-full border transition-colors placeholder-[#94A3B8] focus:outline-none ${
                     isListening
                       ? 'border-rose-500 ring-2 ring-rose-500/20'
-                      : 'border-[#CBD5E1] dark:border-[#323B49] focus:border-[#0F766E] dark:focus:border-[#2DD4BF]'
+                      : 'border-[#E5E7EB] dark:border-[#2A3240] focus:border-[#0F766E] dark:focus:border-[#2DD4BF]'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={toggleListening}
-                  title={isListening ? "Stop listening" : "Speak query"}
-                  className={`absolute right-1.5 p-1.5 rounded-lg transition-colors cursor-pointer ${
+                  title={isListening ? 'Stop listening' : 'Speak query'}
+                  className={`absolute right-1.5 w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
                     isListening
                       ? 'bg-rose-500 text-white'
                       : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF]'
                   }`}
                 >
-                  {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                  {isListening ? (
+                    <MicrophoneSlash className="w-3.5 h-3.5" weight="fill" />
+                  ) : (
+                    <Microphone className="w-3.5 h-3.5" weight="duotone" />
+                  )}
                 </button>
               </div>
               <button
                 type="submit"
                 disabled={!inputMessage.trim() || loading}
                 aria-label="Send message"
-                className="p-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0 cursor-pointer"
+                className="w-10 h-10 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center shrink-0 cursor-pointer"
               >
-                <Send className="w-4 h-4" />
+                <PaperPlaneTilt className="w-4 h-4" weight="fill" />
               </button>
             </form>
-            <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B] dark:text-[#6B7280] px-1">
-              <span>Hinglish & Hindi friendly</span>
+            <div className="mt-2 flex items-center justify-between text-[11px] text-[#94A3B8] px-1">
+              <span>Hinglish &amp; Hindi friendly</span>
               <button
                 onClick={() => {
                   setIsOpen(false);

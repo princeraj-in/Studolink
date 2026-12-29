@@ -1,13 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   MapPin,
-  Search,
-  ChevronDown,
+  MagnifyingGlass,
+  CaretDown,
   Check,
   X,
-  Navigation,
-  Building
-} from 'lucide-react';
+  NavigationArrow,
+  Buildings,
+} from '@phosphor-icons/react';
 import { motion, AnimatePresence } from 'motion/react';
 import { STATE_CITIES } from '../../lib/constants';
 
@@ -203,7 +203,7 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                   : 'bg-[#F1F5F9] dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#323B49] text-[#64748B] dark:text-[#9CA3AF]'
               }`}
             >
-              <MapPin className="w-4 h-4" />
+              <MapPin weight="duotone" className="w-4 h-4" />
             </div>
 
             <div className="flex flex-col text-left overflow-hidden">
@@ -236,14 +236,15 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                   onChange('');
                   setSearch('');
                 }}
-                className="p-1 rounded-md text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
+                className="p-1 rounded-full text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
                 title="Clear Location"
               >
-                <X className="w-4 h-4" />
+                <X weight="bold" className="w-3.5 h-3.5" />
               </button>
             )}
-            <ChevronDown
-              className={`w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] transition-transform duration-200 ${
+            <CaretDown
+              weight="bold"
+              className={`w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF] transition-transform duration-200 ${
                 isOpen ? 'rotate-180 text-[#0F766E] dark:text-[#2DD4BF]' : ''
               }`}
             />
@@ -257,11 +258,11 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.98 }}
               transition={{ duration: 0.16 }}
-              className="absolute z-50 left-0 right-0 sm:left-auto sm:right-0 sm:w-[440px] md:w-[500px] max-w-[calc(100vw-32px)] mt-2 rounded-2xl overflow-hidden bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] shadow-xl"
+              className="absolute z-50 left-0 right-0 sm:left-auto sm:right-0 sm:w-[440px] md:w-[500px] max-w-[calc(100vw-32px)] mt-2 rounded-3xl overflow-hidden bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#323B49] shadow-2xl"
             >
-              <div className="p-3.5 border-b border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D]/40">
-                <div className="relative flex items-center bg-white dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
-                  <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] ml-3 shrink-0" />
+              <div className="p-3.5 border-b border-[#E5E7EB]/70 dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D]/40">
+                <div className="relative flex items-center bg-white dark:bg-[#1C222D] rounded-full border border-[#E5E7EB]/80 dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
+                  <MagnifyingGlass weight="bold" className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] ml-3.5 shrink-0" />
                   <input
                     ref={inputRef}
                     type="text"
@@ -274,9 +275,9 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                     <button
                       type="button"
                       onClick={() => setSearch('')}
-                      className="mr-2.5 p-1 rounded-md text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]"
+                      className="mr-3 p-1 rounded-full text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X weight="bold" className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
@@ -295,10 +296,10 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                           onChange(active ? '' : hubCity);
                           handleToggle(false);
                         }}
-                        className={`text-[11px] font-medium px-2.5 py-1 rounded-lg border shrink-0 transition-colors ${
+                        className={`text-[11px] font-medium px-3 py-1 rounded-full border shrink-0 transition-colors ${
                           active
                             ? 'bg-[#0F766E] dark:bg-[#2DD4BF] border-[#0F766E] dark:border-[#2DD4BF] text-white dark:text-[#0E1116]'
-                            : 'bg-white dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF] hover:border-[#CBD5E1] dark:hover:border-[#4B5563]'
+                            : 'bg-white dark:bg-[#1C222D] border-[#E5E7EB]/80 dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF] hover:border-[#CBD5E1] dark:hover:border-[#4B5563]'
                         }`}
                       >
                         {hubCity}
@@ -307,7 +308,7 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                   })}
                 </div>
 
-                <div className="flex items-center gap-1 mt-2 pt-2 border-t border-[#E5E7EB] dark:border-[#232933] overflow-x-auto pb-0.5 custom-scrollbar">
+                <div className="flex items-center gap-1 mt-2 pt-2 border-t border-[#E5E7EB]/70 dark:border-[#232933] overflow-x-auto pb-0.5 custom-scrollbar">
                   {allStates.map((st) => {
                     const isStateActive = selectedState === st;
                     return (
@@ -315,7 +316,7 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                         key={st}
                         type="button"
                         onClick={() => setSelectedState(st)}
-                        className={`text-[11px] font-medium px-2 py-0.5 rounded-md shrink-0 transition-colors ${
+                        className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 transition-colors ${
                           isStateActive
                             ? 'bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] font-semibold'
                             : 'text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
@@ -337,22 +338,22 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                     setSearch('');
                     setSelectedState('All');
                   }}
-                  className={`w-full p-2.5 rounded-xl border transition-colors text-left flex items-center justify-between ${
+                  className={`w-full p-2.5 rounded-2xl border transition-colors text-left flex items-center justify-between ${
                     !value
                       ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E]/40 dark:border-[#2DD4BF]/40'
                       : 'bg-transparent border-transparent hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
-                      <Navigation className="w-4 h-4" />
+                    <div className="w-8 h-8 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
+                      <NavigationArrow weight="duotone" className="w-4 h-4" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">All Locations (Pan India)</p>
                       <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">Explore student spaces across all cities</p>
                     </div>
                   </div>
-                  {!value && <Check className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
+                  {!value && <Check weight="bold" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
                 </button>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
@@ -367,21 +368,21 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                           handleToggle(false);
                           setSearch('');
                         }}
-                        className={`p-3 rounded-xl border transition-colors text-left flex items-start justify-between gap-2 ${
+                        className={`p-3 rounded-2xl border transition-colors text-left flex items-start justify-between gap-2 ${
                           isSelected
                             ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10 border-[#0F766E]/50 dark:border-[#2DD4BF]/50'
-                            : 'bg-[#F8F9FB] dark:bg-[#1C222D]/40 border-[#E5E7EB] dark:border-[#232933] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
+                            : 'bg-[#F8F9FB] dark:bg-[#1C222D]/40 border-transparent hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]'
                         }`}
                       >
                         <div className="flex items-start gap-2.5 overflow-hidden">
                           <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                            className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                               isSelected
                                 ? 'bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116]'
-                                : 'bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] text-[#64748B] dark:text-[#9CA3AF]'
+                                : 'bg-white dark:bg-[#151921] text-[#64748B] dark:text-[#9CA3AF]'
                             }`}
                           >
-                            <Building className="w-3.5 h-3.5" />
+                            <Buildings weight="duotone" className="w-3.5 h-3.5" />
                           </div>
                           <div className="overflow-hidden">
                             <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -407,7 +408,7 @@ export const LocationSelect: React.FC<LocationSelectProps> = ({
                           </div>
                         </div>
 
-                        {isSelected && <Check className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />}
+                        {isSelected && <Check weight="bold" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />}
                       </button>
                     );
                   })}

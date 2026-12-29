@@ -5,7 +5,16 @@ import { db } from '../lib/firebase';
 import { collection, addDoc } from 'firebase/firestore';
 import { uploadMultipleImages } from '../lib/storage';
 import { Listing } from '../types';
-import { UploadCloud, X, Tag, MapPin, Loader2, ShieldCheck, Building2, AlertCircle } from 'lucide-react';
+import {
+  CloudArrowUp,
+  X,
+  Tag,
+  MapPin,
+  CircleNotch,
+  ShieldCheck,
+  Buildings,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { CATEGORIES, STATE_CITIES } from '../lib/constants';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
@@ -14,10 +23,10 @@ import { PersonalPageHeader } from '../components/layout/PersonalPageHeader';
 import { ListingSuccessModal } from '../components/common/ListingSuccessModal';
 
 const inputClasses =
-  'w-full px-4 py-3 bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/20 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors text-sm';
+  'w-full px-4 py-3 bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] rounded-2xl focus:outline-none focus:bg-white dark:focus:bg-[#151921] focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/25 focus:border-[#0F766E]/40 dark:focus:border-[#2DD4BF]/40 transition-all text-sm';
 
 const labelClasses =
-  'block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] uppercase tracking-wider mb-2';
+  'block text-[11px] font-semibold text-[#64748B] dark:text-[#9CA3AF] uppercase tracking-[0.06em] mb-2';
 
 export default function AddListing() {
   const { currentUser, userProfile } = useAuth();
@@ -167,7 +176,7 @@ export default function AddListing() {
           title="Add New Listing"
           subtitle="List student PG, hostel, silent library, or mess facility for free"
           badge="Host Portal"
-          icon={Building2}
+          icon={Buildings}
           exitUrl="/profile"
           backLabel="Profile"
         />
@@ -176,20 +185,20 @@ export default function AddListing() {
           initial={{ y: 12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.2 }}
-          className="bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 sm:p-8 lg:p-10 shadow-sm"
+          className="bg-white dark:bg-[#151921] border border-[#E5E7EB]/80 dark:border-[#232933] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:shadow-none"
         >
-          <div className="mb-8 pb-5 border-b border-[#E5E7EB] dark:border-[#232933]">
+          <div className="mb-8 pb-5 border-b border-[#E5E7EB]/70 dark:border-[#232933]">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
               Property Details
             </h2>
-            <p className="mt-1 text-sm text-[#475569] dark:text-[#9CA3AF]">
+            <p className="mt-1.5 text-sm text-[#475569] dark:text-[#9CA3AF]">
               Provide clear, accurate information so students can reach you faster.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl text-sm flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="mb-6 bg-red-50/80 dark:bg-red-950/30 border border-red-200/80 dark:border-red-900/60 text-red-700 dark:text-red-300 px-4 py-3 rounded-2xl text-sm flex items-center gap-2.5">
+              <WarningCircle weight="duotone" className="w-5 h-5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -210,26 +219,26 @@ export default function AddListing() {
 
               <div className="relative z-30">
                 <label className={labelClasses}>Category</label>
-                <div className="bg-white dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
+                <div className="bg-[#F8F9FB] dark:bg-[#1C222D] rounded-2xl border border-transparent focus-within:bg-white dark:focus-within:bg-[#151921] focus-within:border-[#0F766E]/40 dark:focus-within:border-[#2DD4BF]/40 focus-within:ring-2 focus-within:ring-[#0F766E]/20 dark:focus-within:ring-[#2DD4BF]/25 transition-all">
                   <SearchableSelect
                     options={categoryOptions}
                     value={category}
                     onChange={setCategory}
                     placeholder="Select Category"
-                    icon={<Tag className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />}
+                    icon={<Tag weight="duotone" className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />}
                   />
                 </div>
               </div>
 
               <div className="relative z-20">
                 <label className={labelClasses}>City</label>
-                <div className="bg-white dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#323B49] focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors">
+                <div className="bg-[#F8F9FB] dark:bg-[#1C222D] rounded-2xl border border-transparent focus-within:bg-white dark:focus-within:bg-[#151921] focus-within:border-[#0F766E]/40 dark:focus-within:border-[#2DD4BF]/40 focus-within:ring-2 focus-within:ring-[#0F766E]/20 dark:focus-within:ring-[#2DD4BF]/25 transition-all">
                   <SearchableSelect
                     options={cityOptions}
                     value={city}
                     onChange={setCity}
                     placeholder="Select City"
-                    icon={<MapPin className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />}
+                    icon={<MapPin weight="duotone" className="h-4 w-4 text-[#64748B] dark:text-[#9CA3AF]" />}
                   />
                 </div>
               </div>
@@ -287,10 +296,10 @@ export default function AddListing() {
                 <label className={labelClasses}>Photos</label>
                 <label
                   htmlFor="file-upload"
-                  className="mt-1 flex flex-col items-center justify-center px-6 py-8 border border-dashed border-[#CBD5E1] dark:border-[#323B49] rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors cursor-pointer text-center"
+                  className="mt-1 flex flex-col items-center justify-center px-6 py-10 border border-[#E5E7EB] dark:border-[#232933] rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:border-[#0F766E]/40 dark:hover:border-[#2DD4BF]/40 transition-all cursor-pointer text-center group"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 flex items-center justify-center mb-3">
-                    <UploadCloud className="h-6 w-6 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  <div className="w-12 h-12 rounded-2xl bg-white dark:bg-[#151921] shadow-xs flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform">
+                    <CloudArrowUp weight="duotone" className="h-6 w-6 text-[#0F766E] dark:text-[#2DD4BF]" />
                   </div>
                   <p className="text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6]">
                     <span className="text-[#0F766E] dark:text-[#2DD4BF] font-semibold">Click to upload photos</span> or drag and drop
@@ -314,7 +323,7 @@ export default function AddListing() {
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
                         key={index}
-                        className="relative group rounded-xl overflow-hidden border border-[#E5E7EB] dark:border-[#232933] aspect-[4/3] bg-[#F1F5F9] dark:bg-[#1C222D]"
+                        className="relative group rounded-2xl overflow-hidden border border-[#E5E7EB]/80 dark:border-[#232933] aspect-[4/3] bg-[#F1F5F9] dark:bg-[#1C222D]"
                       >
                         <img
                           src={url}
@@ -325,9 +334,9 @@ export default function AddListing() {
                           type="button"
                           onClick={() => removeImage(index)}
                           aria-label="Remove photo"
-                          className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-[#0F172A]/80 text-white hover:bg-red-600 flex items-center justify-center transition-colors"
+                          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#0F172A]/75 backdrop-blur-xs text-white hover:bg-red-600 flex items-center justify-center transition-colors cursor-pointer"
                         >
-                          <X className="h-4 w-4" />
+                          <X weight="bold" className="h-3.5 w-3.5" />
                         </button>
                       </motion.div>
                     ))}
@@ -336,9 +345,9 @@ export default function AddListing() {
               </div>
             </div>
 
-            <div className="pt-6 border-t border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+            <div className="pt-6 border-t border-[#E5E7EB]/70 dark:border-[#232933] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] flex items-center gap-2">
+                <ShieldCheck weight="duotone" className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
                 <span>Listings are reviewed within 12–24 hours before going live.</span>
               </p>
 
@@ -346,18 +355,18 @@ export default function AddListing() {
                 <button
                   type="button"
                   onClick={() => navigate('/profile')}
-                  className="px-5 py-2.5 rounded-xl text-sm font-medium text-[#475569] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] border border-[#E5E7EB] dark:border-[#323B49] transition-colors"
+                  className="px-5 py-2.5 rounded-full text-sm font-medium text-[#475569] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] border border-[#E5E7EB] dark:border-[#323B49] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold py-2.5 px-6 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold py-2.5 px-6 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <CircleNotch weight="bold" className="w-4 h-4 animate-spin" />
                       <span>{uploadProgressText || 'Submitting...'}</span>
                     </>
                   ) : (
