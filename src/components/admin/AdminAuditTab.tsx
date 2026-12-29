@@ -28,32 +28,32 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
       case 'approve_listing':
       case 'approve_pg_badge':
       case 'approve_student_badge':
-        return <CheckCircle2 className="w-4 h-4 text-[#00E5FF]" />;
+        return <CheckCircle2 className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />;
       case 'reject_listing':
       case 'reject_pg_badge':
       case 'reject_student_badge':
-        return <XCircle className="w-4 h-4 text-rose-400" />;
+        return <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />;
       case 'toggle_featured':
-        return <Star className="w-4 h-4 text-[#8A2BE2]" />;
+        return <Star className="w-4 h-4 text-amber-600 dark:text-amber-400" />;
       case 'ban_user':
       case 'unban_user':
-        return <Ban className="w-4 h-4 text-amber-400" />;
+        return <Ban className="w-4 h-4 text-amber-600 dark:text-amber-400" />;
       case 'delete_listing':
       case 'delete_user':
-        return <Trash2 className="w-4 h-4 text-rose-400" />;
+        return <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />;
       case 'change_role':
-        return <UserCheck className="w-4 h-4 text-emerald-400" />;
+        return <UserCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />;
       default:
-        return <Shield className="w-4 h-4 text-cyan-400" />;
+        return <Shield className="w-4 h-4 text-[#475569] dark:text-[#9CA3AF]" />;
     }
   };
 
-  const getActionBadgeColor = (action: string) => {
-    if (action.includes('approve')) return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-    if (action.includes('reject') || action.includes('delete')) return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
-    if (action.includes('ban')) return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-    if (action.includes('role')) return 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20';
-    return 'bg-purple-500/10 text-purple-400 border-purple-500/20';
+  const getActionTextColor = (action: string) => {
+    if (action.includes('approve')) return 'text-[#0F766E] dark:text-[#2DD4BF]';
+    if (action.includes('reject') || action.includes('delete')) return 'text-rose-600 dark:text-rose-400';
+    if (action.includes('ban')) return 'text-amber-700 dark:text-amber-400';
+    if (action.includes('role')) return 'text-[#0F766E] dark:text-[#2DD4BF]';
+    return 'text-[#475569] dark:text-[#9CA3AF]';
   };
 
   const exportAuditLogs = () => {
@@ -66,25 +66,21 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
     downloadAnchor.remove();
   };
 
-  const filteredLogs = filterAction === 'all' 
-    ? logs 
+  const filteredLogs = filterAction === 'all'
+    ? logs
     : logs.filter(l => l.action.toLowerCase().includes(filterAction.toLowerCase()));
 
   return (
     <div className="space-y-6">
       {/* Header Panel */}
-      <div className="p-6 rounded-3xl bg-white/[0.02] border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
-            <Shield className="w-3.5 h-3.5" />
-            Tamper-Proof Audit Trail (Firestore Persistent)
-          </div>
-          <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <History className="w-5 h-5 text-[#00E5FF]" />
-            Administrative Operations & Security Trail
+          <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-2">
+            <History className="w-4.5 h-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            Audit Log
           </h3>
-          <p className="text-xs text-gray-400 mt-1">
-            Immutable log of role updates, listing moderation, security bans, and administrative actions stored securely in Cloud Firestore.
+          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+            Persistent record of role updates, listing moderation, bans, and admin actions.
           </p>
         </div>
 
@@ -93,7 +89,7 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
             <button
               onClick={onRefresh}
               disabled={isLoading}
-              className="inline-flex items-center gap-1.5 text-xs text-gray-300 hover:text-white px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F172A] dark:text-[#F3F4F6] px-3 py-2 rounded-lg bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               Refresh
@@ -103,7 +99,7 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
           {logs.length > 0 && (
             <button
               onClick={exportAuditLogs}
-              className="inline-flex items-center gap-1.5 text-xs text-cyan-300 hover:text-white px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/20 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white dark:text-[#0E1116] px-3 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               Export JSON
@@ -112,28 +108,30 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
         </div>
       </div>
 
-      {/* Filter Chips */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 text-xs">
-        {['all', 'role', 'approve', 'reject', 'ban', 'delete'].map(chip => (
-          <button
-            key={chip}
-            onClick={() => setFilterAction(chip)}
-            className={`px-3 py-1.5 rounded-xl border capitalize transition-all shrink-0 ${
-              filterAction === chip
-                ? 'bg-[#00E5FF]/10 border-[#00E5FF] text-[#00E5FF] font-bold shadow-[0_0_12px_rgba(0,229,255,0.2)]'
-                : 'bg-white/5 border-white/10 text-gray-400 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            {chip === 'all' ? 'All Operations' : chip}
-          </button>
-        ))}
-        <span className="text-gray-500 text-xs ml-auto shrink-0 font-mono">
-          Showing {filteredLogs.length} of {logs.length} records
+      {/* Filter Bar */}
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] overflow-x-auto text-xs">
+          {['all', 'role', 'approve', 'reject', 'ban', 'delete'].map(chip => (
+            <button
+              key={chip}
+              onClick={() => setFilterAction(chip)}
+              className={`px-3 py-1.5 rounded-md capitalize transition-colors shrink-0 font-medium ${
+                filterAction === chip
+                  ? 'bg-white dark:bg-[#151921] text-[#0F766E] dark:text-[#2DD4BF] shadow-xs font-semibold'
+                  : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
+              }`}
+            >
+              {chip === 'all' ? 'All' : chip}
+            </button>
+          ))}
+        </div>
+        <span className="text-[#64748B] dark:text-[#9CA3AF] text-xs tabular-nums">
+          {filteredLogs.length} of {logs.length} records
         </span>
       </div>
 
       {/* Logs List */}
-      <div className="space-y-3">
+      <div className="rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] divide-y divide-[#E5E7EB] dark:divide-[#232933] overflow-hidden">
         {filteredLogs.map((log) => {
           const actorDisplay = log.actorEmail || log.actor || 'Admin';
           const target = log.targetId || log.targetUid;
@@ -141,47 +139,47 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
           return (
             <div
               key={log.id}
-              className="p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-white/20 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="p-4 hover:bg-[#F8F9FB] dark:hover:bg-[#1C222D]/60 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3"
             >
               <div className="flex items-start gap-3 min-w-0">
-                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 shrink-0 mt-0.5">
+                <div className="p-2 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] shrink-0 mt-0.5">
                   {getActionIcon(log.action)}
                 </div>
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ${getActionBadgeColor(log.action)}`}>
+                    <span className={`text-[11px] font-semibold uppercase tracking-wide ${getActionTextColor(log.action)}`}>
                       {log.action.replace(/_/g, ' ')}
                     </span>
-                    <p className="text-xs font-semibold text-white break-words">{log.details}</p>
+                    <span className="text-[#CBD5E1] dark:text-[#323B49]">·</span>
+                    <p className="text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6] break-words">
+                      {log.details}
+                    </p>
                   </div>
 
-                  <div className="flex items-center gap-3 text-[11px] text-gray-400 flex-wrap">
+                  <div className="flex items-center gap-3 text-xs text-[#64748B] dark:text-[#9CA3AF] flex-wrap">
                     <span>
-                      Actor: <strong className="text-gray-200 font-mono">{actorDisplay}</strong>
-                      {log.actorUid && <span className="text-gray-500 text-[10px] ml-1">({log.actorUid.substring(0, 8)}...)</span>}
+                      By <strong className="text-[#475569] dark:text-[#D1D5DB] font-medium">{actorDisplay}</strong>
                     </span>
 
                     {target && (
-                      <span className="inline-flex items-center gap-1 text-cyan-400/90 font-mono text-[10px] bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/40">
-                        <Tag className="w-2.5 h-2.5" />
-                        Target: {target.length > 20 ? `${target.substring(0, 16)}...` : target}
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#475569] dark:text-[#9CA3AF]">
+                        <Tag className="w-3 h-3" />
+                        {target.length > 20 ? `${target.substring(0, 16)}...` : target}
                       </span>
                     )}
                   </div>
 
                   {log.metadata && Object.keys(log.metadata).length > 0 && (
-                    <div className="text-[10px] font-mono text-gray-500 bg-black/30 px-2 py-1 rounded border border-white/5 inline-block">
-                      Metadata: {JSON.stringify(log.metadata)}
+                    <div className="text-[11px] font-mono text-[#64748B] dark:text-[#6B7280] bg-[#F8F9FB] dark:bg-[#1C222D] px-2 py-1 rounded border border-[#E5E7EB] dark:border-[#232933] inline-block break-all">
+                      {JSON.stringify(log.metadata)}
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="text-right shrink-0">
-                <span className="text-[11px] text-gray-400 font-mono block">
-                  {new Date(log.timestamp).toLocaleDateString()}
-                </span>
-                <span className="text-[10px] text-gray-500 font-mono block">
+              <div className="md:text-right shrink-0 text-xs text-[#64748B] dark:text-[#9CA3AF] tabular-nums pl-11 md:pl-0">
+                <span className="block">{new Date(log.timestamp).toLocaleDateString()}</span>
+                <span className="text-[11px] text-[#64748B] dark:text-[#6B7280] block">
                   {new Date(log.timestamp).toLocaleTimeString()}
                 </span>
               </div>
@@ -190,11 +188,13 @@ export const AdminAuditTab: React.FC<AdminAuditTabProps> = ({ logs, onRefresh, i
         })}
 
         {filteredLogs.length === 0 && (
-          <div className="py-16 text-center rounded-3xl bg-white/[0.01] border border-dashed border-white/10 text-gray-500">
-            <History className="w-10 h-10 mx-auto mb-2 opacity-40 text-cyan-400" />
-            <p className="text-sm font-bold text-white">No Moderation Events Found</p>
-            <p className="text-xs text-gray-500 mt-1">
-              Administrative operations performed by authorized admins are logged here in real-time.
+          <div className="py-16 text-center px-4">
+            <History className="w-8 h-8 mx-auto mb-2 text-[#64748B] dark:text-[#6B7280]" />
+            <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+              No audit events found
+            </p>
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-1">
+              Administrative actions appear here in real time.
             </p>
           </div>
         )}

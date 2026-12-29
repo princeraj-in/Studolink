@@ -615,7 +615,7 @@ export const AdminConsole: React.FC<AdminConsoleProps> = ({ onSwitchToStudentVie
   const pendingListingsCount = listings.filter(l => l.status === 'pending').length;
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-white flex flex-col selection:bg-[#00E5FF] selection:text-black">
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] text-[#0F172A] dark:text-[#F3F4F6] flex flex-col selection:bg-[#0F766E]/20 dark:selection:bg-[#2DD4BF]/25 selection:text-[#0F766E] dark:selection:text-[#2DD4BF]">
       
       {/* 1. Executive Top Header */}
       <AdminHeader

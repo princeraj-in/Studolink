@@ -19,10 +19,7 @@ interface PersonalPageHeaderProps {
 export const PersonalPageHeader: React.FC<PersonalPageHeaderProps> = ({
   title,
   subtitle,
-  badge,
-  badgeColor = 'bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/20',
   icon: Icon,
-  iconColor = 'text-[#00E5FF]',
   exitUrl = '/',
   backLabel = 'Back',
   onClose,
@@ -31,7 +28,7 @@ export const PersonalPageHeader: React.FC<PersonalPageHeaderProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const handleBack = () => {
+  const handleExit = () => {
     if (onClose) {
       onClose();
       return;
@@ -42,90 +39,54 @@ export const PersonalPageHeader: React.FC<PersonalPageHeaderProps> = ({
     }
     if (window.history.length > 1) {
       navigate(-1);
-    } else if (exitUrl) {
-      navigate(exitUrl);
     } else {
-      navigate('/');
-    }
-  };
-
-  const handleClose = () => {
-    if (onClose) {
-      onClose();
-      return;
-    }
-    if (exitUrl && exitUrl !== '/') {
-      navigate(exitUrl);
-      return;
-    }
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else if (exitUrl) {
-      navigate(exitUrl);
-    } else {
-      navigate('/');
+      navigate(exitUrl || '/');
     }
   };
 
   return (
     <div
-      className={`sticky top-16 z-30 mb-6 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3.5 bg-[#0B0F19]/90 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.5)] transition-all ${className}`}
+      className={`sticky top-16 z-30 border-b border-[#E5E7EB] dark:border-[#232933] bg-white/95 dark:bg-[#0E1116]/95 backdrop-blur-md transition-colors ${className}`}
     >
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        {/* Left Side: Back Button & Title Info */}
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            onClick={handleBack}
-            aria-label="Go Back"
-            title="Go Back (Peeche jayein)"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] active:scale-95 border border-white/10 text-gray-300 hover:text-white transition-all text-xs font-bold cursor-pointer shrink-0"
+            onClick={handleExit}
+            aria-label="Go back"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-xs font-medium text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-4 h-4 text-[#00E5FF]" />
+            <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">{backLabel}</span>
           </button>
 
           {Icon && (
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 shadow-inner">
-              <Icon className={`w-5 h-5 ${iconColor}`} />
+            <div className="hidden sm:flex w-8 h-8 rounded-lg bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] items-center justify-center shrink-0">
+              <Icon className="w-4 h-4" />
             </div>
           )}
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-xl font-black text-white tracking-tight truncate">
-                {title}
-              </h1>
-              {badge && (
-                <span
-                  className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeColor}`}
-                >
-                  {badge}
-                </span>
-              )}
-            </div>
+            <h1 className="font-display text-base sm:text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] truncate">
+              {title}
+            </h1>
             {subtitle && (
-              <p className="text-[11px] sm:text-xs text-gray-400 font-medium truncate max-w-xs sm:max-w-md md:max-w-xl">
+              <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate max-w-xs sm:max-w-md md:max-w-xl">
                 {subtitle}
               </p>
             )}
           </div>
         </div>
 
-        {/* Right Side: Optional Actions + Dedicated X Close / Exit Button */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {rightAction}
-
-          {/* High-visibility circular X Close / Cut Button */}
           <button
             type="button"
-            onClick={handleClose}
-            aria-label="Close and return"
-            title="Cut / Close (Bahar niklein)"
-            className="group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/[0.07] hover:bg-rose-500/20 active:scale-90 border border-white/15 hover:border-rose-400/50 text-gray-300 hover:text-rose-300 transition-all duration-200 shadow-lg cursor-pointer"
+            onClick={handleExit}
+            aria-label="Close"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E5E7EB] dark:border-[#232933] text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
-            <span className="sr-only">Exit</span>
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>

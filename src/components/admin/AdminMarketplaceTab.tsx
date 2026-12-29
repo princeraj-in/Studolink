@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  ShoppingBag, Search, Tag, Trash2, CheckCircle2, 
-  ExternalLink, Phone, MapPin, IndianRupee, Star
-} from 'lucide-react';
+import { ShoppingBag, Search, Trash2, Phone, Star } from 'lucide-react';
 import { MarketplaceItem } from '../../types';
 
 interface AdminMarketplaceTabProps {
@@ -35,91 +32,98 @@ export const AdminMarketplaceTab: React.FC<AdminMarketplaceTabProps> = ({
 
   return (
     <div className="space-y-6">
-      
+
       {/* Top Controls */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 overflow-x-auto">
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] overflow-x-auto">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'all' ? 'bg-white/15 text-white' : 'text-gray-400 hover:text-white'
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors tabular-nums whitespace-nowrap ${
+              statusFilter === 'all'
+                ? 'bg-white dark:bg-[#151921] text-[#0F172A] dark:text-[#F3F4F6] shadow-xs'
+                : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
             }`}
           >
-            All Items ({items.length})
+            All ({items.length})
           </button>
           <button
             onClick={() => setStatusFilter('available')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'available' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-gray-400 hover:text-emerald-400'
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors tabular-nums whitespace-nowrap ${
+              statusFilter === 'available'
+                ? 'bg-white dark:bg-[#151921] text-[#0F766E] dark:text-[#2DD4BF] shadow-xs'
+                : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
             }`}
           >
             Available ({items.filter(i => i.status === 'available').length})
           </button>
           <button
             onClick={() => setStatusFilter('sold')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              statusFilter === 'sold' ? 'bg-white/10 text-gray-300' : 'text-gray-400 hover:text-white'
+            className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors tabular-nums whitespace-nowrap ${
+              statusFilter === 'sold'
+                ? 'bg-white dark:bg-[#151921] text-[#0F172A] dark:text-[#F3F4F6] shadow-xs'
+                : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
             }`}
           >
-            Marked Sold ({items.filter(i => i.status === 'sold').length})
+            Sold ({items.filter(i => i.status === 'sold').length})
           </button>
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] dark:text-[#9CA3AF]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search items, sellers, cities..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#00E5FF]/50"
+            className="w-full pl-9 pr-3.5 py-2 rounded-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
           />
         </div>
       </div>
 
       {/* Grid of Items */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filtered.map((item) => (
           <div
             key={item.id}
-            className="rounded-3xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] overflow-hidden transition-all flex flex-col justify-between group shadow-lg"
+            className="rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] hover:border-[#CBD5E1] dark:hover:border-[#323B49] overflow-hidden transition-colors flex flex-col justify-between group"
           >
             <div>
               {/* Image Preview */}
-              <div className="relative aspect-[4/3] bg-black/40 overflow-hidden">
+              <div className="relative aspect-[4/3] bg-[#F1F5F9] dark:bg-[#1C222D] overflow-hidden">
                 {item.images && item.images.length > 0 ? (
-                  <img 
-                    src={item.images[0]} 
-                    alt={item.title} 
+                  <img
+                    src={item.images[0]}
+                    alt={item.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs">
+                  <div className="w-full h-full flex items-center justify-center text-[#64748B] dark:text-[#6B7280] text-xs">
                     No image
                   </div>
                 )}
 
-                <div className="absolute top-3 left-3 flex gap-1.5 flex-wrap">
-                  <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider backdrop-blur-md ${
-                    item.status === 'available'
-                      ? 'bg-emerald-500/80 text-black font-bold'
-                      : 'bg-black/70 text-gray-300 border border-white/20'
-                  }`}>
+                <div className="absolute top-2.5 left-2.5 flex gap-1.5 flex-wrap">
+                  <span
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${
+                      item.status === 'available'
+                        ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#0E1116]'
+                        : 'bg-[#0F172A]/80 text-white'
+                    }`}
+                  >
                     {item.status}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-black/70 text-gray-200 border border-white/20 backdrop-blur-md">
-                    {item.condition}
                   </span>
                 </div>
 
-                <div className="absolute top-3 right-3">
+                <div className="absolute top-2.5 right-2.5">
                   <button
                     onClick={() => onToggleFeatured(item.id, item.featured || false)}
-                    className={`p-1.5 rounded-xl backdrop-blur-md transition-colors ${
-                      item.featured ? 'bg-[#8A2BE2] text-white shadow-[0_0_10px_#8A2BE2]' : 'bg-black/60 text-gray-400 hover:text-white'
+                    className={`p-1.5 rounded-lg transition-colors ${
+                      item.featured
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-white/90 dark:bg-[#151921]/90 text-[#475569] dark:text-[#9CA3AF] hover:text-amber-500'
                     }`}
-                    title={item.featured ? "Unfeature" : "Feature on Marketplace"}
+                    title={item.featured ? 'Unfeature' : 'Feature on Marketplace'}
                   >
                     <Star className={`w-3.5 h-3.5 ${item.featured ? 'fill-current' : ''}`} />
                   </button>
@@ -128,47 +132,51 @@ export const AdminMarketplaceTab: React.FC<AdminMarketplaceTabProps> = ({
 
               {/* Body */}
               <div className="p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#00E5FF]">{item.category}</span>
-                  <span className="text-sm font-black text-white">₹{item.price.toLocaleString('en-IN')}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-[#0F766E] dark:text-[#2DD4BF] truncate">
+                    {item.category} · {item.condition}
+                  </span>
+                  <span className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums shrink-0">
+                    ₹{item.price.toLocaleString('en-IN')}
+                  </span>
                 </div>
 
-                <h4 className="text-sm font-bold text-white line-clamp-1 group-hover:text-[#00E5FF] transition-colors">
+                <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] line-clamp-1">
                   {item.title}
                 </h4>
 
-                <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] line-clamp-2 leading-relaxed">
                   {item.description}
                 </p>
 
-                <div className="pt-2 border-t border-white/5 text-[11px] text-gray-400 flex items-center justify-between">
-                  <span>{item.city}</span>
-                  <span>Seller: {item.sellerName}</span>
+                <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#232933] text-[11px] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-between gap-2">
+                  <span className="truncate">{item.city}</span>
+                  <span className="truncate">{item.sellerName}</span>
                 </div>
               </div>
             </div>
 
             {/* Action Footer */}
-            <div className="p-4 border-t border-white/5 bg-black/20 flex items-center justify-between gap-2">
+            <div className="px-4 py-3 border-t border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D]/60 flex items-center justify-between gap-2">
               <button
                 onClick={() => onToggleStatus(item.id, item.status)}
-                className="text-[11px] font-bold text-gray-300 hover:text-white px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+                className="text-xs font-medium text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] px-2.5 py-1.5 rounded-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] transition-colors"
               >
-                {item.status === 'available' ? 'Mark as Sold' : 'Mark Available'}
+                {item.status === 'available' ? 'Mark Sold' : 'Mark Available'}
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <a
                   href={`tel:${item.sellerPhone}`}
-                  className="p-1.5 rounded-xl text-gray-400 hover:text-[#00E5FF] hover:bg-white/5 transition-colors"
+                  className="p-1.5 rounded-md text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:bg-white dark:hover:bg-[#151921] transition-colors"
                   title={`Call seller ${item.sellerPhone}`}
                 >
                   <Phone className="w-4 h-4" />
                 </a>
                 <button
                   onClick={() => onDeleteItem(item.id)}
-                  className="p-1.5 rounded-xl text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                  title="Remove Item (Delete)"
+                  className="p-1.5 rounded-md text-[#64748B] dark:text-[#9CA3AF] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                  title="Remove Item"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -178,9 +186,11 @@ export const AdminMarketplaceTab: React.FC<AdminMarketplaceTabProps> = ({
         ))}
 
         {filtered.length === 0 && (
-          <div className="col-span-full py-16 text-center text-gray-500">
-            <ShoppingBag className="w-10 h-10 mx-auto mb-2 opacity-50" />
-            <p className="font-bold text-white text-sm">No marketplace items match filter</p>
+          <div className="col-span-full py-16 text-center rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921]">
+            <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-[#64748B] dark:text-[#6B7280]" />
+            <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] text-sm">
+              No marketplace items match this filter
+            </p>
           </div>
         )}
       </div>

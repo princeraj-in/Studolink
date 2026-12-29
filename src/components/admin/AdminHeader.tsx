@@ -1,11 +1,11 @@
 import React from 'react';
-import { 
-  Building2, Search, Bell, Sparkles, ExternalLink, 
-  LogOut, RefreshCw, PlusCircle, Shield, Radio, CheckCircle2,
-  AlertTriangle, Eye, ArrowUpRight
+import {
+  Building2, Search, LogOut, RefreshCw, PlusCircle,
+  AlertTriangle, Eye, ArrowUpRight, X
 } from 'lucide-react';
 import { UserProfile } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 interface AdminHeaderProps {
   userProfile: UserProfile | null;
@@ -38,125 +38,119 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const isSuper = isAdmin;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#07090E]/90 backdrop-blur-2xl border-b border-white/10 px-4 sm:px-6 lg:px-8 py-3 transition-all">
+    <header className="sticky top-0 z-40 bg-white dark:bg-[#151921] border-b border-[#E5E7EB] dark:border-[#232933] px-4 sm:px-6 lg:px-8 py-3 transition-colors">
       <div className="flex items-center justify-between gap-4 max-w-[1920px] mx-auto">
-        
+
         {/* Brand & Console Identity */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="relative flex items-center justify-center">
-            <div className="p-2 rounded-2xl bg-gradient-to-br from-[#00E5FF] to-[#8A2BE2] shadow-[0_0_20px_rgba(0,229,255,0.4)]">
-              <Building2 className="w-5 h-5 text-black stroke-[2.5]" />
-            </div>
-            <span className="absolute -bottom-1 -right-1 flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-[#07090E]"></span>
-            </span>
+          <div className="w-9 h-9 rounded-lg bg-[#0F766E] dark:bg-[#2DD4BF] flex items-center justify-center shrink-0">
+            <Building2 className="w-4.5 h-4.5 text-white dark:text-[#0E1116]" />
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-base sm:text-lg font-black text-white tracking-wider">Studolink</span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-widest bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/30 shadow-[0_0_12px_rgba(0,229,255,0.2)]">
-                OPS CONSOLE
+              <span className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
+                Studolink
+              </span>
+              <span className="text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF] uppercase tracking-wider">
+                Admin
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-gray-400 font-medium">
-              <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                <Radio className="w-3 h-3 animate-pulse" />
-                Live Cloud Sync
-              </span>
-              <span>•</span>
-              <span className="text-gray-400">{totalListings} Listings</span>
-              <span>•</span>
-              <span className="text-gray-400">{totalUsers} Users</span>
+            <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
+              <span>{totalListings} listings</span>
+              <span aria-hidden="true">·</span>
+              <span>{totalUsers} users</span>
             </div>
           </div>
         </div>
 
-        {/* Global Quick Search Palette */}
+        {/* Global Quick Search */}
         <div className="hidden md:flex flex-1 max-w-md mx-4">
-          <div className="relative w-full group">
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-[#00E5FF]/30 to-[#8A2BE2]/30 rounded-xl blur opacity-0 group-focus-within:opacity-100 transition duration-300"></div>
-            <div className="relative flex items-center bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.08)] border border-white/10 group-focus-within:border-[#00E5FF]/50 rounded-xl px-3 py-2 transition-colors">
-              <Search className="w-4 h-4 text-gray-400 group-focus-within:text-[#00E5FF] transition-colors shrink-0 mr-2.5" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search listings, student users, marketplace items..."
-                className="w-full bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none"
-              />
-              {searchQuery && (
-                <button 
-                  onClick={() => onSearchChange('')}
-                  className="text-xs text-gray-500 hover:text-white px-1.5 py-0.5 rounded bg-white/10 ml-1"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+          <div className="relative w-full flex items-center bg-[#F1F5F9] dark:bg-[#1C222D] border border-transparent focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] focus-within:bg-white dark:focus-within:bg-[#151921] rounded-lg px-3 py-2 transition-colors">
+            <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] shrink-0 mr-2.5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search listings, users, marketplace..."
+              className="w-full bg-transparent text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
+                className="text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] p-0.5 rounded ml-1"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
         {/* Actions & Profile Suite */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          
-          {/* Pending Alerts Pill */}
+        <div className="flex items-center gap-2 shrink-0">
+
+          {/* Pending Approvals Indicator */}
           {pendingCount > 0 && (
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold animate-pulse">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-              <span>{pendingCount} Pending Approvals</span>
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-medium tabular-nums">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <span>{pendingCount} pending</span>
             </div>
           )}
+
+          {/* Theme Toggle */}
+          <ThemeToggle />
 
           {/* Quick Refresh */}
           <button
             onClick={onRefresh}
             disabled={loading}
             title="Refresh database records"
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-all active:scale-95 disabled:opacity-50"
+            className="p-2 rounded-lg bg-white dark:bg-[#1C222D] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#00E5FF]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#0F766E] dark:text-[#2DD4BF]' : ''}`} />
           </button>
 
           {/* Create Listing Shortcut */}
           <button
             onClick={onOpenCreateListing}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#00E5FF]/20 to-[#8A2BE2]/20 hover:from-[#00E5FF]/30 hover:to-[#8A2BE2]/30 border border-[#00E5FF]/40 text-[#00E5FF] text-xs font-bold transition-all shadow-[0_0_15px_rgba(0,229,255,0.2)] active:scale-95"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors"
           >
             <PlusCircle className="w-3.5 h-3.5" />
-            <span>+ Add Listing</span>
+            <span>Add Listing</span>
           </button>
 
           {/* Switch to Student Portal Preview Mode */}
           <button
             onClick={onSwitchToStudentView}
-            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-white text-xs font-bold transition-all shadow-sm active:scale-95 group"
-            title="Preview how normal students experience the app"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#1C222D] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs font-medium transition-colors"
+            title="Preview how students experience the app"
           >
-            <Eye className="w-3.5 h-3.5 text-[#00E5FF] group-hover:scale-110 transition-transform" />
+            <Eye className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
             <span className="hidden sm:inline">Student View</span>
-            <ArrowUpRight className="w-3 h-3 text-gray-400 group-hover:text-white" />
+            <ArrowUpRight className="w-3 h-3 text-[#64748B] dark:text-[#9CA3AF]" />
           </button>
 
-          {/* Admin Profile Pill & Logout Action */}
-          <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/10">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#00E5FF] to-[#8A2BE2] flex items-center justify-center text-black font-black text-xs shadow-md shrink-0">
+          {/* Admin Profile & Logout */}
+          <div className="flex items-center gap-2 pl-2 ml-1 border-l border-[#E5E7EB] dark:border-[#232933]">
+            <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF] font-bold text-xs shrink-0">
               {userProfile?.name?.charAt(0).toUpperCase() || 'A'}
             </div>
             <div className="hidden xl:block text-left leading-tight mr-1">
-              <p className="text-xs font-bold text-white truncate max-w-[120px]">{userProfile?.name || 'Administrator'}</p>
-              <p className="text-[10px] font-semibold text-[#00E5FF] tracking-wider uppercase">
+              <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] truncate max-w-[120px]">
+                {userProfile?.name || 'Administrator'}
+              </p>
+              <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
                 {isSuper ? 'Super Admin' : 'Admin'}
               </p>
             </div>
             <button
               onClick={onLogout}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 hover:text-rose-100 border border-rose-500/30 hover:border-rose-500/50 transition-all active:scale-95 text-xs font-bold cursor-pointer shadow-sm"
-              title="Sign Out of Admin Console"
+              className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-white dark:bg-[#1C222D] hover:bg-rose-50 dark:hover:bg-rose-950/30 text-[#475569] hover:text-rose-600 dark:text-[#9CA3AF] dark:hover:text-rose-400 border border-[#E5E7EB] hover:border-rose-200 dark:border-[#323B49] dark:hover:border-rose-900/50 transition-colors text-xs font-medium cursor-pointer"
+              title="Sign out of Admin Console"
             >
-              <LogOut className="w-3.5 h-3.5 text-rose-400" />
-              <span>Logout</span>
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
 

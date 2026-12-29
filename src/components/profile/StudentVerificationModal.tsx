@@ -1,19 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  X, 
-  GraduationCap, 
-  ShieldCheck, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle, 
-  Sparkles, 
-  Camera, 
-  Link as LinkIcon, 
-  Trash2, 
-  Lock, 
-  RefreshCw, 
-  Check, 
-  ExternalLink 
+import {
+  X,
+  GraduationCap,
+  ShieldCheck,
+  CheckCircle2,
+  Clock,
+  Camera,
+  Link as LinkIcon,
+  Trash2,
+  Lock,
+  RefreshCw,
+  Check
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -26,6 +23,9 @@ interface StudentVerificationModalProps {
   onClose: () => void;
   onSuccess?: () => void;
 }
+
+const inputClasses =
+  'w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] text-xs focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 dark:focus:ring-[#2DD4BF]/20 focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors';
 
 export const StudentVerificationModal: React.FC<StudentVerificationModalProps> = ({ onClose, onSuccess }) => {
   const { currentUser, userProfile, updateLocalProfile } = useAuth();
@@ -41,7 +41,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     userProfile?.studentVerificationData?.courseOrExam || 'NEET'
   );
 
-  // Storing photo and URL separately for mutual exclusion
   const initialIsLiveCamera = userProfile?.studentVerificationData?.isLiveCameraCaptured;
   const initialIdProof = userProfile?.studentVerificationData?.idProofUrl || '';
 
@@ -52,7 +51,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     !initialIsLiveCamera && !initialIdProof.startsWith('data:image') ? initialIdProof : ''
   );
 
-  // In-app camera stream state
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [isCameraInitializing, setIsCameraInitializing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -65,7 +63,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
   const isAlreadyVerified = userProfile?.isStudentVerified || existingStatus === 'verified';
   const isPending = existingStatus === 'pending';
 
-  // Stop camera tracks helper
   const stopCameraStream = () => {
     if (mediaStreamRef.current) {
       mediaStreamRef.current.getTracks().forEach((track) => track.stop());
@@ -78,7 +75,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     setIsCameraInitializing(false);
   };
 
-  // Fetch from protected private subcollection /users/{uid}/private/verification
   useEffect(() => {
     if (!currentUser) return;
     let isMounted = true;
@@ -112,9 +108,8 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     };
   }, [currentUser]);
 
-  // Launch live camera view
   const handleStartCamera = async () => {
-    if (externalUrl.trim()) return; // disabled if URL is entered
+    if (externalUrl.trim()) return;
     setIsCameraInitializing(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -129,7 +124,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
       setIsCameraActive(true);
       setIsCameraInitializing(false);
 
-      // Short delay to bind to video element
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -139,7 +133,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     } catch (err: any) {
       console.warn('getUserMedia failed, falling back to native device camera capture:', err);
       stopCameraStream();
-      // On mobile browsers or restricted desktop, trigger native camera capture (no gallery)
       if (nativeCameraInputRef.current) {
         nativeCameraInputRef.current.click();
       } else {
@@ -152,7 +145,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     }
   };
 
-  // Capture frame from active video stream
   const handleSnapPhoto = () => {
     if (!videoRef.current) return;
     const video = videoRef.current;
@@ -170,7 +162,7 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
         setCapturedPhoto(compressedDataUrl);
-        setExternalUrl(''); // clear URL so photo is exclusive
+        setExternalUrl('');
         stopCameraStream();
         toast.success(
           language === 'hi'
@@ -184,7 +176,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     }
   };
 
-  // Mobile Native Camera capture handler (capture="environment" restricts to camera only)
   const handleNativeCameraFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -219,7 +210,7 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
         } else {
           setCapturedPhoto(readerEvent.target?.result as string);
         }
-        setExternalUrl(''); // Clear URL so photo is exclusive
+        setExternalUrl('');
         toast.success(
           language === 'hi'
             ? 'कैमरा फोटो सफलतापूर्वक ली गई!'
@@ -239,18 +230,12 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     stopCameraStream();
   };
 
-  const handleClearUrl = () => {
-    setExternalUrl('');
-  };
-
-  // Form submission validation
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) {
       toast.error('Please login first');
       return;
     }
-
     if (!coachingOrCollege.trim()) {
       toast.error(language === 'hi' ? 'कृपया कोचिंग या कॉलेज का नाम भरें।' : 'Please enter coaching or college name.');
       return;
@@ -260,7 +245,6 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
       return;
     }
 
-    // Mutual validation: exactly one must be provided
     const finalProofUrl = capturedPhoto || externalUrl.trim();
     if (!finalProofUrl) {
       toast.error(
@@ -282,11 +266,9 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
         submittedAt: Date.now(),
       };
 
-      // 1. SECURE STORAGE: Save sensitive ID card proof & credentials in protected private subcollection
       const privateVerificationRef = doc(db, 'users', currentUser.uid, 'private', 'verification');
       await setDoc(privateVerificationRef, fullVerificationPayload);
 
-      // 2. PUBLIC PROFILE: Only save badge status (Zero ID card photo / roll number leakage to public doc)
       const userRef = doc(db, 'users', currentUser.uid);
       await updateDoc(userRef, {
         studentVerificationStatus: 'pending',
@@ -313,14 +295,13 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     }
   };
 
-  // Mutual exclusion flags
   const isUrlEntered = externalUrl.trim().length > 0;
   const isPhotoCaptured = capturedPhoto.length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-lg rounded-3xl bg-[#0c1017] border border-[#00E5FF]/30 p-6 sm:p-8 text-white shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto custom-scrollbar"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-sm">
+      <div
+        className="relative w-full max-w-lg rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -328,93 +309,91 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             stopCameraStream();
             onClose();
           }}
-          className="absolute right-4 top-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+          aria-label="Close modal"
+          className="absolute right-4 top-4 p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Modal Header */}
-        <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-[#00E5FF]/20 to-[#8A2BE2]/20 border border-[#00E5FF]/40 text-[#00E5FF]">
-            <GraduationCap className="w-7 h-7" />
+        <div className="flex items-center gap-3 pr-8">
+          <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+            <GraduationCap className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-              <span>{language === 'hi' ? 'सत्यापित छात्र बैज प्राप्त करें' : 'Get "Verified Student" Badge'}</span>
-              <Sparkles className="w-4 h-4 text-[#00E5FF]" />
+            <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+              {language === 'hi' ? 'सत्यापित छात्र बैज प्राप्त करें' : 'Get Verified Student Badge'}
             </h3>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
               {language === 'hi'
-                ? 'कोचिंग या कॉलेज आईडी सत्यापित करवाकर समुदाय में उच्च विश्वसनीयता पाएं।'
-                : 'Free official trust badge for competitive exam aspirants & college students.'}
+                ? 'कोचिंग या कॉलेज आईडी सत्यापित करवाकर समुदाय में विश्वसनीयता पाएं।'
+                : 'Free trust badge for exam aspirants & college students.'}
             </p>
           </div>
         </div>
 
-        {/* Current Status Box if already applied or verified */}
         {isAlreadyVerified ? (
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
-            <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
+          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <div>
-              <h4 className="text-sm font-bold text-white">
-                {language === 'hi' ? 'आप पहले से सत्यापित छात्र हैं!' : 'You are an Officially Verified Student!'}
+              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                {language === 'hi' ? 'आप पहले से सत्यापित छात्र हैं!' : 'You are a Verified Student'}
               </h4>
-              <p className="text-xs text-emerald-300">
+              <p className="text-xs text-emerald-700 dark:text-emerald-300">
                 Your badge appears on your profile, roommate card, and marketplace listings.
               </p>
             </div>
           </div>
         ) : isPending ? (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3">
-            <Clock className="w-6 h-6 text-amber-400 shrink-0 animate-spin" />
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 flex items-center gap-3">
+            <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
             <div>
-              <h4 className="text-sm font-bold text-white">
-                {language === 'hi' ? 'सत्यापन प्रक्रियाधीन है (Under Review)' : 'Verification Under Review'}
+              <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                {language === 'hi' ? 'सत्यापन प्रक्रियाधीन है' : 'Verification Under Review'}
               </h4>
-              <p className="text-xs text-amber-200">
-                Your request submitted on {userProfile?.studentVerificationData?.submittedAt ? new Date(userProfile.studentVerificationData.submittedAt).toLocaleDateString() : 'recently'} is being reviewed by city moderators.
+              <p className="text-xs text-amber-700 dark:text-amber-300">
+                Submitted on{' '}
+                {userProfile?.studentVerificationData?.submittedAt
+                  ? new Date(userProfile.studentVerificationData.submittedAt).toLocaleDateString()
+                  : 'recently'}
+                . Reviewed within 12–24 hours.
               </p>
             </div>
           </div>
         ) : null}
 
-        {/* Anti-Fake Notice Banner */}
-        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#00E5FF]/10 via-[#8A2BE2]/10 to-transparent border border-[#00E5FF]/20 text-xs flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#00E5FF] shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933] text-xs flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <p className="font-bold text-white">
-              {language === 'hi' ? 'फर्जी & AI इमेज पर 100% रोक नीति' : '100% Anti-Fake & AI Prevention Policy'}
+            <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+              {language === 'hi' ? 'असली आईडी कार्ड नीति' : 'Anti-Fake Verification Policy'}
             </p>
-            <p className="text-[11px] text-gray-400">
+            <p className="text-[11px] text-[#475569] dark:text-[#9CA3AF]">
               {language === 'hi'
-                ? 'गैलरी अपलोड बंद है। केवल असली कार्ड की लाइव कैमरा फोटो या वेरीफाइड ड्राइव लिंक स्वीकार्य है। दोनों में से कोई एक अनिवार्य (*) है।'
-                : 'Gallery upload is disabled to prevent AI fakes. Please click a live photo of your physical card or provide URL. One is mandatory (*).'}
+                ? 'गैलरी अपलोड बंद है। केवल असली कार्ड की लाइव कैमरा फोटो या वेरीफाइड ड्राइव लिंक स्वीकार्य है।'
+                : 'Gallery upload is disabled. Take a live photo of your physical ID card or provide a Drive URL.'}
             </p>
           </div>
         </div>
 
-        {/* Application Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold text-gray-300 flex items-center gap-1.5">
-              <span>{language === 'hi' ? 'कोचिंग संस्थान या कॉलेज का नाम' : 'Coaching Institute or College Name'}</span>
-              <span className="text-rose-400 font-bold">*</span>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">
+              {language === 'hi' ? 'कोचिंग संस्थान या कॉलेज का नाम' : 'Coaching Institute or College Name'} *
             </label>
             <input
               type="text"
               required
               value={coachingOrCollege}
               onChange={(e) => setCoachingOrCollege(e.target.value)}
-              placeholder="e.g. Allen Career Institute, PW Vidyapeeth, Motion, DU, etc."
-              className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-[#00E5FF] transition-all"
+              placeholder="e.g. Allen Career Institute, PW Vidyapeeth, DU"
+              className={inputClasses}
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-300 flex items-center gap-1">
-                <span>{language === 'hi' ? 'रोल नंबर / स्टूडेंट आईडी' : 'Roll No. / Student ID'}</span>
-                <span className="text-rose-400 font-bold">*</span>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">
+                {language === 'hi' ? 'रोल नंबर / स्टूडेंट आईडी' : 'Roll No. / Student ID'} *
               </label>
               <input
                 type="text"
@@ -422,19 +401,18 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
                 value={rollNumber}
                 onChange={(e) => setRollNumber(e.target.value)}
                 placeholder="e.g. 24018274 or ALLEN-892"
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-[#00E5FF] transition-all"
+                className={inputClasses}
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-gray-300 flex items-center gap-1">
-                <span>{language === 'hi' ? 'टारगेट परीक्षा या कोर्स' : 'Target Exam or Course'}</span>
-                <span className="text-rose-400 font-bold">*</span>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">
+                {language === 'hi' ? 'टारगेट परीक्षा या कोर्स' : 'Target Exam or Course'} *
               </label>
               <select
                 value={targetExam}
                 onChange={(e) => setTargetExam(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF] transition-all"
+                className={inputClasses}
               >
                 <option value="NEET">NEET-UG Medical</option>
                 <option value="JEE">JEE Main / Advanced</option>
@@ -447,28 +425,17 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             </div>
           </div>
 
-          {/* MUTUALLY EXCLUSIVE VERIFICATION PROOF SECTION */}
-          <div className="space-y-3 p-4 rounded-2xl bg-black/50 border border-[#00E5FF]/20">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#00E5FF]" />
-                <span className="text-xs font-black text-white">
-                  {language === 'hi' ? 'आईडी प्रूफ सत्यापन' : 'ID Proof Verification'}
-                </span>
-                <span className="text-rose-400 font-black text-sm">*</span>
-              </div>
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-bold">
-                {language === 'hi' ? 'कोई एक अनिवार्य (*)' : 'Either One Required (*)'}
+          <div className="space-y-3 p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D]/60 border border-[#E5E7EB] dark:border-[#232933]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                {language === 'hi' ? 'आईडी प्रूफ सत्यापन *' : 'ID Proof Verification *'}
+              </span>
+              <span className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] font-medium">
+                {language === 'hi' ? 'कोई एक चुनें' : 'Choose one option'}
               </span>
             </div>
 
-            <p className="text-[11px] text-gray-400">
-              {language === 'hi'
-                ? 'नीचे दिए गए दो विकल्पों में से कोई एक चुनें। एक विकल्प का उपयोग करने पर दूसरा विकल्प अपने आप अक्षम हो जाएगा।'
-                : 'Choose one of the two options below. Using one option automatically disables the other.'}
-            </p>
-
-            {/* Hidden native camera capture input - capture="environment" forces camera on mobile, avoiding gallery */}
             <input
               type="file"
               accept="image/*"
@@ -478,238 +445,191 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
               className="hidden"
             />
 
-            {/* OPTION 1: DIRECT CAMERA CLICK (NO GALLERY) */}
-            <div 
-              className={`p-3.5 rounded-xl border transition-all ${
+            <div
+              className={`p-3.5 rounded-xl border transition-colors ${
                 isUrlEntered
-                  ? 'bg-white/[0.02] border-white/5 opacity-50 cursor-not-allowed'
+                  ? 'bg-[#F1F5F9]/60 dark:bg-[#151921]/40 border-[#E5E7EB] dark:border-[#232933] opacity-60'
                   : isPhotoCaptured
-                  ? 'bg-emerald-500/10 border-emerald-500/30'
-                  : 'bg-white/[0.04] border-[#00E5FF]/30 hover:border-[#00E5FF]'
+                  ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-300 dark:border-emerald-900/60'
+                  : 'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#323B49]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-[#00E5FF]" />
-                  <span>{language === 'hi' ? 'विकल्प 1: सीधे कैमरे से फोटो खींचें' : 'Option 1: Direct Live Camera Click'}</span>
+                <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                  <Camera className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  {language === 'hi' ? 'विकल्प 1: लाइव कैमरा फोटो' : 'Option 1: Live Camera Photo'}
                 </span>
                 {isUrlEntered ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-white/10 text-gray-400 font-medium flex items-center gap-1">
-                    <Lock className="w-3 h-3" />
-                    <span>{language === 'hi' ? 'अक्षम (URL दर्ज है)' : 'Disabled (URL active)'}</span>
+                  <span className="text-[10px] text-[#64748B] flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> Disabled
                   </span>
                 ) : isPhotoCaptured ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold flex items-center gap-1">
-                    <Check className="w-3 h-3" />
-                    <span>{language === 'hi' ? 'फोटो संलग्न है' : 'Photo Attached'}</span>
+                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                    <Check className="w-3 h-3" /> Attached
                   </span>
                 ) : null}
               </div>
 
               {isUrlEntered ? (
-                <p className="text-[11px] text-gray-500 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                  <span>
-                    {language === 'hi'
-                      ? 'आपने नीचे URL दर्ज किया है। कैमरा इस्तेमाल करने के लिए URL बॉक्स खाली करें।'
-                      : 'URL is entered below. Clear the URL box if you want to take a camera photo instead.'}
-                  </span>
+                <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
+                  {language === 'hi'
+                    ? 'URL दर्ज है। कैमरा इस्तेमाल करने के लिए URL बॉक्स खाली करें।'
+                    : 'Clear the URL field below to use live camera instead.'}
                 </p>
               ) : isPhotoCaptured ? (
-                /* Captured Photo Preview Card */
-                <div className="flex items-center gap-3 bg-black/60 p-2.5 rounded-xl border border-emerald-500/30">
+                <div className="flex items-center gap-3 bg-white dark:bg-[#151921] p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60">
                   <img
                     src={capturedPhoto}
                     alt="Captured ID"
-                    className="w-16 h-16 object-cover rounded-lg border border-white/10 shrink-0"
+                    className="w-14 h-14 object-cover rounded-lg border border-[#E5E7EB] dark:border-[#232933] shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{language === 'hi' ? 'लाइव कैमरा फोटो सुरक्षित' : 'Live Camera Snapshot Ready'}</span>
+                      {language === 'hi' ? 'फोटो सुरक्षित' : 'Snapshot Ready'}
                     </span>
-                    <p className="text-[10px] text-gray-400 mt-0.5">
-                      {language === 'hi' ? 'असली आईडी कार्ड की तस्वीर सफलतापूर्वक कैप्चर हो गई।' : 'Physical card captured with camera.'}
-                    </p>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <button
-                        type="button"
-                        onClick={handleStartCamera}
-                        className="text-[11px] text-[#00E5FF] hover:underline font-bold flex items-center gap-1 cursor-pointer"
-                      >
-                        <RefreshCw className="w-3 h-3" />
-                        <span>{language === 'hi' ? 'दोबारा खींचें' : 'Retake'}</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={handleStartCamera}
+                      className="text-[11px] text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-medium flex items-center gap-1 mt-1 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      {language === 'hi' ? 'दोबारा खींचें' : 'Retake'}
+                    </button>
                   </div>
                   <button
                     type="button"
                     onClick={handleClearPhoto}
-                    className="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 transition-colors"
-                    title={language === 'hi' ? 'फोटो हटाएं' : 'Remove photo'}
+                    className="p-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               ) : isCameraActive ? (
-                /* Live Camera Viewfinder In-Modal */
                 <div className="space-y-3">
-                  <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border-2 border-[#00E5FF] flex items-center justify-center">
-                    <video
-                      ref={videoRef}
-                      autoPlay
-                      playsInline
-                      muted
-                      className="w-full h-full object-cover"
-                    />
-                    {/* Bounding box guide overlay */}
-                    <div className="absolute inset-4 sm:inset-8 border-2 border-dashed border-[#00E5FF]/70 rounded-xl pointer-events-none flex flex-col items-center justify-between p-2">
-                      <span className="text-[10px] bg-black/70 px-2 py-0.5 rounded text-[#00E5FF] font-semibold backdrop-blur-sm">
-                        {language === 'hi' ? 'आईडी कार्ड को इस बॉक्स में रखें' : 'Place ID card inside this box'}
-                      </span>
-                      <span className="text-[9px] text-gray-300 bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
-                        Keep text & photo sharp
+                  <div className="relative rounded-xl overflow-hidden bg-black aspect-video border-2 border-[#0F766E] dark:border-[#2DD4BF] flex items-center justify-center">
+                    <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+                    <div className="absolute inset-4 border-2 border-dashed border-white/70 rounded-lg pointer-events-none flex items-end justify-center p-2">
+                      <span className="text-[10px] bg-black/70 px-2 py-0.5 rounded text-white">
+                        {language === 'hi' ? 'आईडी कार्ड को बॉक्स में रखें' : 'Place ID card inside frame'}
                       </span>
                     </div>
                   </div>
-
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleSnapPhoto}
-                      className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] text-black font-black text-xs hover:brightness-110 transition-all flex items-center justify-center gap-1.5 shadow-lg shadow-[#00E5FF]/20 cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Camera className="w-4 h-4" />
-                      <span>{language === 'hi' ? 'फोटो खींचें (Snap Photo)' : 'Snap Photo'}</span>
+                      <span>{language === 'hi' ? 'फोटो खींचें' : 'Snap Photo'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={stopCameraStream}
-                      className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-gray-300 font-bold text-xs transition-colors"
+                      className="py-2.5 px-4 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#475569] dark:text-[#9CA3AF] font-medium text-xs cursor-pointer"
                     >
                       {language === 'hi' ? 'रद्द करें' : 'Cancel'}
                     </button>
                   </div>
                 </div>
               ) : (
-                /* Click to Open Camera Trigger */
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <button
                     type="button"
                     onClick={handleStartCamera}
                     disabled={isCameraInitializing}
-                    className="w-full py-4 px-4 rounded-xl border border-dashed border-[#00E5FF]/40 hover:border-[#00E5FF] bg-[#00E5FF]/5 hover:bg-[#00E5FF]/10 transition-all flex items-center justify-center gap-3 cursor-pointer group"
+                    className="w-full py-3.5 px-4 rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] bg-[#F8F9FB] dark:bg-[#1C222D]/60 transition-colors flex items-center justify-center gap-3 cursor-pointer"
                   >
-                    <div className="p-2.5 rounded-full bg-[#00E5FF]/15 text-[#00E5FF] group-hover:scale-110 transition-transform">
-                      {isCameraInitializing ? (
-                        <RefreshCw className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <Camera className="w-5 h-5" />
-                      )}
+                    <div className="w-9 h-9 rounded-lg bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center">
+                      {isCameraInitializing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
                     </div>
                     <div className="text-left">
-                      <span className="text-xs font-bold text-white block">
-                        {language === 'hi' ? 'कैमरा खोलें और सीधे फोटो खींचें' : 'Open Camera to Snap Physical Card'}
+                      <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] block">
+                        {language === 'hi' ? 'कैमरा खोलें और फोटो खींचें' : 'Open Camera to Snap ID Card'}
                       </span>
-                      <span className="text-[10px] text-gray-400">
-                        {language === 'hi' ? 'गैलरी की फेक इमेज अस्वीकृत हैं • सिर्फ लाइव कैमरा क्लिक' : 'No gallery upload allowed • Direct live camera only'}
+                      <span className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
+                        {language === 'hi' ? 'केवल लाइव कैमरा क्लिक' : 'Direct live camera only'}
                       </span>
                     </div>
                   </button>
-
-                  {/* Fallback button specifically for native phone camera */}
                   <div className="text-right">
                     <button
                       type="button"
                       onClick={() => nativeCameraInputRef.current?.click()}
-                      className="text-[10px] text-gray-400 hover:text-[#00E5FF] transition-colors underline"
+                      className="text-[11px] text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
                     >
-                      {language === 'hi' ? 'मोबाइल का डिफॉल्ट कैमरा खोलें' : 'Launch device default camera'}
+                      {language === 'hi' ? 'डिवाइस का डिफॉल्ट कैमरा खोलें' : 'Launch device camera'}
                     </button>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* SEPARATOR OR TEXT */}
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-white/10"></div>
-              <span className="flex-shrink mx-3 text-[10px] uppercase tracking-wider text-gray-400 font-bold bg-[#0c1017] px-2">
-                {language === 'hi' ? 'या (OR)' : 'OR'}
+            <div className="relative flex py-0.5 items-center">
+              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#232933]" />
+              <span className="mx-3 text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#9CA3AF] font-semibold">
+                {language === 'hi' ? 'या' : 'OR'}
               </span>
-              <div className="flex-grow border-t border-white/10"></div>
+              <div className="flex-grow border-t border-[#E5E7EB] dark:border-[#232933]" />
             </div>
 
-            {/* OPTION 2: IMAGE / DRIVE URL */}
-            <div 
-              className={`p-3.5 rounded-xl border transition-all ${
+            <div
+              className={`p-3.5 rounded-xl border transition-colors ${
                 isPhotoCaptured
-                  ? 'bg-white/[0.02] border-white/5 opacity-50 cursor-not-allowed'
-                  : isUrlEntered
-                  ? 'bg-[#00E5FF]/5 border-[#00E5FF]/40'
-                  : 'bg-white/[0.04] border-white/10 hover:border-white/20'
+                  ? 'bg-[#F1F5F9]/60 dark:bg-[#151921]/40 border-[#E5E7EB] dark:border-[#232933] opacity-60'
+                  : 'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#323B49]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <LinkIcon className="w-3.5 h-3.5 text-[#00E5FF]" />
-                  <span>{language === 'hi' ? 'विकल्प 2: फोटो / ड्राइव URL लिंक' : 'Option 2: Photo / Drive URL Link'}</span>
+                <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                  <LinkIcon className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                  {language === 'hi' ? 'विकल्प 2: ड्राइव / फोटो URL लिंक' : 'Option 2: Photo / Drive URL'}
                 </span>
-                {isPhotoCaptured ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-white/10 text-gray-400 font-medium flex items-center gap-1">
-                    <Lock className="w-3 h-3" />
-                    <span>{language === 'hi' ? 'अक्षम (कैमरा फोटो सक्रिय है)' : 'Disabled (Camera active)'}</span>
+                {isPhotoCaptured && (
+                  <span className="text-[10px] text-[#64748B] flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> Disabled
                   </span>
-                ) : isUrlEntered ? (
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#00E5FF]/20 text-[#00E5FF] border border-[#00E5FF]/30 font-bold">
-                    {language === 'hi' ? 'URL सक्रिय' : 'URL Active'}
-                  </span>
-                ) : null}
+                )}
               </div>
 
               {isPhotoCaptured ? (
-                <p className="text-[11px] text-gray-500 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-gray-500 shrink-0" />
-                  <span>
-                    {language === 'hi'
-                      ? 'कैमरे से फोटो ली जा चुकी है। URL दर्ज करने के लिए ऊपर से फोटो हटाएं।'
-                      : 'Camera photo is already captured. Remove the photo above to type a URL instead.'}
-                  </span>
+                <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
+                  {language === 'hi'
+                    ? 'फोटो ली जा चुकी है। URL डालने के लिए फोटो हटाएं।'
+                    : 'Remove the captured photo above to use a URL instead.'}
                 </p>
               ) : (
                 <div className="space-y-2">
                   <div className="relative">
                     <input
                       type="url"
-                      disabled={isPhotoCaptured}
                       value={externalUrl}
                       onChange={(e) => setExternalUrl(e.target.value)}
-                      placeholder="https://... (Google Drive public link or direct image link)"
-                      className="w-full pl-4 pr-10 py-3 rounded-xl bg-black/40 border border-white/10 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-[#00E5FF] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      placeholder="https://... (Google Drive public link)"
+                      className={`${inputClasses} pr-9`}
                     />
                     {isUrlEntered && (
                       <button
                         type="button"
-                        onClick={handleClearUrl}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-rose-400 transition-colors p-1"
-                        title="Clear URL"
+                        onClick={() => setExternalUrl('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-red-500 p-1"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
-
-                  <p className="text-[10px] text-amber-300/80">
-                    ⚠️ {language === 'hi' ? 'नोट: Google Drive लिंक का एक्सेस "Anyone with the link" (पब्लिक) होना चाहिए।' : 'Note: Google Drive links must be set to "Anyone with the link" (public access).'}
+                  <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
+                    {language === 'hi'
+                      ? 'Google Drive लिंक का एक्सेस "Anyone with the link" रखें।'
+                      : 'Ensure Drive links are set to "Anyone with the link".'}
                   </p>
-
-                  {/* Thumbnail test preview if valid image URL is loaded */}
                   {isUrlEntered && (
-                    <div className="mt-2 rounded-xl overflow-hidden border border-white/10 max-h-32 bg-black/60 p-2 flex items-center justify-center">
+                    <div className="mt-2 rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#232933] max-h-28 bg-[#F8F9FB] dark:bg-[#1C222D] p-2 flex items-center justify-center">
                       <img
                         src={externalUrl}
                         alt="URL Preview"
-                        className="max-h-28 object-contain rounded"
+                        className="max-h-24 object-contain rounded"
                         onError={(e) => {
                           (e.target as HTMLElement).style.display = 'none';
                         }}
@@ -721,28 +641,31 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-[11px] text-gray-400">
-            🔒 <strong>Privacy Assurance:</strong> Your student credentials and roll numbers are strictly encrypted and used ONLY for verifying genuine aspirant identity. We never share student details with third parties.
-          </div>
+          <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <span>Your student ID details are stored privately and used only for verification.</span>
+          </p>
 
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex items-center gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => {
                 stopCameraStream();
                 onClose();
               }}
-              className="w-1/3 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-bold text-xs transition-colors"
+              className="w-1/3 py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#475569] dark:text-[#9CA3AF] font-semibold text-xs transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isCameraActive}
-              className="w-2/3 py-3 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] text-black font-black text-xs hover:brightness-110 transition-all shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-2/3 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>{isSubmitting ? 'Submitting...' : isPending ? 'Update Verification Info' : 'Submit For Free Verification'}</span>
+              <span>
+                {isSubmitting ? 'Submitting...' : isPending ? 'Update Request' : 'Submit for Verification'}
+              </span>
             </button>
           </div>
         </form>
@@ -750,5 +673,3 @@ export const StudentVerificationModal: React.FC<StudentVerificationModalProps> =
     </div>
   );
 };
-
-

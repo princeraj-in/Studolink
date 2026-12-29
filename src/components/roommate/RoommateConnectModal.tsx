@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { RoommateProfile, RoommatePrivateContact } from '../../types';
 import { motion } from 'motion/react';
-import { 
-  X, MessageCircle, Phone, BedDouble, 
-  MapPin, IndianRupee, Send, CheckCircle2, ShieldCheck, Lock, Loader2, LogIn
+import {
+  X, MessageCircle, Phone, BedDouble,
+  Send, CheckCircle2, ShieldCheck, Lock, Loader2, LogIn
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getRoommateContactDetails } from '../../lib/roommateService';
@@ -17,7 +17,7 @@ interface RoommateConnectModalProps {
 }
 
 export function RoommateConnectModal({ profile, onClose }: RoommateConnectModalProps) {
-  const { currentUser, userProfile } = useAuth();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
 
   const [message, setMessage] = useState(
@@ -28,9 +28,7 @@ export function RoommateConnectModal({ profile, onClose }: RoommateConnectModalP
   const [loadingContact, setLoadingContact] = useState(false);
 
   useEffect(() => {
-    if (!profile) return;
-    if (!currentUser) return; // Unauthenticated users cannot view private subcollections
-
+    if (!profile || !currentUser) return;
     let isMounted = true;
     const loadContact = async () => {
       setLoadingContact(true);
@@ -45,9 +43,10 @@ export function RoommateConnectModal({ profile, onClose }: RoommateConnectModalP
         if (isMounted) setLoadingContact(false);
       }
     };
-
     loadContact();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [profile, currentUser]);
 
   if (!profile) return null;
@@ -87,142 +86,154 @@ export function RoommateConnectModal({ profile, onClose }: RoommateConnectModalP
       return;
     }
     setSentSuccess(true);
-    toast.success(`Booking inquiry sent to ${profile.userName}! They will contact you shortly.`);
-    setTimeout(() => {
-      onClose();
-    }, 1800);
+    toast.success(`Inquiry sent to ${profile.userName}!`);
+    setTimeout(() => onClose(), 1800);
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-[#0F172A]/60 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <motion.div
-        initial={{ scale: 0.95, opacity: 0 }}
+        initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.95, opacity: 0 }}
-        className="w-full max-w-lg bg-[#0A0E17] border border-cyan-500/30 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(0,229,255,0.2)]"
+        exit={{ scale: 0.96, opacity: 0 }}
+        className="w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-5 sm:p-6 shadow-2xl"
       >
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+        <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#E5E7EB] dark:border-[#232933]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-[#00E5FF]">
+            <div className="w-10 h-10 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
               <BedDouble className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-black text-white">Connect with {profile.userName}</h3>
-              <p className="text-xs text-gray-400">{profile.targetExam} • {profile.locality}, {profile.city}</p>
+              <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                Connect with {profile.userName}
+              </h3>
+              <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                {profile.targetExam} · {profile.locality}, {profile.city}
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-gray-400 hover:text-white transition-colors cursor-pointer"
+            aria-label="Close modal"
+            className="p-2 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {sentSuccess ? (
           <div className="py-8 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-3 text-emerald-400">
-              <CheckCircle2 className="w-8 h-8" />
+            <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center mx-auto mb-3 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h4 className="text-lg font-bold text-white mb-1">Inquiry Sent Successfully!</h4>
-            <p className="text-xs text-gray-400 max-w-xs mx-auto">
-              {profile.userName} has been notified. You can also chat directly on WhatsApp for faster response.
+            <h4 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1">
+              Inquiry Sent!
+            </h4>
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] max-w-xs mx-auto">
+              {profile.userName} has been notified. You can also connect directly on WhatsApp.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Quick summary box */}
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between text-xs">
+            <div className="p-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] grid grid-cols-3 gap-2 text-xs">
               <div>
-                <span className="text-gray-400 block text-[11px]">Budget Share</span>
-                <span className="text-emerald-300 font-bold">₹{profile.budgetMin.toLocaleString()} - ₹{profile.budgetMax.toLocaleString()}/mo</span>
+                <span className="text-[#64748B] dark:text-[#9CA3AF] block text-[10px] uppercase tracking-wider font-semibold">
+                  Budget
+                </span>
+                <span className="text-[#0F172A] dark:text-[#F3F4F6] font-semibold tabular-nums">
+                  ₹{profile.budgetMin.toLocaleString()}–{profile.budgetMax.toLocaleString()}
+                </span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[11px]">Room Type</span>
-                <span className="text-white font-bold">{profile.roomType}</span>
+                <span className="text-[#64748B] dark:text-[#9CA3AF] block text-[10px] uppercase tracking-wider font-semibold">
+                  Room Type
+                </span>
+                <span className="text-[#0F172A] dark:text-[#F3F4F6] font-semibold truncate block">
+                  {profile.roomType}
+                </span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[11px]">Move-in</span>
-                <span className="text-cyan-300 font-bold">{profile.moveInDate || 'Flexible'}</span>
+                <span className="text-[#64748B] dark:text-[#9CA3AF] block text-[10px] uppercase tracking-wider font-semibold">
+                  Move-in
+                </span>
+                <span className="text-[#0F766E] dark:text-[#2DD4BF] font-semibold">
+                  {profile.moveInDate || 'Flexible'}
+                </span>
               </div>
             </div>
 
-            {/* Privacy Gate: Unauthenticated vs Authenticated */}
             {!currentUser ? (
-              <div className="p-5 rounded-2xl bg-cyan-950/40 border border-cyan-800/40 text-center space-y-3">
-                <div className="w-10 h-10 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mx-auto text-[#00E5FF]">
+              <div className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] text-center space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 flex items-center justify-center mx-auto text-[#0F766E] dark:text-[#2DD4BF]">
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white">Student Contact Details Protected</h4>
-                  <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
-                    To prevent harassment and protect student privacy, direct phone numbers and WhatsApp chats are only available to signed-in students.
+                  <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                    Contact Details Protected
+                  </h4>
+                  <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-1 max-w-sm mx-auto">
+                    Direct phone numbers and WhatsApp are only visible to signed-in students.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => navigate('/login')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00E5FF] to-cyan-400 text-slate-950 font-black text-xs shadow-[0_0_15px_rgba(0,229,255,0.3)] hover:brightness-110 active:scale-95 transition-all"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
-                  <span>Sign In to View Contact & Connect</span>
+                  <span>Sign In to Connect</span>
                 </button>
               </div>
             ) : loadingContact ? (
-              <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 flex items-center justify-center gap-3 text-xs text-cyan-300">
-                <Loader2 className="w-4 h-4 animate-spin text-[#00E5FF]" />
-                <span>Securely decrypting contact details...</span>
+              <div className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] flex items-center justify-center gap-2 text-xs text-[#475569] dark:text-[#9CA3AF]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#0F766E] dark:text-[#2DD4BF]" />
+                <span>Loading verified contact...</span>
               </div>
             ) : (
-              /* Direct Connect Buttons for Authenticated Students */
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={handleWhatsApp}
-                    className="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                    className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Chat on WhatsApp</span>
+                    <span>WhatsApp</span>
                   </button>
-
                   <button
                     type="button"
                     onClick={handleCall}
-                    className="py-3 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-black text-xs transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                    className="py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Phone className="w-4 h-4" />
                     <span>Direct Call</span>
                   </button>
                 </div>
-
-                <div className="flex items-center gap-2 text-[11px] text-gray-400 px-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Verified contact loaded securely from protected student database.</span>
+                <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] dark:text-[#9CA3AF] px-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+                  <span>Loaded securely from protected student records.</span>
                 </div>
               </div>
             )}
 
-            {/* Custom note form */}
-            <form onSubmit={handleSendInApp} className="space-y-3 pt-2 border-t border-white/10">
-              <label className="block text-xs font-bold text-gray-300">
-                Send In-App Connect Request:
+            <form onSubmit={handleSendInApp} className="space-y-3 pt-3 border-t border-[#E5E7EB] dark:border-[#232933]">
+              <label className="block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF]">
+                Send Connect Request
               </label>
               <textarea
                 rows={3}
                 value={message}
                 onChange={e => setMessage(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#00E5FF]"
-                placeholder="Write a message to introduce yourself..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs placeholder-[#64748B] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] resize-none"
+                placeholder="Write a brief introduction..."
               />
-
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white font-bold text-xs transition-all border border-white/15 flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+                className="w-full py-2.5 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs transition-colors border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Send Connect Request</span>
+                <span>Send Request</span>
               </button>
             </form>
           </div>

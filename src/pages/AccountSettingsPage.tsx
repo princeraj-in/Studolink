@@ -10,7 +10,6 @@ export default function AccountSettingsPage() {
         title="Account Settings"
         subtitle="Manage your student profile, theme appearance, and security credentials"
         badge="Personal Settings"
-        badgeColor="bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30"
         icon={Settings}
         exitUrl="/profile"
         backLabel="Profile"

@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { collection, query, where, getDocs, orderBy, deleteDoc, doc } from 'firebase/firestore';
+import { collection, query, where, getDocs, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { Listing } from '../types';
-import { Building2, PlusCircle, MapPin, Trash2, Edit3, ArrowRight, Eye, CheckCircle2, Clock, ShieldCheck, Sparkles } from 'lucide-react';
-import { GlassCard } from '../components/ui/GlassCard';
+import { Building2, PlusCircle, MapPin, Trash2, Edit3, ArrowRight, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
 import { PersonalPageHeader } from '../components/layout/PersonalPageHeader';
-import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { VerifiedPGBadge } from '../components/common/TrustBadge';
 import { PGVerificationModal } from '../components/profile/PGVerificationModal';
@@ -26,10 +24,7 @@ export default function MyListingsPage() {
         return;
       }
       try {
-        const q = query(
-          collection(db, 'listings'),
-          where('authorId', '==', currentUser.uid)
-        );
+        const q = query(collection(db, 'listings'), where('authorId', '==', currentUser.uid));
         const snap = await getDocs(q);
         const data = snap.docs.map((d) => ({ id: d.id, ...d.data() } as Listing));
         data.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -66,182 +61,96 @@ export default function MyListingsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 mb-20 md:mb-12">
-      <PersonalPageHeader
-        title="My Hosted Accommodations"
-        subtitle="Manage your listed student PGs, hostels, silent study libraries, and mess facilities"
-        badge={`${listings.length} Listed`}
-        badgeColor="bg-cyan-400/10 text-cyan-300 border-cyan-400/30"
-        icon={Building2}
-        iconColor="text-[#00E5FF]"
-        exitUrl="/profile"
-        backLabel="Profile"
-        rightAction={
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-20 md:pb-12">
+        <PersonalPageHeader
+          title="My Hosted Accommodations"
+          subtitle="Manage your listed student PGs, hostels, silent study libraries, and mess facilities"
+          badge={`${listings.length} Listed`}
+          icon={Building2}
+          exitUrl="/profile"
+          backLabel="Profile"
+          rightAction={
+            <Link
+              to="/add-listing"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors shrink-0"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">Add Listing</span>
+            </Link>
+          }
+        />
+
+        {/* Guidance Banner */}
+        <div className="mt-6 mb-5 p-4 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
+              <Clock className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="font-bold text-[#0F172A] dark:text-[#F3F4F6] text-sm">Admin Verification & Approval</h4>
+              <p className="text-[#475569] dark:text-[#9CA3AF] mt-0.5">
+                Newly submitted listings undergo a quick review before appearing in public search.
+              </p>
+            </div>
+          </div>
           <Link
             to="/add-listing"
-            className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-[#00E5FF] hover:bg-cyan-300 text-slate-950 font-bold text-xs transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] active:scale-95 shrink-0"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Add Listing</span>
-          </Link>
-        }
-      />
-
-      {/* Verification Lifecycle Guidance Banner */}
-      <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-cyan-500/10 to-purple-500/10 border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-300 shrink-0">
-            <Clock className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="font-bold text-white text-sm flex items-center gap-1.5">
-              <span>Admin Verification & Approval Process</span>
-              <span className="px-2 py-0.2 rounded-full text-[10px] font-black uppercase bg-[#00E5FF]/20 text-[#00E5FF]">
-                Anti-Fraud Safety
-              </span>
-            </h4>
-            <p className="text-gray-300 mt-0.5">
-              Newly submitted accommodations undergo a security review before appearing in public search. You can view all your listings below with their live status.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            to="/add-listing"
-            className="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-[#00E5FF] font-bold text-xs border border-cyan-500/30 transition-all flex items-center gap-1"
+            className="px-3.5 py-2 rounded-lg bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F766E] dark:text-[#2DD4BF] font-semibold text-xs border border-[#E5E7EB] dark:border-[#232933] transition-colors inline-flex items-center gap-1 shrink-0"
           >
             <PlusCircle className="w-3.5 h-3.5" />
             <span>Post Another PG</span>
           </Link>
         </div>
-      </div>
 
-      {/* Status Filter Tabs */}
-      <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2 scrollbar-none">
-        <button
-          type="button"
-          onClick={() => setStatusFilter('all')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-            statusFilter === 'all'
-              ? 'bg-[#00E5FF] text-slate-950 shadow-[0_0_15px_rgba(0,229,255,0.35)]'
-              : 'bg-white/[0.06] text-gray-400 hover:text-white hover:bg-white/[0.1]'
-          }`}
-        >
-          All Accommodations ({listings.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setStatusFilter('pending')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-            statusFilter === 'pending'
-              ? 'bg-amber-500 text-black shadow-[0_0_15px_rgba(245,158,11,0.35)]'
-              : 'bg-white/[0.06] text-amber-300/80 hover:text-amber-200 hover:bg-white/[0.1]'
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Under Review ({pendingCount})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setStatusFilter('approved')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-            statusFilter === 'approved'
-              ? 'bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.35)]'
-              : 'bg-white/[0.06] text-emerald-300/80 hover:text-emerald-200 hover:bg-white/[0.1]'
-          }`}
-        >
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Live on Studolink ({approvedCount})</span>
-        </button>
-
-        {rejectedCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setStatusFilter('rejected')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-              statusFilter === 'rejected'
-                ? 'bg-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.35)]'
-                : 'bg-white/[0.06] text-rose-300/80 hover:text-rose-200 hover:bg-white/[0.1]'
-            }`}
-          >
-            <span>Needs Changes ({rejectedCount})</span>
-          </button>
-        )}
-      </div>
-
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="glass-card rounded-3xl h-64 animate-pulse bg-white/[0.05] border border-white/10"
-            />
+        {/* Filter Tabs */}
+        <div className="flex items-center gap-1.5 p-1.5 rounded-xl bg-[#F1F5F9] dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] mb-6 overflow-x-auto scrollbar-none w-fit max-w-full">
+          {[
+            { id: 'all', label: `All (${listings.length})` },
+            { id: 'pending', label: `Under Review (${pendingCount})` },
+            { id: 'approved', label: `Live (${approvedCount})` },
+            ...(rejectedCount > 0 ? [{ id: 'rejected', label: `Needs Changes (${rejectedCount})` }] : []),
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStatusFilter(tab.id as any)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                statusFilter === tab.id
+                  ? 'bg-white dark:bg-[#1C222D] text-[#0F766E] dark:text-[#2DD4BF] shadow-xs'
+                  : 'text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
+              }`}
+            >
+              {tab.label}
+            </button>
           ))}
         </div>
-      ) : filteredListings.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredListings.map((item) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <GlassCard
-                className="overflow-hidden flex flex-col h-full hover:border-[#00E5FF]/40 transition-all group"
-                intensity="low"
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="rounded-2xl h-64 animate-pulse bg-[#E5E7EB]/60 dark:bg-[#1C222D]" />
+            ))}
+          </div>
+        ) : filteredListings.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredListings.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl overflow-hidden flex flex-col"
               >
-                <div className="relative h-44 w-full bg-white/[0.04] overflow-hidden">
+                <div className="relative aspect-[4/3] w-full bg-[#F1F5F9] dark:bg-[#1C222D] overflow-hidden">
                   {item.images && item.images.length > 0 ? (
-                    <img
-                      src={item.images[0]}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-500">
-                      <Building2 className="w-12 h-12" />
+                    <div className="w-full h-full flex items-center justify-center text-[#94A3B8]">
+                      <Building2 className="w-10 h-10" />
                     </div>
                   )}
-
-                  <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-[#00E5FF] border border-[#00E5FF]/30">
-                      {item.category}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md border ${
-                        item.status === 'approved'
-                          ? 'bg-emerald-500/90 text-white border-emerald-400/50 shadow-[0_0_10px_rgba(16,185,129,0.4)]'
-                          : item.status === 'rejected'
-                          ? 'bg-rose-500/90 text-white border-rose-400/50'
-                          : 'bg-amber-500/90 text-black border-amber-400/50 shadow-[0_0_10px_rgba(245,158,11,0.4)]'
-                      }`}
-                    >
-                      {item.status === 'approved' ? (
-                        <>
-                          <CheckCircle2 className="w-3 h-3 text-white" />
-                          <span>Approved & Live</span>
-                        </>
-                      ) : item.status === 'rejected' ? (
-                        <span>Needs Changes</span>
-                      ) : (
-                        <>
-                          <Clock className="w-3 h-3 text-black animate-spin" />
-                          <span>Under Review</span>
-                        </>
-                      )}
-                    </span>
-                    {item.isVerifiedPG && (
-                      <VerifiedPGBadge size="sm" />
-                    )}
-                  </div>
-
                   <div className="absolute top-3 right-3 flex items-center gap-1.5">
                     <Link
                       to={`/edit-listing/${item.id}`}
-                      className="w-8 h-8 rounded-full bg-black/60 hover:bg-[#00E5FF] text-white hover:text-black backdrop-blur-md border border-white/20 flex items-center justify-center transition-all shadow-md"
+                      className="w-8 h-8 rounded-full bg-white/95 dark:bg-[#151921]/95 border border-[#E5E7EB] dark:border-[#232933] text-[#0F172A] dark:text-[#F3F4F6] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] flex items-center justify-center transition-colors"
                       title="Edit listing"
                     >
                       <Edit3 className="w-4 h-4" />
@@ -249,7 +158,7 @@ export default function MyListingsPage() {
                     <button
                       type="button"
                       onClick={() => deleteListing(item.id)}
-                      className="w-8 h-8 rounded-full bg-black/60 hover:bg-rose-500 text-white backdrop-blur-md border border-white/20 flex items-center justify-center transition-all shadow-md cursor-pointer"
+                      className="w-8 h-8 rounded-full bg-white/95 dark:bg-[#151921]/95 border border-[#E5E7EB] dark:border-[#232933] text-[#0F172A] dark:text-[#F3F4F6] hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center transition-colors cursor-pointer"
                       title="Delete listing"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -257,96 +166,107 @@ export default function MyListingsPage() {
                   </div>
                 </div>
 
-                <div className="p-5 flex flex-col flex-grow justify-between">
+                <div className="p-4 flex flex-col flex-grow justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-white tracking-tight line-clamp-1 group-hover:text-[#00E5FF] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-gray-400 flex items-center gap-1 mt-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#00E5FF] shrink-0" />
-                      <span className="truncate">{item.city} • {item.address}</span>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium mb-1">
+                      <span className="uppercase tracking-wider font-semibold text-[#0F766E] dark:text-[#2DD4BF]">{item.category}</span>
+                      <span className="text-[#94A3B8]">·</span>
+                      <span className={
+                        item.status === 'approved'
+                          ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                          : item.status === 'rejected'
+                          ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                          : 'text-amber-700 dark:text-amber-400 font-semibold'
+                      }>
+                        {item.status === 'approved' ? 'Live' : item.status === 'rejected' ? 'Needs Changes' : 'Under Review'}
+                      </span>
+                      {item.isVerifiedPG && (
+                        <>
+                          <span className="text-[#94A3B8]">·</span>
+                          <VerifiedPGBadge size="sm" />
+                        </>
+                      )}
+                    </div>
+                    <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] line-clamp-1">{item.title}</h3>
+                    <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] flex items-center gap-1 mt-1 truncate">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{item.city} · {item.address}</span>
                     </p>
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
+                  <div className="mt-3 pt-3 border-t border-[#E5E7EB] dark:border-[#232933] text-xs">
                     {item.isVerifiedPG ? (
-                      <span className="text-[11px] text-emerald-400 font-bold flex items-center gap-1">
+                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Verified PG Badge Active</span>
+                        Verified PG active
                       </span>
                     ) : item.pgVerificationStatus === 'pending' ? (
-                      <span className="text-[11px] text-amber-300 font-medium flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 animate-spin" />
-                        <span>Verification In Review</span>
+                      <span className="text-amber-700 dark:text-amber-400 font-medium inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" />
+                        Verification in review
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => setSelectedListingForVerification(item)}
-                        className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline cursor-pointer"
+                        className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline inline-flex items-center gap-1 cursor-pointer"
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Apply for Verified PG Badge &rarr;</span>
+                        Apply for Verification &rarr;
                       </button>
                     )}
                   </div>
 
-                  <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between">
-                    <div>
-                      <p className="text-[10px] uppercase font-bold text-gray-400">Monthly Rent</p>
-                      <p className="text-base font-black text-[#00E5FF]">
-                        ₹{item.price.toLocaleString('en-IN')}
-                        <span className="text-xs text-gray-400 font-normal">/mo</span>
-                      </p>
-                    </div>
-
+                  <div className="pt-3 mt-3 border-t border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between">
+                    <p className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                      ₹{item.price.toLocaleString('en-IN')}
+                      <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] font-normal"> /mo</span>
+                    </p>
                     <Link
                       to={`/listing/${item.id}`}
-                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white font-bold text-xs transition-all border border-white/10"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs border border-[#E5E7EB] dark:border-[#232933]"
                     >
                       <span>Preview</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 </div>
-              </GlassCard>
-            </motion.div>
-          ))}
-        </div>
-      ) : (
-        <GlassCard className="p-12 text-center max-w-lg mx-auto" intensity="low">
-          <div className="w-16 h-16 rounded-2xl bg-cyan-400/10 border border-cyan-400/20 text-[#00E5FF] flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8" />
+              </div>
+            ))}
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">No Hosted Listings Yet</h3>
-          <p className="text-gray-400 text-sm mb-6 leading-relaxed">
-            Own or manage a student PG, hostel, silent library, or tiffin service? List it for free and reach thousands of verified students across Kota, Patna, Delhi and more.
-          </p>
-          <Link
-            to="/add-listing"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#00E5FF] hover:bg-cyan-300 text-slate-950 font-bold text-sm transition-all shadow-[0_0_20px_rgba(0,229,255,0.4)]"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Add Accommodation</span>
-          </Link>
-        </GlassCard>
-      )}
+        ) : (
+          <div className="p-12 text-center max-w-lg mx-auto bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl">
+            <div className="w-12 h-12 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center mx-auto mb-4">
+              <Building2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5">No Hosted Listings Yet</h3>
+            <p className="text-[#475569] dark:text-[#9CA3AF] text-sm mb-6 leading-relaxed">
+              Own or manage a student PG, hostel, silent library, or tiffin service? List it for free.
+            </p>
+            <Link
+              to="/add-listing"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm transition-colors"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Add Accommodation</span>
+            </Link>
+          </div>
+        )}
 
-      {selectedListingForVerification && (
-        <PGVerificationModal
-          listing={selectedListingForVerification}
-          onClose={() => setSelectedListingForVerification(null)}
-          onSuccess={() => {
-            setListings((prev) =>
-              prev.map((l) =>
-                l.id === selectedListingForVerification.id
-                  ? { ...l, pgVerificationStatus: 'pending' }
-                  : l
-              )
-            );
-          }}
-        />
-      )}
+        {selectedListingForVerification && (
+          <PGVerificationModal
+            listing={selectedListingForVerification}
+            onClose={() => setSelectedListingForVerification(null)}
+            onSuccess={() => {
+              setListings((prev) =>
+                prev.map((l) =>
+                  l.id === selectedListingForVerification.id ? { ...l, pgVerificationStatus: 'pending' } : l
+                )
+              );
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

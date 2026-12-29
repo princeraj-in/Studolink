@@ -1,11 +1,6 @@
 import React from 'react';
 import { RoommateProfile } from '../../types';
-import { GlassCard } from '../ui/GlassCard';
-import { 
-  MapPin, IndianRupee, Moon, Sun, Clock, 
-  Utensils, Sparkles, MessageCircle, Phone, 
-  CheckCircle2, BedDouble, Calendar, UserCheck
-} from 'lucide-react';
+import { MapPin, MessageCircle, Phone, BedDouble } from 'lucide-react';
 import { VerifiedStudentBadge } from '../common/TrustBadge';
 import { formatWhatsAppUrl } from '../../lib/utils';
 import { useAuth } from '../../contexts/AuthContext';
@@ -18,15 +13,18 @@ export interface RoommateCardProps {
   onEdit?: () => void;
 }
 
-export const RoommateCard: React.FC<RoommateCardProps> = ({ profile, onConnect, isCurrentUser, onEdit }) => {
+export const RoommateCard: React.FC<RoommateCardProps> = ({
+  profile,
+  onConnect,
+  isCurrentUser,
+  onEdit,
+}) => {
   const { currentUser } = useAuth();
-  const isNightOwl = profile.habits.studyTime.includes('Night Owl');
-  const isVeg = profile.habits.dietary.includes('Vegetarian');
 
   const handleWhatsApp = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!currentUser) {
-      toast.info('Please sign in to view student contact and chat on WhatsApp.');
+      toast.info('Please sign in to contact this student.');
       onConnect(profile);
       return;
     }
@@ -35,14 +33,14 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({ profile, onConnect, 
       onConnect(profile);
       return;
     }
-    const text = `Hi ${profile.userName}, I saw your Roommate / Flatmate profile on Studolink for ${profile.locality}, ${profile.city}. I am preparing for ${profile.targetExam} and looking for a flatmate in budget ₹${profile.budgetMin}-${profile.budgetMax}. Let's connect!`;
+    const text = `Hi ${profile.userName}, I saw your Roommate profile on Studolink for ${profile.locality}, ${profile.city}. I am preparing for ${profile.targetExam} and looking for a flatmate in budget ₹${profile.budgetMin}-${profile.budgetMax}. Let's connect!`;
     window.open(formatWhatsAppUrl(phone, text), '_blank');
   };
 
   const handleCall = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!currentUser) {
-      toast.info('Please sign in to view student contact and make a call.');
+      toast.info('Please sign in to call this student.');
       onConnect(profile);
       return;
     }
@@ -54,120 +52,80 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({ profile, onConnect, 
   };
 
   return (
-    <GlassCard 
-      className="p-5 sm:p-6 rounded-3xl border border-white/10 hover:border-cyan-400/40 transition-all duration-300 flex flex-col justify-between group shadow-lg hover:shadow-[0_0_25px_rgba(0,229,255,0.12)] relative overflow-hidden card-content-auto"
-      intensity="low"
-    >
-      {/* Background ambient gradient */}
-      <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-cyan-500/10 via-indigo-500/5 to-transparent rounded-full blur-2xl pointer-events-none" />
-
+    <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] p-5 flex flex-col justify-between transition-colors hover:border-[#CBD5E1] dark:hover:border-[#323B49] card-content-auto">
       <div>
-        {/* Top Header: Avatar, Name, Status */}
         <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="relative shrink-0">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#00E5FF]/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center text-white font-black text-lg overflow-hidden shadow-inner">
-                {profile.photoURL ? (
-                  <img src={profile.photoURL} alt={profile.userName} className="w-full h-full object-cover object-top" />
-                ) : (
-                  <span className="text-[#00E5FF] font-black">{profile.userName.charAt(0).toUpperCase()}</span>
-                )}
-              </div>
-              <span className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-slate-950 ${profile.status === 'active' ? 'bg-emerald-400 animate-pulse' : 'bg-gray-400'}`} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] flex items-center justify-center overflow-hidden shrink-0">
+              {profile.photoURL ? (
+                <img
+                  src={profile.photoURL}
+                  alt={profile.userName}
+                  className="w-full h-full object-cover object-top"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className="font-display font-bold text-[#0F766E] dark:text-[#2DD4BF] text-base">
+                  {profile.userName.charAt(0).toUpperCase()}
+                </span>
+              )}
             </div>
-
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h3 className="text-base font-black text-white group-hover:text-[#00E5FF] transition-colors truncate">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-display text-base font-semibold text-[#0F172A] dark:text-[#F3F4F6] truncate">
                   {profile.userName}
                 </h3>
-                <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-400/15 text-[#00E5FF] border border-cyan-400/30">
-                  {profile.gender === 'female' ? '👩 Girls' : profile.gender === 'male' ? '👨 Boys' : 'Any'}
-                </span>
-                {profile.isStudentVerified && (
-                  <VerifiedStudentBadge size="sm" />
-                )}
+                {profile.isStudentVerified && <VerifiedStudentBadge size="sm" />}
               </div>
-              <p className="text-xs text-cyan-200 font-semibold truncate mt-0.5">
-                {profile.targetExam}
+              <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate mt-0.5">
+                {profile.targetExam} · {profile.gender === 'female' ? 'Girls' : profile.gender === 'male' ? 'Boys' : 'Any'}
               </p>
             </div>
           </div>
 
-          {/* Budget Badge */}
-          <div className="text-right shrink-0">
-            <div className="text-sm sm:text-base font-black text-emerald-300 flex items-center justify-end">
-              <span>₹{profile.budgetMin.toLocaleString()} - {profile.budgetMax.toLocaleString()}</span>
-            </div>
-            <span className="text-[10px] text-gray-400 font-medium">per month / share</span>
+          <div className="text-right shrink-0 tabular-nums">
+            <p className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+              ₹{profile.budgetMin.toLocaleString()}–{profile.budgetMax.toLocaleString()}
+            </p>
+            <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">per month</p>
           </div>
         </div>
 
-        {/* Location & Room Type */}
-        <div className="flex flex-wrap items-center gap-2 mb-3.5 text-xs text-gray-300">
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
-            <MapPin className="w-3.5 h-3.5 text-[#00E5FF]" />
-            <span className="truncate max-w-[150px]">{profile.locality}, {profile.city}</span>
-          </div>
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10">
-            <BedDouble className="w-3.5 h-3.5 text-indigo-300" />
-            <span>{profile.roomType}</span>
-          </div>
-          {profile.moveInDate && (
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-gray-400">
-              <Calendar className="w-3.5 h-3.5 text-amber-400" />
-              <span>{profile.moveInDate}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Habits Chips */}
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-            isNightOwl 
-              ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' 
-              : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-          }`}>
-            {isNightOwl ? <Moon className="w-3 h-3" /> : <Sun className="w-3 h-3" />}
-            {profile.habits.studyTime.split(' ')[0]} {profile.habits.studyTime.includes('Night') ? 'Night Owl' : 'Early Bird'}
-          </span>
-
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            <Utensils className="w-3 h-3" />
-            {isVeg ? 'Veg Only' : 'Non-Veg Friendly'}
-          </span>
-
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-            <Sparkles className="w-3 h-3" />
-            {profile.habits.cleanliness.split('/')[0]}
-          </span>
-
-          {profile.habits.smokingDrinking && (
-            <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.04] text-gray-300 border border-white/10">
-              🚭 {profile.habits.smokingDrinking}
+        {/* Clean unboxed details */}
+        <div className="space-y-1.5 text-xs text-[#475569] dark:text-[#9CA3AF] mb-3">
+          <p className="flex items-center gap-1.5 truncate">
+            <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+            <span className="truncate">{profile.locality}, {profile.city}</span>
+          </p>
+          <p className="flex items-center gap-1.5">
+            <BedDouble className="w-3.5 h-3.5 text-[#64748B] dark:text-[#9CA3AF] shrink-0" />
+            <span>
+              {profile.roomType}
+              {profile.moveInDate ? ` · Move-in ${profile.moveInDate}` : ''}
             </span>
-          )}
+          </p>
         </div>
 
-        {/* Bio text */}
-        <p className="text-xs text-gray-300 line-clamp-3 mb-5 leading-relaxed bg-white/[0.02] p-3 rounded-xl border border-white/[0.05]">
-          "{profile.bio}"
+        <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-3">
+          {profile.habits.studyTime} · {profile.habits.dietary} · {profile.habits.cleanliness.split('/')[0]}
+          {profile.habits.smokingDrinking ? ` · ${profile.habits.smokingDrinking}` : ''}
+        </p>
+
+        <p className="text-sm text-[#475569] dark:text-[#9CA3AF] line-clamp-3 leading-relaxed mb-5">
+          {profile.bio}
         </p>
       </div>
 
-      {/* Action Footer */}
-      <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+      <div className="pt-3.5 border-t border-[#F1F5F9] dark:border-[#232933] flex items-center gap-2">
         {isCurrentUser ? (
           <div className="w-full flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#00E5FF] flex items-center gap-1">
-              <UserCheck className="w-4 h-4" /> Your Profile
-            </span>
+            <span className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">Your profile</span>
             <button
               type="button"
               onClick={onEdit}
-              className="px-3.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-bold transition-all border border-white/15 cursor-pointer"
+              className="px-3.5 py-2 rounded-lg border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-xs font-semibold cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
             >
-              Edit Preferences
+              Edit preferences
             </button>
           </div>
         ) : (
@@ -175,32 +133,29 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({ profile, onConnect, 
             <button
               type="button"
               onClick={() => onConnect(profile)}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#00E5FF] to-cyan-400 hover:brightness-110 text-slate-950 font-black text-xs transition-all shadow-[0_0_15px_rgba(0,229,255,0.3)] active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 py-2 px-3 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer"
             >
-              <BedDouble className="w-4 h-4" />
-              <span>Book / Connect</span>
+              Connect
             </button>
-
             <button
               type="button"
               onClick={handleWhatsApp}
-              title="Chat on WhatsApp"
-              className="p-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 transition-all active:scale-95 cursor-pointer shrink-0"
+              aria-label="Chat on WhatsApp"
+              className="p-2 rounded-lg border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-emerald-700 dark:text-emerald-400 hover:border-emerald-600 dark:hover:border-emerald-400 transition-colors cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
             </button>
-
             <button
               type="button"
               onClick={handleCall}
-              title="Call Student"
-              className="p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/15 transition-all active:scale-95 cursor-pointer shrink-0"
+              aria-label="Call student"
+              className="p-2 rounded-lg border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors cursor-pointer"
             >
-              <Phone className="w-4 h-4 text-cyan-300" />
+              <Phone className="w-4 h-4" />
             </button>
           </>
         )}
       </div>
-    </GlassCard>
+    </div>
   );
-}
+};

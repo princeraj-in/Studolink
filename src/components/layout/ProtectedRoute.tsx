@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { Role } from '../../types';
 
@@ -13,8 +14,8 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh] text-gray-400">
-        <div className="w-8 h-8 border-2 border-[#00E5FF] border-t-transparent rounded-full animate-spin" />
+      <div className="flex items-center justify-center min-h-[50vh] text-[#64748B] dark:text-[#9CA3AF]">
+        <Loader2 className="w-7 h-7 animate-spin text-[#0F766E] dark:text-[#2DD4BF]" />
       </div>
     );
   }
@@ -24,12 +25,9 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && allowedRoles.length > 0) {
-    // If route requires admin, check authoritative isAdmin
     if (allowedRoles.includes('admin') && isAdmin) {
       return <>{children}</>;
     }
-
-    // If user has not loaded or role not matched, deny access securely
     if (!userProfile || !allowedRoles.includes(userProfile.role)) {
       return <Navigate to="/" replace />;
     }

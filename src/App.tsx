@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate } from
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LocationProvider, useLocationContext } from './contexts/LocationContext';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { BottomNav } from './components/layout/BottomNav';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
@@ -15,13 +16,12 @@ import { LocationSelectorModal } from './components/location/LocationSelectorMod
 import { SystemBroadcastBanner } from './components/layout/SystemBroadcastBanner';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { Toaster } from 'sonner';
-import { motion, AnimatePresence } from 'motion/react';
 import { ScrollToTop } from './components/common/ScrollToTop';
 
 // Eagerly loaded for instant First Contentful Paint
 import Home from './pages/Home';
 
-// Lazy-loaded routes for code-splitting (dramatically lowers TBT & initial JS parse time)
+// Lazy-loaded routes for code-splitting
 const Auth = lazy(() => import('./pages/Auth'));
 const AddListing = lazy(() => import('./pages/AddListing'));
 const EditListing = lazy(() => import('./pages/EditListing'));
@@ -45,8 +45,7 @@ const HubsPage = lazy(() => import('./pages/HubsPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-// Defer floating assistant so it does not block main thread
-const AiFloatingAssistant = lazy(() => 
+const AiFloatingAssistant = lazy(() =>
   import('./components/ai/AiFloatingAssistant').then(m => ({ default: m.AiFloatingAssistant }))
 );
 
@@ -59,7 +58,8 @@ const RouteFallback = () => <PageTransitionSkeleton />;
 
 function AppLayout() {
   const { isLocationModalOpen, closeLocationModal } = useLocationContext();
-  const { currentUser, userProfile, isAdmin } = useAuth();
+  const { isAdmin } = useAuth();
+  const { resolvedTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -67,7 +67,6 @@ function AppLayout() {
     return (localStorage.getItem('admin_view_mode') as 'admin' | 'student') || 'admin';
   });
 
-  // Keep admin mode in sync with events
   useEffect(() => {
     const handleModeChange = () => {
       const mode = (localStorage.getItem('admin_view_mode') as 'admin' | 'student') || 'admin';
@@ -77,7 +76,6 @@ function AppLayout() {
     return () => window.removeEventListener('admin_mode_change', handleModeChange);
   }, []);
 
-  // If user explicitly navigates to /admin, ensure admin mode is active
   useEffect(() => {
     if (location.pathname === '/admin' && adminViewMode !== 'admin') {
       setAdminViewMode('admin');
@@ -85,47 +83,48 @@ function AppLayout() {
     }
   }, [location.pathname, adminViewMode]);
 
-  // If the user is an Admin AND currently in Admin Console Mode:
-  // (Either on /admin OR on root / when in admin mode)
-  const isViewingAdminConsole = isAdmin && (location.pathname === '/admin' || (location.pathname === '/' && adminViewMode === 'admin'));
+  const isViewingAdminConsole =
+    isAdmin && (location.pathname === '/admin' || (location.pathname === '/' && adminViewMode === 'admin'));
 
   if (isViewingAdminConsole) {
     return (
-      <div className="min-h-screen bg-[#07090E] flex flex-col">
-        <Toaster position="top-center" theme="dark" />
-        <AdminDashboard
-          onSwitchToStudentView={() => {
-            setAdminViewMode('student');
-            localStorage.setItem('admin_view_mode', 'student');
-            navigate('/');
-          }}
-        />
+      <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] text-[#0F172A] dark:text-[#F3F4F6] flex flex-col">
+        <Toaster position="top-center" theme={resolvedTheme} />
+        <Suspense fallback={<RouteFallback />}>
+          <AdminDashboard
+            onSwitchToStudentView={() => {
+              setAdminViewMode('student');
+              localStorage.setItem('admin_view_mode', 'student');
+              navigate('/');
+            }}
+          />
+        </Suspense>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col">
-      <Toaster position="top-center" theme="dark" />
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] text-[#0F172A] dark:text-[#F3F4F6] flex flex-col transition-colors duration-150">
+      <Toaster position="top-center" theme={resolvedTheme} />
 
-      {/* If logged in as admin browsing student app, show executive switch banner */}
+      {/* Clean admin preview bar */}
       {isAdmin && location.pathname !== '/admin' && (
-        <div className="sticky top-0 z-[60] bg-gradient-to-r from-[#8A2BE2] via-[#00E5FF] to-[#8A2BE2] p-[1px] shadow-lg">
-          <div className="bg-[#07090E]/95 backdrop-blur-xl px-4 py-2 flex items-center justify-between gap-3 text-xs font-bold text-white">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#00E5FF] animate-pulse" />
-              <span className="text-[#00E5FF] font-black tracking-wide">ADMIN CONSOLE ACTIVE</span>
-              <span className="text-gray-400 font-medium hidden sm:inline">— You are previewing the student portal as an administrator</span>
+        <div className="sticky top-0 z-[60] border-b border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#151921]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-[#475569] dark:text-[#9CA3AF] truncate">
+              <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">Admin preview</span>
+              <span className="hidden sm:inline">Viewing student portal as an administrator</span>
             </div>
             <button
+              type="button"
               onClick={() => {
                 setAdminViewMode('admin');
                 localStorage.setItem('admin_view_mode', 'admin');
                 navigate('/admin');
               }}
-              className="px-3 py-1 rounded-lg bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] text-black font-black text-xs hover:brightness-110 transition-all shadow-[0_0_12px_rgba(0,229,255,0.4)] active:scale-95 cursor-pointer"
+              className="px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              Return to Admin Console &rarr;
+              Return to Admin
             </button>
           </div>
         </div>
@@ -137,7 +136,7 @@ function AppLayout() {
       <LocationPromptBanner />
       <LocationSelectorModal isOpen={isLocationModalOpen} onClose={closeLocationModal} />
       <LocationPermissionModal />
-      <main className="flex-grow pb-24 md:pb-0 overflow-x-hidden">
+      <main className="flex-grow pb-20 md:pb-0 overflow-x-hidden">
         <Suspense fallback={<RouteFallback />}>
           <Routes location={location}>
             <Route path="/" element={<Home />} />
@@ -151,7 +150,7 @@ function AppLayout() {
             <Route path="/login" element={<Auth />} />
             <Route path="/signup" element={<Auth />} />
             <Route path="/listing/:id" element={<ListingDetails />} />
-            
+
             {/* Legal & Policy Routes */}
             <Route path="/legal" element={<Legal />} />
             <Route path="/privacy" element={<Legal defaultTab="privacy" />} />
@@ -165,121 +164,121 @@ function AppLayout() {
             <Route path="/student-hubs" element={<HubsPage />} />
             <Route path="/help" element={<Help />} />
             <Route path="/support" element={<Help />} />
-            
+
             {/* Direct In-App Chat Routes */}
-            <Route 
-              path="/messages" 
+            <Route
+              path="/messages"
               element={
                 <ProtectedRoute>
                   <MessagesPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/messages/:conversationId" 
+            <Route
+              path="/messages/:conversationId"
               element={
                 <ProtectedRoute>
                   <MessagesPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            
+
             {/* Protected Routes */}
-            <Route 
-              path="/sell" 
+            <Route
+              path="/sell"
               element={
                 <ProtectedRoute>
                   <SellItem />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/sell-item" 
+            <Route
+              path="/sell-item"
               element={
                 <ProtectedRoute>
                   <SellItem />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/profile" 
+            <Route
+              path="/profile"
               element={
                 <ProtectedRoute>
                   <Profile />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/settings" 
+            <Route
+              path="/settings"
               element={
                 <ProtectedRoute>
                   <AccountSettingsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/account-settings" 
+            <Route
+              path="/account-settings"
               element={
                 <ProtectedRoute>
                   <AccountSettingsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/saved-listings" 
+            <Route
+              path="/saved-listings"
               element={
                 <ProtectedRoute>
                   <SavedListingsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/saved" 
+            <Route
+              path="/saved"
               element={
                 <ProtectedRoute>
                   <SavedListingsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/my-marketplace" 
+            <Route
+              path="/my-marketplace"
               element={
                 <ProtectedRoute>
                   <MyMarketplacePage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/my-listings" 
+            <Route
+              path="/my-listings"
               element={
                 <ProtectedRoute>
                   <MyListingsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/add-listing" 
+            <Route
+              path="/add-listing"
               element={
                 <ProtectedRoute>
                   <AddListing />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/edit-listing/:id" 
+            <Route
+              path="/edit-listing/:id"
               element={
                 <ProtectedRoute>
                   <EditListing />
                 </ProtectedRoute>
-              } 
+              }
             />
-            
+
             {/* Admin Routes */}
-            <Route 
-              path="/admin" 
+            <Route
+              path="/admin"
               element={
                 <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminDashboard 
+                  <AdminDashboard
                     onSwitchToStudentView={() => {
                       setAdminViewMode('student');
                       localStorage.setItem('admin_view_mode', 'student');
@@ -287,7 +286,7 @@ function AppLayout() {
                     }}
                   />
                 </ProtectedRoute>
-              } 
+              }
             />
 
             {/* 404 Not Found Catch-All */}
@@ -307,26 +306,19 @@ function AppLayout() {
 }
 
 export default function App() {
-  useEffect(() => {
-    const theme = localStorage.getItem('theme') || 'system';
-    if (theme === 'light' || (theme === 'system' && !window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('light');
-    } else {
-      document.documentElement.classList.remove('light');
-    }
-  }, []);
-
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <LanguageProvider>
-          <LocationProvider>
-            <Router>
-              <AppLayout />
-            </Router>
-          </LocationProvider>
-        </LanguageProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <LanguageProvider>
+            <LocationProvider>
+              <Router>
+                <AppLayout />
+              </Router>
+            </LocationProvider>
+          </LanguageProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

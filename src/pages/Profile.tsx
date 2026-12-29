@@ -5,14 +5,11 @@ import { db } from '../lib/firebase';
 import { Listing, MarketplaceItem } from '../types';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { 
-  User, LogOut, Settings, Building2, MapPin, 
-  Star, ShoppingBag, Calculator, 
-  ShieldCheck, ArrowRight, Scale, AlertTriangle, FileText,
-  Clock, CheckCircle2, Sparkles
+import {
+  User, LogOut, Settings, Building2, MapPin,
+  Star, ShoppingBag, Calculator,
+  ShieldCheck, ArrowRight, Scale, AlertTriangle
 } from 'lucide-react';
-import { GlassCard } from '../components/ui/GlassCard';
-import { LiquidGlassCard } from '../components/ui/LiquidGlassCard';
 import { useLocationContext } from '../contexts/LocationContext';
 import { ProfileRoommateSection } from '../components/profile/ProfileRoommateSection';
 import { ProfileFreeNotesSection } from '../components/profile/ProfileFreeNotesSection';
@@ -35,37 +32,28 @@ export default function Profile() {
   useEffect(() => {
     const fetchUserData = async () => {
       if (!currentUser) return;
-      
+
       try {
-        // 1. Fetch My Listings (Safe fetch & client-side sort)
         try {
-          const qMy = query(
-            collection(db, 'listings'),
-            where('authorId', '==', currentUser.uid)
-          );
+          const qMy = query(collection(db, 'listings'), where('authorId', '==', currentUser.uid));
           const snapshotMy = await getDocs(qMy);
-          const dataMy = snapshotMy.docs.map(doc => ({ id: doc.id, ...doc.data() } as Listing));
+          const dataMy = snapshotMy.docs.map(d => ({ id: d.id, ...d.data() } as Listing));
           dataMy.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           setMyListings(dataMy);
         } catch (listingErr) {
           console.warn('Could not load user hosted listings:', listingErr);
         }
 
-        // 2. Fetch My Marketplace Items
         try {
-          const qMarket = query(
-            collection(db, 'marketplace_items'),
-            where('sellerId', '==', currentUser.uid)
-          );
+          const qMarket = query(collection(db, 'marketplace_items'), where('sellerId', '==', currentUser.uid));
           const snapMarket = await getDocs(qMarket);
-          const marketData = snapMarket.docs.map(doc => ({ id: doc.id, ...doc.data() } as MarketplaceItem));
+          const marketData = snapMarket.docs.map(d => ({ id: d.id, ...d.data() } as MarketplaceItem));
           marketData.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           setMyMarketplaceItems(marketData);
         } catch (mErr) {
           console.warn('Could not load user marketplace items:', mErr);
         }
 
-        // 3. Fetch Saved Listings
         if (userProfile?.savedListings && userProfile.savedListings.length > 0) {
           try {
             const savedDocs = await Promise.all(
@@ -78,15 +66,12 @@ export default function Profile() {
                       return data;
                     }
                   }
-                } catch (e) {
-                  // Ignore inaccessible or removed saved items
-                }
+                } catch {}
                 return null;
               })
             );
             setSavedListings(savedDocs.filter((l): l is Listing => l !== null));
-          } catch (savedErr) {
-            console.warn('Could not load saved bookmarks:', savedErr);
+          } catch {
             setSavedListings([]);
           }
         } else {
@@ -109,41 +94,40 @@ export default function Profile() {
 
   if (!currentUser) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[65vh] px-4">
-        <GlassCard className="p-8 sm:p-10 text-center max-w-md w-full border border-white/10" intensity="low">
-          <div className="w-16 h-16 rounded-2xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center mx-auto mb-4 text-[#00E5FF]">
-            <User className="h-8 w-8" />
+      <div className="flex flex-col items-center justify-center min-h-[65vh] px-4 bg-[#F8F9FB] dark:bg-[#0E1116]">
+        <div className="p-8 sm:p-10 text-center max-w-md w-full bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 flex items-center justify-center mx-auto mb-4 text-[#0F766E] dark:text-[#2DD4BF]">
+            <User className="h-7 w-7" />
           </div>
-          <h2 className="text-2xl font-black text-white mb-2 tracking-tight">Not Signed In</h2>
-          <p className="text-gray-400 text-sm mb-6 leading-relaxed">
+          <h2 className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2">Not Signed In</h2>
+          <p className="text-[#475569] dark:text-[#9CA3AF] text-sm mb-6 leading-relaxed">
             Sign in to access your personal dashboard, saved accommodations, marketplace ads, and account settings.
           </p>
-          <Link 
-            to="/login" 
-            className="block w-full py-3.5 bg-[#00E5FF] hover:bg-cyan-300 text-slate-950 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(0,229,255,0.4)] active:scale-95"
+          <Link
+            to="/login"
+            className="block w-full py-3 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] rounded-xl font-semibold text-sm transition-colors"
           >
             Sign In / Register
           </Link>
-        </GlassCard>
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 mb-24 md:mb-16">
-      {/* Top Profile Header Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-      >
-        <LiquidGlassCard className="p-6 sm:p-8 relative overflow-hidden" glowColor="rgba(0, 229, 255, 0.2)">
-          {/* Subtle background glow */}
-          <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-cyan-500/15 via-indigo-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+  const pendingCount = myListings.filter(l => l.status === 'pending').length;
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            {/* User Identity Info */}
-            <div className="flex items-center gap-4 sm:gap-6">
+  return (
+    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-16 space-y-6">
+
+        {/* Top Profile Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933]"
+        >
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-center gap-4 sm:gap-5 min-w-0">
               <UserAvatar
                 photoURL={userProfile?.photoURL || currentUser?.photoURL}
                 name={userProfile?.name || currentUser?.displayName}
@@ -153,59 +137,55 @@ export default function Profile() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap mb-1">
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight truncate">
+                  <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight truncate">
                     {userProfile?.name || 'Student User'}
                   </h1>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/30 shadow-[0_0_10px_rgba(0,229,255,0.15)]">
-                    {userProfile?.role === 'admin' ? 'Administrator' : userProfile?.role === 'contributor' ? 'Host / Contributor' : 'Student Aspirant'}
+                  <span className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                    · {userProfile?.role === 'admin' ? 'Administrator' : userProfile?.role === 'contributor' ? 'Host / Contributor' : 'Student'}
                   </span>
-                  {userProfile?.isStudentVerified && (
-                    <VerifiedStudentBadge size="md" />
-                  )}
+                  {userProfile?.isStudentVerified && <VerifiedStudentBadge size="md" />}
                 </div>
 
-                <p className="text-xs sm:text-sm text-gray-300 font-medium truncate mb-2">
+                <p className="text-xs sm:text-sm text-[#475569] dark:text-[#9CA3AF] truncate mb-2">
                   {userProfile?.email || currentUser.email}
                 </p>
 
-                <div className="flex items-center gap-3 flex-wrap text-xs text-gray-400">
-                  {/* Location badge */}
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10">
-                    <MapPin className="w-3.5 h-3.5 text-[#00E5FF]" />
-                    <span className="text-gray-200 font-medium">
+                <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                    <span className="font-medium text-[#0F172A] dark:text-[#F3F4F6]">
                       {userLocation ? `${userLocation.city}${userLocation.state ? `, ${userLocation.state}` : ''}` : 'Kota'}
                     </span>
                     <button
                       type="button"
                       onClick={openLocationModal}
-                      className="ml-1 text-[11px] font-bold text-[#00E5FF] hover:underline cursor-pointer"
+                      className="ml-1 font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
                     >
                       Change
                     </button>
-                  </div>
-
+                  </span>
                   {userProfile?.phone && (
-                    <span className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-gray-300">
-                      📞 {userProfile.phone}
-                    </span>
+                    <>
+                      <span>·</span>
+                      <span className="tabular-nums">{userProfile.phone}</span>
+                    </>
                   )}
                 </div>
               </div>
             </div>
 
-            {/* Quick Actions Right */}
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-white/10">
+            <div className="flex items-center gap-2.5 shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-[#E5E7EB] dark:border-[#232933]">
               <Link
                 to="/settings"
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10 font-bold text-xs transition-all active:scale-95 shadow-sm"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] border border-[#CBD5E1] dark:border-[#323B49] font-semibold text-xs transition-colors"
               >
-                <Settings className="w-4 h-4 text-[#00E5FF]" />
-                <span>Account Settings</span>
+                <Settings className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <span>Settings</span>
               </Link>
               <button
                 type="button"
                 onClick={() => setShowLogoutConfirm(true)}
-                className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 font-bold text-xs transition-all active:scale-95 cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 font-semibold text-xs transition-colors cursor-pointer"
                 title="Log Out"
               >
                 <LogOut className="w-4 h-4" />
@@ -213,255 +193,222 @@ export default function Profile() {
               </button>
             </div>
           </div>
-        </LiquidGlassCard>
-      </motion.div>
+        </motion.div>
 
-      {/* Student Verification Trust Banner */}
-      <div className="mb-8 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-[#00E5FF]/10 via-[#8A2BE2]/10 to-[#00E5FF]/10 border border-[#00E5FF]/25 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-[#00E5FF]/20 to-[#8A2BE2]/20 border border-[#00E5FF]/30 text-[#00E5FF] shrink-0">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-sm font-bold text-white">
-                {userProfile?.isStudentVerified ? (
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-black">
-                    <span>Official "Verified Student" Badge Active</span>
-                  </span>
-                ) : userProfile?.studentVerificationStatus === 'pending' ? (
-                  <span className="text-amber-300 font-black">
-                    Student ID Verification is Under Review
-                  </span>
-                ) : (
-                  <span>Get Your Free "Verified Student" Badge</span>
-                )}
-              </h4>
-              {userProfile?.isStudentVerified && <VerifiedStudentBadge size="sm" />}
-            </div>
-            <p className="text-xs text-gray-300 mt-0.5">
-              {userProfile?.isStudentVerified 
-                ? `Verified with ${userProfile.studentVerificationData?.collegeOrCoaching || 'Coaching Institute'} • Higher trust on Roommate Finder & Marketplace`
-                : userProfile?.studentVerificationStatus === 'pending'
-                  ? 'Moderators verify coaching enrollment & college cards within 12-24 hours.'
-                  : 'Verify coaching or college enrollment to boost trust on Roommate matching & Marketplace.'}
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowVerificationModal(true)}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] text-black font-black text-xs hover:brightness-110 transition-all shadow-[0_0_15px_rgba(0,229,255,0.3)] shrink-0 cursor-pointer flex items-center justify-center gap-1.5"
-        >
-          <span>{userProfile?.isStudentVerified ? 'View Verification' : userProfile?.studentVerificationStatus === 'pending' ? 'Review Details' : 'Verify Student ID (Free)'}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      {/* Quick Stats Grid: 4 Metric Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
-        {/* Saved Listings */}
-        <Link
-          to="/saved-listings"
-          className="group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-white/[0.06] to-white/[0.02] hover:from-cyan-500/15 hover:to-white/[0.04] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(0,229,255,0.15)] flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-300 group-hover:scale-110 transition-transform">
-              <Star className="w-5 h-5 fill-amber-400/30 text-amber-400" />
-            </div>
-            <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#00E5FF] group-hover:translate-x-1 transition-all" />
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              {loading ? '...' : savedListings.length}
-            </div>
-            <p className="text-xs font-semibold text-gray-400 mt-0.5">Saved Bookmarks</p>
-          </div>
-        </Link>
-
-        {/* Marketplace Ads */}
-        <Link
-          to="/my-marketplace"
-          className="group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-white/[0.06] to-white/[0.02] hover:from-cyan-500/15 hover:to-white/[0.04] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(0,229,255,0.15)] flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center text-[#00E5FF] group-hover:scale-110 transition-transform">
-              <ShoppingBag className="w-5 h-5" />
-            </div>
-            <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#00E5FF] group-hover:translate-x-1 transition-all" />
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              {loading ? '...' : myMarketplaceItems.length}
-            </div>
-            <p className="text-xs font-semibold text-gray-400 mt-0.5">Marketplace Ads</p>
-          </div>
-        </Link>
-
-        {/* Hosted Properties */}
-        <Link
-          to="/my-listings"
-          className="group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-white/[0.06] to-white/[0.02] hover:from-cyan-500/15 hover:to-white/[0.04] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(0,229,255,0.15)] flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-400/10 border border-indigo-400/20 flex items-center justify-center text-indigo-300 group-hover:scale-110 transition-transform">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#00E5FF] group-hover:translate-x-1 transition-all" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {loading ? '...' : myListings.length}
-              </span>
-              {myListings.filter(l => l.status === 'pending').length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                  {myListings.filter(l => l.status === 'pending').length} review
-                </span>
-              )}
-            </div>
-            <p className="text-xs font-semibold text-gray-400 mt-0.5">Hosted Listings</p>
-          </div>
-        </Link>
-
-        {/* Student Living Budget */}
-        <Link
-          to="/budget"
-          className="group relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-white/[0.06] to-white/[0.02] hover:from-cyan-500/15 hover:to-white/[0.04] border border-white/10 hover:border-cyan-400/40 transition-all duration-300 shadow-lg hover:shadow-[0_0_20px_rgba(0,229,255,0.15)] flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center text-emerald-300 group-hover:scale-110 transition-transform">
-              <Calculator className="w-5 h-5" />
-            </div>
-            <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#00E5FF] group-hover:translate-x-1 transition-all" />
-          </div>
-          <div>
-            <div className="text-base sm:text-lg font-black text-white tracking-tight flex items-center gap-1">
-              <span>Planner</span>
-              <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Live</span>
-            </div>
-            <p className="text-xs font-semibold text-gray-400 mt-0.5">Student Budget Tool</p>
-          </div>
-        </Link>
-      </div>
-
-      {/* Feature 1: Flatmate / Roommate Finder (Book or List Yourself) */}
-      <ProfileRoommateSection />
-
-      {/* Feature 4: Free Books & Coaching Notes Exchange (Give or Take) */}
-      <ProfileFreeNotesSection />
-
-      {/* Feature 3: Location-Aware 24/7 Emergency & SOS Directory */}
-      <ProfileEmergencySection />
-
-      {/* Safety & Legal Terms Protection Hub */}
-      <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-white/[0.04] via-black/40 to-white/[0.02] border border-white/10 shadow-2xl space-y-5">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+        {/* Student Verification Banner */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="p-2.5 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h4 className="text-base font-bold text-white">Student Safety & Platform Policy</h4>
-                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  IT Act Sec. 79
-                </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                  {userProfile?.isStudentVerified ? (
+                    <span className="text-emerald-700 dark:text-emerald-400">Official Verified Student Active</span>
+                  ) : userProfile?.studentVerificationStatus === 'pending' ? (
+                    <span className="text-amber-700 dark:text-amber-400">Student ID Verification Under Review</span>
+                  ) : (
+                    <span>Get Your Free Verified Student Mark</span>
+                  )}
+                </h2>
+                {userProfile?.isStudentVerified && <VerifiedStudentBadge size="sm" />}
               </div>
-              <p className="text-xs text-gray-400 mt-0.5">
-                Zero-brokerage directory, anti-scam rules, and intermediary legal guidelines.
+              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] mt-0.5">
+                {userProfile?.isStudentVerified
+                  ? `Verified with ${userProfile.studentVerificationData?.collegeOrCoaching || 'Coaching Institute'} · Higher trust on Roommate Finder & Marketplace`
+                  : userProfile?.studentVerificationStatus === 'pending'
+                    ? 'Moderators verify coaching enrollment & college cards within 12–24 hours.'
+                    : 'Verify coaching or college enrollment to boost trust on Roommate matching & Marketplace.'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <Link
-              to="/terms"
-              className="px-3.5 py-1.5 rounded-xl bg-[#00E5FF]/15 hover:bg-[#00E5FF] text-[#00E5FF] hover:text-black text-xs font-bold border border-[#00E5FF]/30 transition-all"
-            >
-              Terms of Service &rarr;
-            </Link>
-            <Link
-              to="/safety"
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-black text-xs font-bold border border-amber-500/30 transition-all"
-            >
-              Safety Advisory &rarr;
-            </Link>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowVerificationModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors shrink-0 cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <span>{userProfile?.isStudentVerified ? 'View Verification' : userProfile?.studentVerificationStatus === 'pending' ? 'Review Details' : 'Verify Student ID'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* 3 Important Safety & Legal Bullet Points */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5 space-y-1">
-            <span className="font-bold text-[#00E5FF] flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-              Never Pay Token Online
-            </span>
-            <p className="text-gray-400 leading-relaxed">
-              Bina physically room dekhe WhatsApp ya call par kisi ko gate pass ya booking advance na bhejein.
-            </p>
-          </div>
+        {/* 4 Metric Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <Link
+            to="/saved-listings"
+            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <Star className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                {loading ? '...' : savedListings.length}
+              </div>
+              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Saved Bookmarks</p>
+            </div>
+          </Link>
 
-          <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5 space-y-1">
-            <span className="font-bold text-purple-300 flex items-center gap-1.5">
-              <Scale className="w-3.5 h-3.5 text-purple-400" />
-              Intermediary Discovery Portal
-            </span>
-            <p className="text-gray-400 leading-relaxed">
-              Studolink connects students and owners. Room lease, rent agreement aur offline dispute ki zimmedari landlord-tenant ki hoti hai.
-            </p>
-          </div>
+          <Link
+            to="/my-marketplace"
+            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <ShoppingBag className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
+            </div>
+            <div>
+              <div className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                {loading ? '...' : myMarketplaceItems.length}
+              </div>
+              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Marketplace Ads</p>
+            </div>
+          </Link>
 
-          <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/5 space-y-1">
-            <span className="font-bold text-emerald-300 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              Emergency & Support
-            </span>
-            <p className="text-gray-400 leading-relaxed">
-              National Helpline: <strong className="text-white">112</strong> • Student Mental Health Tele-MANAS: <strong className="text-white">14416</strong> (24x7 Free).
-            </p>
-          </div>
+          <Link
+            to="/my-listings"
+            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <Building2 className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
+            </div>
+            <div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                  {loading ? '...' : myListings.length}
+                </span>
+                {pendingCount > 0 && (
+                  <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    {pendingCount} review
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Hosted Listings</p>
+            </div>
+          </Link>
+
+          <Link
+            to="/budget"
+            className="group p-5 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between mb-3">
+              <Calculator className="w-5 h-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <ArrowRight className="w-4 h-4 text-[#94A3B8] group-hover:text-[#0F766E] dark:group-hover:text-[#2DD4BF] transition-colors" />
+            </div>
+            <div>
+              <div className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Planner</div>
+              <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Student Budget Tool</p>
+            </div>
+          </Link>
         </div>
 
-        {/* Quick Links */}
-        <div className="flex items-center justify-between flex-wrap gap-2 pt-2 text-[11px] text-gray-500 border-t border-white/5">
-          <span>By using Studolink, you agree to our verified student habitat terms.</span>
-          <div className="flex items-center gap-3">
-            <Link to="/privacy" className="hover:text-white underline">Privacy Policy</Link>
-            <Link to="/legal?tab=grievance" className="hover:text-white underline">Grievance Cell</Link>
-            <Link to="/help" className="text-[#00E5FF] hover:underline font-bold">24x7 Help Center</Link>
+        {/* Profile feature sections */}
+        <ProfileRoommateSection />
+        <ProfileFreeNotesSection />
+        <ProfileEmergencySection />
+
+        {/* Safety & Legal Hub */}
+        <div className="p-6 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] space-y-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#232933] pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">Student Safety & Platform Policy</h3>
+                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                  Zero-brokerage directory, anti-scam rules · IT Act Sec. 79
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Link
+                to="/terms"
+                className="px-3.5 py-1.5 rounded-lg bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F766E] dark:text-[#2DD4BF] text-xs font-semibold border border-[#E5E7EB] dark:border-[#232933] transition-colors"
+              >
+                Terms of Service
+              </Link>
+              <Link
+                to="/safety"
+                className="px-3.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold border border-amber-200 dark:border-amber-500/30 transition-colors"
+              >
+                Safety Advisory
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] space-y-1">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                Never Pay Token Online
+              </span>
+              <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed">
+                Bina physically room dekhe WhatsApp ya call par kisi ko gate pass ya booking advance na bhejein.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] space-y-1">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                <Scale className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                Intermediary Portal
+              </span>
+              <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed">
+                Studolink connects students and owners directly. Lease agreement aur deposit ki zimmedari landlord-tenant ki hoti hai.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] space-y-1">
+              <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                Emergency & Support
+              </span>
+              <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed tabular-nums">
+                National Helpline: <strong className="text-[#0F172A] dark:text-[#F3F4F6]">112</strong> · Tele-MANAS: <strong className="text-[#0F172A] dark:text-[#F3F4F6]">14416</strong> (24x7 Free).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between flex-wrap gap-2 pt-2 text-xs text-[#64748B] dark:text-[#9CA3AF] border-t border-[#E5E7EB] dark:border-[#232933]">
+            <span>By using Studolink, you agree to our student platform terms.</span>
+            <div className="flex items-center gap-4">
+              <Link to="/privacy" className="hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:underline">Privacy Policy</Link>
+              <Link to="/legal?tab=grievance" className="hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:underline">Grievance Cell</Link>
+              <Link to="/help" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-semibold">Help Center</Link>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Logout Confirmation Modal */}
+      {/* Logout Modal */}
       {showLogoutConfirm && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
           <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
+            initial={{ scale: 0.96, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-sm rounded-3xl bg-[#0F172A] border border-white/15 p-6 shadow-2xl text-center"
+            className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] p-6 shadow-xl text-center"
           >
-            <div className="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto mb-4 text-rose-400">
-              <LogOut className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-500/15 flex items-center justify-center mx-auto mb-4 text-rose-600 dark:text-rose-400">
+              <LogOut className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Log Out of Your Account?</h3>
-            <p className="text-xs text-gray-400 mb-6 leading-relaxed">
+            <h3 className="text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1.5">Log Out of Your Account?</h3>
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-6 leading-relaxed">
               Are you sure you want to end your active session on this device?
             </p>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setShowLogoutConfirm(false)}
-                className="py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white font-bold text-xs transition-colors cursor-pointer"
+                className="py-2.5 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#232933] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-xs transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition-colors shadow-lg cursor-pointer"
+                className="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition-colors cursor-pointer"
               >
                 Yes, Log Out
               </button>
@@ -470,13 +417,10 @@ export default function Profile() {
         </div>
       )}
 
-      {/* Student Verification Application Modal */}
       {showVerificationModal && (
         <StudentVerificationModal
           onClose={() => setShowVerificationModal(false)}
-          onSuccess={() => {
-            setShowVerificationModal(false);
-          }}
+          onSuccess={() => setShowVerificationModal(false)}
         />
       )}
     </div>

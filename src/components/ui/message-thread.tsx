@@ -157,7 +157,7 @@ export const MessageThreadScrollButton = ({
         variant="outline"
         size="sm"
         onClick={scrollToBottom}
-        className={cn("-translate-y-full bg-slate-900/90 text-white border-white/20 shadow-xl", className)}
+        className={cn("-translate-y-full bg-white dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] border-[#E5E7EB] dark:border-[#323B49] shadow-md", className)}
         {...props}
       >
         <ArrowDown className="size-3.5" aria-hidden />
@@ -227,8 +227,8 @@ export const MessageAvatar = ({
       className={cn(
         "flex size-7 shrink-0 items-center justify-center rounded-full text-[10px] font-medium select-none",
         role === "assistant"
-          ? "border border-cyan-500/30 bg-cyan-950/40 text-cyan-400 shadow-[0_0_10px_rgba(0,229,255,0.2)]"
-          : "bg-purple-950/60 border border-purple-500/30 text-purple-300",
+          ? "border border-[#0F766E]/20 dark:border-[#2DD4BF]/20 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF]"
+          : "bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF]",
         className,
       )}
       {...props}
@@ -248,11 +248,11 @@ export const MessageContent = ({ className, ...props }: MessageContentProps) => 
     <div
       data-slot="message-content"
       className={cn(
-        "text-sm leading-relaxed break-words text-white [&_p+p]:mt-3",
-        role === "user" && "rounded-2xl rounded-ee-sm bg-gradient-to-r from-cyan-900/60 to-blue-900/60 border border-cyan-500/30 px-4 py-2.5 shadow-md",
-        role === "assistant" && "bg-slate-900/60 border border-white/10 rounded-2xl px-4 py-3 shadow-md",
+        "text-sm leading-relaxed break-words text-[#0F172A] dark:text-[#F3F4F6] [&_p+p]:mt-3",
+        role === "user" && "rounded-2xl rounded-ee-sm bg-[#0F172A] text-white dark:bg-[#F1F3F5] dark:text-[#0A0F1A] px-4 py-2.5",
+        role === "assistant" && "bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl px-4 py-3",
         role === "system" &&
-          "rounded-full border border-white/10 bg-slate-900/80 px-3 py-1 text-xs text-gray-400 uppercase",
+          "rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D] px-3 py-1 text-xs text-[#64748B] dark:text-[#9CA3AF] uppercase",
         className,
       )}
       {...props}
@@ -347,11 +347,11 @@ const TOOL_STATUS: Record<
   { dot: string; label: string }
 > = {
   running: {
-    dot: "bg-[#00E5FF] animate-pulse motion-reduce:animate-none",
+    dot: "bg-[#0F766E] dark:bg-[#2DD4BF] animate-pulse motion-reduce:animate-none",
     label: "running",
   },
-  done: { dot: "bg-emerald-400", label: "done" },
-  error: { dot: "bg-red-400", label: "failed" },
+  done: { dot: "bg-emerald-500", label: "done" },
+  error: { dot: "bg-red-500", label: "failed" },
 };
 
 interface ToolSectionProps {
@@ -365,7 +365,7 @@ const ToolSection = ({ label, children }: ToolSectionProps) => {
       <span className="text-xs text-gray-400 uppercase font-bold">{label}</span>
       <pre
         dir="ltr"
-        className="overflow-x-auto rounded-md bg-black/40 p-2 font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap text-cyan-300 border border-white/10"
+        className="overflow-x-auto rounded-md bg-[#F8F9FB] dark:bg-[#0E1116] p-2 font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap text-[#0F766E] dark:text-[#2DD4BF] border border-[#E5E7EB] dark:border-[#232933]"
       >
         {children}
       </pre>
@@ -402,28 +402,28 @@ export const MessageToolCall = ({
       className={cn("w-full max-w-xl", className)}
       {...props}
     >
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0E131F]">
+      <div className="overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921]">
         <CollapsibleTrigger asChild>
           <button
             type="button"
-            className="group/tool flex w-full items-center gap-2 px-3 py-2 text-start text-xs outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
+            className="group/tool flex w-full items-center gap-2 px-3 py-2 text-start text-xs outline-none hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] focus-visible:ring-2 focus-visible:ring-[#0F766E] dark:focus-visible:ring-[#2DD4BF] cursor-pointer"
           >
             <span
               aria-hidden
               className={cn("size-2 shrink-0 rounded-full", tone.dot)}
             />
-            <span className="truncate text-white font-medium">{name}</span>
-            <span className="ms-auto shrink-0 text-xs text-gray-400 uppercase">
+            <span className="truncate text-[#0F172A] dark:text-[#F3F4F6] font-medium">{name}</span>
+            <span className="ms-auto shrink-0 text-xs text-[#64748B] dark:text-[#9CA3AF] uppercase">
               {tone.label}
             </span>
             <ChevronDown
-              className="size-3.5 shrink-0 text-gray-400 transition-transform group-data-[state=open]/tool:rotate-180 motion-reduce:transition-none"
+              className="size-3.5 shrink-0 text-[#64748B] dark:text-[#9CA3AF] transition-transform group-data-[state=open]/tool:rotate-180 motion-reduce:transition-none"
               aria-hidden
             />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="flex flex-col gap-3 border-t border-white/10 p-3 bg-black/20">
+          <div className="flex flex-col gap-3 border-t border-[#E5E7EB] dark:border-[#232933] p-3 bg-[#F8F9FB] dark:bg-[#0E1116]">
             {args !== undefined ? (
               <ToolSection label="Arguments">{toPretty(args)}</ToolSection>
             ) : null}
@@ -485,7 +485,7 @@ export const MessageReasoning = ({
       <CollapsibleTrigger asChild>
         <button
           type="button"
-          className="inline-flex w-fit items-center gap-1.5 rounded-md py-1 ps-1 pe-2 text-xs text-cyan-400 outline-none hover:text-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer"
+          className="inline-flex w-fit items-center gap-1.5 rounded-md py-1 ps-1 pe-2 text-xs text-[#0F766E] dark:text-[#2DD4BF] outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-[#0F766E] cursor-pointer"
         >
           <ChevronRight
             className={cn(
@@ -504,7 +504,7 @@ export const MessageReasoning = ({
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="ms-2.5 border-s-2 border-cyan-500/40 py-1 ps-3 text-sm leading-relaxed text-gray-300 [&_p+p]:mt-2">
+        <div className="ms-2.5 border-s-2 border-[#0F766E]/40 dark:border-[#2DD4BF]/40 py-1 ps-3 text-sm leading-relaxed text-[#475569] dark:text-[#9CA3AF] [&_p+p]:mt-2">
           {children}
         </div>
       </CollapsibleContent>
@@ -524,7 +524,7 @@ export const MessageStreamingCursor = ({
       data-slot="message-streaming-cursor"
       aria-hidden
       className={cn(
-        "ms-0.5 inline-block h-[1em] w-[0.5em] translate-y-[0.15em] animate-pulse rounded-[1px] bg-[#00E5FF] align-baseline motion-reduce:animate-none",
+        "ms-0.5 inline-block h-[1em] w-[0.5em] translate-y-[0.15em] animate-pulse rounded-[1px] bg-[#0F766E] dark:bg-[#2DD4BF] align-baseline motion-reduce:animate-none",
         className,
       )}
       style={{ animationDuration: "1s", ...style }}
@@ -547,15 +547,15 @@ export const MessageTyping = ({
       data-slot="message-typing"
       role="status"
       aria-label={label}
-      className={cn("inline-flex items-center gap-1.5 py-2.5 px-3 rounded-2xl bg-white/[0.04] border border-white/10", className)}
+      className={cn("inline-flex items-center gap-1.5 py-2 px-3 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933]", className)}
       {...props}
     >
-      <span className="text-xs text-gray-400 mr-1">{label}</span>
+      <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] mr-1">{label}</span>
       {[0, 150, 300].map((delay) => (
         <span
           key={delay}
           aria-hidden
-          className="size-1.5 animate-bounce rounded-full bg-[#00E5FF] motion-reduce:animate-none"
+          className="size-1.5 animate-bounce rounded-full bg-[#0F766E] dark:bg-[#2DD4BF] motion-reduce:animate-none"
           style={{ animationDelay: `${delay}ms` }}
         />
       ))}
@@ -603,14 +603,14 @@ export const MessageSource = ({
     <a
       data-slot="message-source"
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] py-0.5 ps-1 pe-2.5 text-xs text-gray-200 transition-colors [counter-increment:source] hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#E5E7EB] dark:border-[#323B49] bg-[#F8F9FB] dark:bg-[#1C222D] py-0.5 ps-1 pe-2.5 text-xs text-[#475569] dark:text-[#9CA3AF] transition-colors [counter-increment:source] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:outline-none",
         className,
       )}
       {...props}
     >
       <span
         aria-hidden
-        className="flex size-4 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-[#00E5FF] text-[10px] tabular-nums before:content-[counter(source)]"
+        className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] text-[10px] tabular-nums before:content-[counter(source)]"
       />
       <span className="truncate">{children}</span>
     </a>

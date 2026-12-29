@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Megaphone, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import { SystemBroadcast, DEFAULT_BROADCAST } from '../admin/AdminBroadcastTab';
 
 export const SystemBroadcastBanner: React.FC = () => {
@@ -13,7 +13,6 @@ export const SystemBroadcastBanner: React.FC = () => {
       return DEFAULT_BROADCAST;
     }
   });
-
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -31,19 +30,24 @@ export const SystemBroadcastBanner: React.FC = () => {
 
   if (!broadcast || !broadcast.enabled || dismissed) return null;
 
+  const toneClass =
+    broadcast.type === 'warning'
+      ? 'bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/25 dark:text-amber-200'
+      : broadcast.type === 'success'
+      ? 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-500/10 dark:border-emerald-500/25 dark:text-emerald-200'
+      : 'bg-[#0F766E]/8 border-[#0F766E]/20 text-[#0F172A] dark:bg-[#2DD4BF]/10 dark:border-[#2DD4BF]/25 dark:text-[#F3F4F6]';
+
   return (
-    <div className={`w-full border-b transition-all text-xs font-semibold py-2 px-4 ${
-      broadcast.type === 'warning'
-        ? 'bg-amber-500/15 border-amber-500/30 text-amber-200'
-        : broadcast.type === 'success'
-        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200'
-        : 'bg-[#00E5FF]/10 border-[#00E5FF]/25 text-[#00E5FF]'
-    }`}>
+    <div className={`w-full border-b text-xs font-medium py-2 px-4 ${toneClass}`}>
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          {broadcast.type === 'warning' ? <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" /> :
-           broadcast.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" /> :
-           <Info className="w-4 h-4 shrink-0 text-[#00E5FF]" />}
+        <div className="flex items-center gap-2 min-w-0">
+          {broadcast.type === 'warning' ? (
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          ) : broadcast.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          ) : (
+            <Info className="w-4 h-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
+          )}
           <span className="truncate">{broadcast.message}</span>
         </div>
 
@@ -51,15 +55,16 @@ export const SystemBroadcastBanner: React.FC = () => {
           {broadcast.actionText && broadcast.actionUrl && (
             <Link
               to={broadcast.actionUrl}
-              className="px-2.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition-colors"
+              className="font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline whitespace-nowrap"
             >
-              {broadcast.actionText} &rarr;
+              {broadcast.actionText}
             </Link>
           )}
           <button
+            type="button"
             onClick={() => setDismissed(true)}
-            className="p-1 rounded-md text-gray-400 hover:text-white transition-colors"
-            title="Dismiss announcement"
+            className="p-0.5 text-current/60 hover:text-current transition-colors cursor-pointer"
+            aria-label="Dismiss announcement"
           >
             <X className="w-3.5 h-3.5" />
           </button>

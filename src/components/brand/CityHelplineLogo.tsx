@@ -11,7 +11,6 @@ export const CityHelplineLogo: React.FC<CityHelplineLogoProps> = ({
   size = 'md',
   showText = false,
   className = '',
-  glow = true,
 }) => {
   const sizeMap = {
     xs: { icon: 'w-6 h-6', text: 'text-sm' },
@@ -24,36 +23,25 @@ export const CityHelplineLogo: React.FC<CityHelplineLogoProps> = ({
   const currentSize = sizeMap[size];
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
-      {/* 3D Icon Container with Realistic Glassmorphism & Neon Glow */}
-      <div className={`relative ${currentSize.icon} shrink-0 group`}>
-        {glow && (
-          <div className="absolute -inset-1.5 rounded-2xl bg-gradient-to-tr from-[#00E5FF] via-[#8A2BE2] to-[#FFD700] opacity-40 blur-md group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
-        )}
-        <div className="relative w-full h-full rounded-full overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.65),0_0_15px_rgba(245,183,49,0.35)] transition-transform duration-300 group-hover:scale-105 active:scale-95">
-          <img
-            src="/logo.png"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = '/logo.svg';
-            }}
-            alt="Studolink Official 3D Logo"
-            className="w-full h-full object-contain filter drop-shadow-md"
-            referrerPolicy="no-referrer"
-          />
-        </div>
+    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+      <div className={`relative ${currentSize.icon} shrink-0 rounded-full overflow-hidden border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921]`}>
+        <img
+          src="/logo.png"
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = '/logo.svg';
+          }}
+          alt="Studolink Logo"
+          className="w-full h-full object-contain"
+          referrerPolicy="no-referrer"
+        />
       </div>
 
       {showText && (
         <div className="flex flex-col">
-          <div className="flex items-center gap-1.5">
-            <span className={`font-black text-white tracking-tight ${currentSize.text} leading-none`}>
-              Studo<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2]">link</span>
-            </span>
-            <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/30">
-              3D
-            </span>
-          </div>
-          <span className="text-[10px] text-gray-400 font-medium tracking-wide">
+          <span className={`font-display font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight ${currentSize.text} leading-none`}>
+            Studo<span className="text-[#0F766E] dark:text-[#2DD4BF]">link</span>
+          </span>
+          <span className="text-[10px] text-[#64748B] dark:text-[#9CA3AF] font-medium tracking-wide mt-0.5">
             Your City. Your Student Ecosystem.
           </span>
         </div>

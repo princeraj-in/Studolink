@@ -17,25 +17,25 @@ export const LiquidCheckbox: React.FC<LiquidCheckboxProps> = ({
   className
 }) => {
   return (
-    <div className={cn("flex items-center gap-3 cursor-pointer group", className)} onClick={() => onChange(!checked)}>
-      <div className="relative flex items-center justify-center w-6 h-6 rounded-md bg-[rgba(255,255,255,0.06)] border border-white/10 overflow-hidden transition-colors duration-300 group-hover:border-[#00E5FF]/50">
+    <div
+      className={cn('flex items-center gap-2.5 cursor-pointer group', className)}
+      onClick={() => onChange(!checked)}
+    >
+      <div className="relative flex items-center justify-center w-5 h-5 rounded-md bg-white dark:bg-[#1C222D] border border-[#CBD5E1] dark:border-[#323B49] overflow-hidden transition-colors group-hover:border-[#0F766E] dark:group-hover:border-[#2DD4BF]">
         <motion.div
           initial={false}
           animate={{
             scale: checked ? 1 : 0,
             opacity: checked ? 1 : 0,
           }}
-          transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="absolute inset-0 bg-gradient-to-br from-[#00E5FF] to-[#8A2BE2] flex items-center justify-center"
-          style={{
-            boxShadow: checked ? '0 0 10px rgba(0, 229, 255, 0.5)' : 'none'
-          }}
+          transition={{ duration: 0.14 }}
+          className="absolute inset-0 bg-[#0F766E] dark:bg-[#2DD4BF] flex items-center justify-center"
         >
-          <Check className="w-4 h-4 text-white" strokeWidth={3} />
+          <Check className="w-3.5 h-3.5 text-white dark:text-[#0E1116]" strokeWidth={3} />
         </motion.div>
       </div>
       {label && (
-        <span className="text-sm text-gray-300 group-hover:text-white transition-colors">
+        <span className="text-sm text-[#475569] dark:text-[#9CA3AF] group-hover:text-[#0F172A] dark:group-hover:text-[#F3F4F6] transition-colors">
           {label}
         </span>
       )}

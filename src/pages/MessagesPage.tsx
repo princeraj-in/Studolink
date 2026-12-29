@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { 
-  collection, query, where, orderBy, onSnapshot, doc, getDoc 
+import {
+  collection, query, where, orderBy, onSnapshot
 } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Conversation, ChatMessage } from '../types';
 import { sendChatMessage, markConversationAsRead } from '../lib/chatService';
-import { 
-  MessageSquare, Send, ArrowLeft, Building2, ShoppingBag, 
-  ExternalLink, Clock, Check, CheckCheck, Sparkles, User, Search, ShieldCheck 
+import {
+  MessageSquare, Send, ArrowLeft, Building2,
+  ExternalLink, Check, CheckCheck, Search, ShieldCheck
 } from 'lucide-react';
 import { UserAvatar } from '../components/common/UserAvatar';
 import { toast } from 'sonner';
@@ -30,21 +30,18 @@ export default function MessagesPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Sync route param with state
   useEffect(() => {
     if (routeConvId) {
       setSelectedConvId(routeConvId);
     }
   }, [routeConvId]);
 
-  // Redirect to login if user not authenticated
   useEffect(() => {
     if (!authLoading && !currentUser) {
       navigate('/login');
     }
   }, [authLoading, currentUser, navigate]);
 
-  // 1. Listen to all conversations where current user is a participant
   useEffect(() => {
     if (!currentUser?.uid) return;
 
@@ -60,7 +57,6 @@ export default function MessagesPage() {
           ...docSnap.data()
         })) as Conversation[];
 
-        // Sort in memory by updatedAt or lastMessageTimestamp desc
         convList.sort((a, b) => {
           const getMs = (val: any) => {
             if (!val) return 0;
@@ -77,7 +73,6 @@ export default function MessagesPage() {
         setConversations(convList);
         setLoadingConversations(false);
 
-        // If no conversation is selected and screen is desktop, select first conversation
         if (!selectedConvId && convList.length > 0 && window.innerWidth >= 1024 && convList[0]) {
           setSelectedConvId(convList[0].id);
         }
@@ -93,7 +88,6 @@ export default function MessagesPage() {
     }
   }, [currentUser?.uid]);
 
-  // 2. Listen to real-time messages in the selected conversation
   useEffect(() => {
     if (!selectedConvId || !currentUser?.uid) {
       setMessages([]);
@@ -116,7 +110,6 @@ export default function MessagesPage() {
         setMessages(msgs);
         setLoadingMessages(false);
 
-        // Scroll to bottom
         setTimeout(() => {
           messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
         }, 100);
@@ -134,10 +127,9 @@ export default function MessagesPage() {
 
   const activeConversation = conversations.find((c) => c.id === selectedConvId);
 
-  // Recipient details (the other participant)
   const recipientUid = activeConversation?.participants.find((p) => p !== currentUser?.uid);
-  const recipientData = recipientUid && activeConversation?.participantData 
-    ? activeConversation.participantData[recipientUid] 
+  const recipientData = recipientUid && activeConversation?.participantData
+    ? activeConversation.participantData[recipientUid]
     : null;
 
   const handleSendMessage = async (e?: React.FormEvent) => {
@@ -225,68 +217,60 @@ export default function MessagesPage() {
   });
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#070A11] text-white">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#F8F9FB] dark:bg-[#0E1116]">
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-3 sm:py-6">
-        
-        {/* Main Chat Container */}
-        <div className="h-[calc(100vh-6rem)] sm:h-[calc(100vh-8rem)] rounded-3xl border border-white/10 bg-white/[0.02] backdrop-blur-xl overflow-hidden shadow-2xl flex">
-          
-          {/* ======================================================== */}
+        <div className="h-[calc(100vh-6rem)] sm:h-[calc(100vh-8rem)] rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] overflow-hidden shadow-sm flex">
+
           {/* LEFT PANE: Conversation List */}
-          {/* ======================================================== */}
-          <div className={`w-full lg:w-96 flex flex-col border-r border-white/10 bg-[#0B0F1A]/80 shrink-0 ${
+          <div className={`w-full lg:w-96 flex flex-col border-r border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] shrink-0 ${
             selectedConvId ? 'hidden lg:flex' : 'flex'
           }`}>
-            
-            {/* Header */}
-            <div className="p-4 border-b border-white/10">
+            <div className="p-4 border-b border-[#E5E7EB] dark:border-[#232933]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-xl bg-gradient-to-tr from-[#00E5FF]/20 to-[#8A2BE2]/20 border border-[#00E5FF]/30 text-[#00E5FF]">
+                  <div className="p-2 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF]">
                     <MessageSquare className="w-5 h-5" />
                   </div>
                   <div>
-                    <h1 className="text-base font-extrabold text-white">Messages</h1>
-                    <p className="text-[11px] text-gray-400">Student & Provider Inquiries</p>
+                    <h1 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">Messages</h1>
+                    <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">Student & Provider Inquiries</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/5 border border-white/10 text-gray-300">
+                <span className="text-xs font-semibold text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
                   {conversations.length}
                 </span>
               </div>
 
-              {/* Search Bar */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] dark:text-[#6B7280]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search chats or listings..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00E5FF]/50"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] text-xs text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                 />
               </div>
             </div>
 
-            {/* Conversation Items List */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar divide-y divide-white/5">
+            <div className="flex-1 overflow-y-auto custom-scrollbar divide-y divide-[#E5E7EB] dark:divide-[#232933]">
               {loadingConversations ? (
-                <div className="p-8 text-center text-gray-500 text-xs">
-                  <div className="w-6 h-6 border-2 border-[#00E5FF] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="p-8 text-center text-[#64748B] dark:text-[#9CA3AF] text-xs">
+                  <div className="w-6 h-6 border-2 border-[#E5E7EB] dark:border-[#232933] border-t-[#0F766E] dark:border-t-[#2DD4BF] rounded-full animate-spin mx-auto mb-2" />
                   Syncing conversations...
                 </div>
               ) : filteredConversations.length === 0 ? (
-                <div className="p-8 text-center text-gray-400">
-                  <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3 text-gray-500">
+                <div className="p-8 text-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] flex items-center justify-center mx-auto mb-3 text-[#64748B] dark:text-[#9CA3AF]">
                     <MessageSquare className="w-6 h-6" />
                   </div>
-                  <h3 className="text-sm font-bold text-white mb-1">No chats yet</h3>
-                  <p className="text-xs text-gray-500 leading-relaxed mb-4">
+                  <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1">No chats yet</h3>
+                  <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] leading-relaxed mb-4">
                     Browse PG, hostel, or marketplace listings to start a conversation with the owner.
                   </p>
                   <Link
                     to="/search"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00E5FF]/20 hover:bg-[#00E5FF]/30 border border-[#00E5FF]/40 text-[#00E5FF] text-xs font-bold transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors"
                   >
                     <Building2 className="w-3.5 h-3.5" />
                     Browse Services
@@ -306,13 +290,12 @@ export default function MessagesPage() {
                         setSelectedConvId(conv.id);
                         navigate(`/messages/${conv.id}`);
                       }}
-                      className={`w-full p-3.5 text-left flex items-start gap-3 transition-all relative ${
-                        isSelected 
-                          ? 'bg-gradient-to-r from-[#00E5FF]/15 via-white/[0.04] to-transparent border-l-4 border-[#00E5FF]' 
-                          : 'hover:bg-white/[0.03]'
+                      className={`w-full p-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#0F766E]/8 dark:bg-[#2DD4BF]/10'
+                          : 'hover:bg-[#F8F9FB] dark:hover:bg-[#1C222D]'
                       }`}
                     >
-                      {/* Avatar */}
                       <div className="relative shrink-0">
                         <UserAvatar
                           photoURL={otherUser?.photoURL}
@@ -321,39 +304,36 @@ export default function MessagesPage() {
                           size="md"
                         />
                         {unread > 0 && (
-                          <span className="absolute -top-1 -right-1 w-3 h-3 bg-rose-500 rounded-full border-2 border-[#0B0F1A] shadow-[0_0_8px_rgba(244,63,94,0.8)]" />
+                          <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[#0F766E] dark:bg-[#2DD4BF] rounded-full border-2 border-white dark:border-[#151921]" />
                         )}
                       </div>
 
-                      {/* Content */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1 mb-0.5">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-xs font-bold text-white truncate">
+                            <span className={`text-xs truncate ${isSelected || unread > 0 ? 'font-bold text-[#0F172A] dark:text-[#F3F4F6]' : 'font-semibold text-[#0F172A] dark:text-[#F3F4F6]'}`}>
                               {otherUser?.name || 'User'}
                             </span>
                             {otherUser?.role === 'admin' && (
-                              <ShieldCheck className="w-3 h-3 text-amber-400 shrink-0" />
+                              <ShieldCheck className="w-3 h-3 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
                             )}
                           </div>
                           {unread > 0 && (
-                            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-rose-500 text-white shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0F766E] dark:bg-[#2DD4BF] text-white dark:text-[#0E1116] shrink-0 tabular-nums">
                               {unread}
                             </span>
                           )}
                         </div>
 
-                        {/* Listing context badge if inquiry is for specific item */}
                         {conv.listingContext && (
-                          <div className="flex items-center gap-1 text-[10px] text-[#00E5FF] font-medium truncate mb-1">
-                            <Building2 className="w-2.5 h-2.5 shrink-0" />
+                          <div className="flex items-center gap-1 text-[11px] text-[#0F766E] dark:text-[#2DD4BF] font-medium truncate mb-0.5">
+                            <Building2 className="w-3 h-3 shrink-0" />
                             <span className="truncate">{conv.listingContext.title}</span>
                           </div>
                         )}
 
-                        {/* Last message preview */}
                         <p className={`text-[11px] truncate ${
-                          unread > 0 ? 'font-bold text-gray-200' : 'text-gray-400'
+                          unread > 0 ? 'font-semibold text-[#0F172A] dark:text-[#F3F4F6]' : 'text-[#64748B] dark:text-[#9CA3AF]'
                         }`}>
                           {conv.lastMessage || 'Conversation started'}
                         </p>
@@ -365,25 +345,20 @@ export default function MessagesPage() {
             </div>
           </div>
 
-          {/* ======================================================== */}
-          {/* RIGHT PANE: Active Chat Conversation */}
-          {/* ======================================================== */}
-          <div className={`flex-1 flex flex-col bg-[#070A11]/60 ${
+          {/* RIGHT PANE: Active Chat Conversation (Linear/iMessage Bubble Layout) */}
+          <div className={`flex-1 flex flex-col bg-[#F8F9FB] dark:bg-[#0E1116] ${
             !selectedConvId ? 'hidden lg:flex items-center justify-center' : 'flex'
           }`}>
-            
             {activeConversation && recipientData ? (
               <>
-                {/* Active Chat Header */}
-                <div className="p-3.5 sm:p-4 border-b border-white/10 bg-[#0B0F1A]/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+                <div className="p-3.5 sm:p-4 border-b border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] flex items-center justify-between gap-3 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
-                    {/* Back button on mobile */}
                     <button
                       onClick={() => {
                         setSelectedConvId(null);
                         navigate('/messages');
                       }}
-                      className="lg:hidden p-2 rounded-xl text-gray-400 hover:text-white bg-white/5 active:scale-95 transition-all"
+                      className="lg:hidden p-2 rounded-xl text-[#475569] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-4 h-4" />
                     </button>
@@ -397,44 +372,39 @@ export default function MessagesPage() {
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white truncate">
+                        <span className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6] truncate">
                           {recipientData.name}
                         </span>
-                        <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-white/10 text-gray-300">
-                          {recipientData.role === 'admin' ? 'Support' : recipientData.role === 'contributor' ? 'Owner' : 'Student'}
+                        <span className="text-[11px] font-medium text-[#64748B] dark:text-[#9CA3AF]">
+                          · {recipientData.role === 'admin' ? 'Support' : recipientData.role === 'contributor' ? 'Owner' : 'Student'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px] text-emerald-400 font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        <span>Online</span>
+                      <div className="text-[11px] text-[#0F766E] dark:text-[#2DD4BF] font-medium">
+                        Active inquiry
                       </div>
                     </div>
                   </div>
 
-                  {/* Related Listing Quick Link (if any) */}
                   {activeConversation.listingContext && (
                     <Link
                       to={`/listing/${activeConversation.listingContext.id}`}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] text-[#00E5FF] font-medium transition-all group shrink-0"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#232933] text-xs text-[#0F766E] dark:text-[#2DD4BF] font-semibold transition-colors shrink-0"
                     >
                       <span className="hidden sm:inline">View Listing</span>
-                      <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      <ExternalLink className="w-3.5 h-3.5" />
                     </Link>
                   )}
                 </div>
 
-                {/* Related Listing Snapshot Banner at top of chat */}
                 {activeConversation.listingContext && (
-                  <div className="px-4 py-2 bg-gradient-to-r from-[#00E5FF]/10 via-[#8A2BE2]/10 to-transparent border-b border-white/5 flex items-center justify-between gap-3 text-xs">
+                  <div className="px-4 py-2 bg-[#F1F5F9] dark:bg-[#1C222D] border-b border-[#E5E7EB] dark:border-[#232933] flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="p-1 rounded-lg bg-[#00E5FF]/20 text-[#00E5FF]">
-                        <Building2 className="w-3.5 h-3.5" />
-                      </div>
-                      <span className="text-gray-300 font-medium truncate">
-                        Inquiry regarding: <strong className="text-white">{activeConversation.listingContext.title}</strong>
+                      <Building2 className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+                      <span className="text-[#475569] dark:text-[#9CA3AF] truncate">
+                        Inquiry regarding: <strong className="text-[#0F172A] dark:text-[#F3F4F6]">{activeConversation.listingContext.title}</strong>
                       </span>
                     </div>
-                    <span className="text-sm font-extrabold text-[#00E5FF] shrink-0">
+                    <span className="text-xs font-bold text-[#0F172A] dark:text-[#F3F4F6] shrink-0 tabular-nums">
                       ₹{activeConversation.listingContext.price.toLocaleString('en-IN')}/mo
                     </span>
                   </div>
@@ -443,17 +413,17 @@ export default function MessagesPage() {
                 {/* Messages Stream */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-1">
                   {loadingMessages ? (
-                    <div className="text-center py-12 text-gray-500 text-xs">
-                      <div className="w-6 h-6 border-2 border-[#00E5FF] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                    <div className="text-center py-12 text-[#64748B] dark:text-[#9CA3AF] text-xs">
+                      <div className="w-6 h-6 border-2 border-[#E5E7EB] dark:border-[#232933] border-t-[#0F766E] dark:border-t-[#2DD4BF] rounded-full animate-spin mx-auto mb-2" />
                       Loading messages...
                     </div>
                   ) : messages.length === 0 ? (
-                    <div className="text-center py-12 text-gray-400">
-                      <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3 text-gray-500">
-                        <Sparkles className="w-6 h-6 text-[#00E5FF]" />
+                    <div className="text-center py-12">
+                      <div className="w-12 h-12 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex items-center justify-center mx-auto mb-3 text-[#0F766E] dark:text-[#2DD4BF]">
+                        <MessageSquare className="w-6 h-6" />
                       </div>
-                      <p className="text-xs font-bold text-white mb-1">Start the conversation</p>
-                      <p className="text-[11px] text-gray-500 max-w-xs mx-auto">
+                      <p className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1">Start the conversation</p>
+                      <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] max-w-xs mx-auto">
                         Ask about room availability, advance deposit, food quality, or schedule a physical visit.
                       </p>
                     </div>
@@ -462,18 +432,15 @@ export default function MessagesPage() {
                       const isMe = msg.senderId === currentUser?.uid;
                       const prevMsg = index > 0 ? messages[index - 1] : null;
 
-                      // Date Divider check
                       const currentDate = getMessageDate(msg.createdAt);
                       const prevDate = prevMsg ? getMessageDate(prevMsg.createdAt) : '';
                       const showDateDivider = currentDate && currentDate !== prevDate;
 
-                      // Grouping check: If consecutive messages from the same person within 2 minutes
                       const prevMs = prevMsg ? getTimestampMs(prevMsg.createdAt) : 0;
                       const currentMs = getTimestampMs(msg.createdAt);
                       const isSameSenderAsPrev = prevMsg && prevMsg.senderId === msg.senderId;
                       const isWithinCluster = isSameSenderAsPrev && !showDateDivider && Math.abs(currentMs - prevMs) < 120000;
 
-                      // Check if next message is from same sender (for spacing and status receipt placement)
                       const nextMsg = index < messages.length - 1 ? messages[index + 1] : null;
                       const nextMs = nextMsg ? getTimestampMs(nextMsg.createdAt) : 0;
                       const nextDate = nextMsg ? getMessageDate(nextMsg.createdAt) : '';
@@ -483,7 +450,7 @@ export default function MessagesPage() {
                         <React.Fragment key={msg.id}>
                           {showDateDivider && (
                             <div className="flex items-center justify-center my-5 select-none">
-                              <span className="px-3.5 py-1 rounded-full text-[11px] font-semibold tracking-wide text-gray-400 bg-white/[0.04] border border-white/10 shadow-sm">
+                              <span className="px-3 py-1 rounded-full text-[11px] font-medium text-[#64748B] dark:text-[#9CA3AF] bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933]">
                                 {currentDate}
                               </span>
                             </div>
@@ -492,34 +459,32 @@ export default function MessagesPage() {
                           <div
                             className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} ${isWithinCluster ? 'mt-1.5' : 'mt-4'}`}
                           >
-                            {/* Sender Name & Timestamp above bubble (only for recipient when starting a message or cluster) */}
                             {!isMe && !isWithinCluster && (
-                              <div className="flex items-center gap-1.5 text-[12px] font-medium text-gray-400 mb-1.5 pl-1.5 select-none">
-                                <span className="text-gray-200 font-semibold">{recipientData?.name || 'User'}</span>
-                                <span className="text-gray-500">•</span>
+                              <div className="flex items-center gap-1.5 text-[12px] font-medium text-[#64748B] dark:text-[#9CA3AF] mb-1.5 pl-1 select-none">
+                                <span className="text-[#0F172A] dark:text-[#F3F4F6] font-semibold">{recipientData?.name || 'User'}</span>
+                                <span>·</span>
                                 <span>{formatMessageTime(msg.createdAt)}</span>
                               </div>
                             )}
 
-                            {/* Message Bubble */}
+                            {/* Linear / iMessage Bubble */}
                             <div
-                              className={`max-w-[85%] sm:max-w-[70%] px-5 py-3.5 text-[14px] sm:text-[15px] leading-relaxed break-words shadow-sm transition-all ${
+                              className={`max-w-[85%] sm:max-w-[70%] px-4 py-3 text-[14px] sm:text-[15px] leading-relaxed break-words ${
                                 isMe
-                                  ? 'bg-[#F1F3F5] text-[#0A0F1A] font-normal rounded-2xl rounded-tr-sm shadow-md'
-                                  : 'bg-[#1E232E] text-[#F3F4F6] border border-white/[0.07] rounded-2xl rounded-tl-sm'
+                                  ? 'bg-[#0F172A] text-white dark:bg-[#F1F3F5] dark:text-[#0A0F1A] rounded-2xl rounded-tr-sm'
+                                  : 'bg-white text-[#0F172A] border border-[#E5E7EB] dark:bg-[#1E232E] dark:text-[#F3F4F6] dark:border-[#2A313D] rounded-2xl rounded-tl-sm'
                               }`}
                             >
                               <p className="whitespace-pre-wrap">{msg.text}</p>
                             </div>
 
-                            {/* Outgoing Status below bubble (right-aligned, matching reference design) */}
                             {isMe && isLastOfMyCluster && (
-                              <div className="flex items-center justify-end gap-1.5 text-[11px] sm:text-[12px] text-gray-400 font-medium mt-1.5 pr-1 select-none">
+                              <div className="flex items-center justify-end gap-1.5 text-[11px] text-[#64748B] dark:text-[#9CA3AF] font-medium mt-1 pr-1 select-none tabular-nums">
                                 <span>{msg.read ? 'Read' : 'Sent'} {formatMessageTime(msg.createdAt)}</span>
                                 {msg.read ? (
-                                  <CheckCheck className="w-3.5 h-3.5 text-[#00E5FF]" />
+                                  <CheckCheck className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
                                 ) : (
-                                  <Check className="w-3.5 h-3.5 text-gray-500" />
+                                  <Check className="w-3.5 h-3.5 text-[#94A3B8] dark:text-[#6B7280]" />
                                 )}
                               </div>
                             )}
@@ -532,8 +497,8 @@ export default function MessagesPage() {
                 </div>
 
                 {/* Quick Reply Chips */}
-                <div className="px-4 py-2 border-t border-white/5 bg-[#0B0F1A]/50 flex items-center gap-2 overflow-x-auto custom-scrollbar">
-                  <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider shrink-0">Quick:</span>
+                <div className="px-4 py-2 border-t border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] flex items-center gap-2 overflow-x-auto custom-scrollbar">
+                  <span className="text-[10px] text-[#64748B] dark:text-[#6B7280] font-semibold uppercase tracking-wider shrink-0">Quick:</span>
                   {[
                     "Is this still available?",
                     "What is the security deposit?",
@@ -544,7 +509,7 @@ export default function MessagesPage() {
                       key={chip}
                       type="button"
                       onClick={() => handleQuickReply(chip)}
-                      className="px-2.5 py-1 rounded-xl text-[11px] font-medium bg-white/[0.04] hover:bg-[#00E5FF]/15 border border-white/10 hover:border-[#00E5FF]/30 text-gray-300 hover:text-[#00E5FF] transition-all whitespace-nowrap active:scale-95"
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#F8F9FB] hover:bg-[#0F766E]/10 dark:bg-[#1C222D] dark:hover:bg-[#2DD4BF]/10 border border-[#E5E7EB] dark:border-[#232933] text-[#475569] hover:text-[#0F766E] dark:text-[#9CA3AF] dark:hover:text-[#2DD4BF] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       {chip}
                     </button>
@@ -554,44 +519,38 @@ export default function MessagesPage() {
                 {/* Chat Input Bar */}
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-3 sm:p-4 border-t border-white/10 bg-[#0B0F1A]/95 backdrop-blur-md flex items-center gap-2.5 shrink-0"
+                  className="p-3 sm:p-4 border-t border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] flex items-center gap-2.5 shrink-0"
                 >
-                  <div className="flex-1 relative flex items-center">
-                    <input
-                      type="text"
-                      value={inputText}
-                      onChange={(e) => setInputText(e.target.value)}
-                      placeholder={`Message ${recipientData.name}...`}
-                      className="w-full px-5 py-3 rounded-full bg-[#161B26] border border-white/10 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#00E5FF]/60 focus:ring-1 focus:ring-[#00E5FF]/30 transition-all shadow-inner"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder={`Message ${recipientData.name}...`}
+                    className="flex-1 px-4 py-2.5 rounded-full bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#CBD5E1] dark:border-[#323B49] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors"
+                  />
                   <button
                     type="submit"
                     disabled={!inputText.trim()}
-                    className="h-11 px-5 rounded-full bg-white text-black hover:bg-gray-100 font-bold text-xs flex items-center justify-center gap-2 hover:brightness-105 active:scale-95 transition-all shadow-md disabled:opacity-30 disabled:cursor-not-allowed shrink-0 cursor-pointer"
+                    className="h-10 px-5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs flex items-center justify-center gap-2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0 cursor-pointer"
                   >
                     <span>Send</span>
-                    <Send className="w-3.5 h-3.5 text-black" />
+                    <Send className="w-3.5 h-3.5" />
                   </button>
                 </form>
               </>
             ) : (
-              /* No Active Chat Selected Placeholder */
-              <div className="text-center p-8 text-gray-400">
-                <div className="w-16 h-16 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center mx-auto mb-4 text-[#00E5FF] shadow-[0_0_30px_rgba(0,229,255,0.15)]">
-                  <MessageSquare className="w-8 h-8" />
+              <div className="text-center p-8">
+                <div className="w-14 h-14 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex items-center justify-center mx-auto mb-4 text-[#0F766E] dark:text-[#2DD4BF]">
+                  <MessageSquare className="w-7 h-7" />
                 </div>
-                <h2 className="text-lg font-extrabold text-white mb-1">Select a Conversation</h2>
-                <p className="text-xs text-gray-500 max-w-sm mx-auto leading-relaxed">
+                <h2 className="text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1">Select a Conversation</h2>
+                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] max-w-sm mx-auto leading-relaxed">
                   Choose a chat from the left panel to message room providers or marketplace sellers in real-time.
                 </p>
               </div>
             )}
-
           </div>
-
         </div>
-
       </div>
     </div>
   );

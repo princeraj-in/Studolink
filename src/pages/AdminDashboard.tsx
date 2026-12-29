@@ -12,10 +12,10 @@ export default function AdminDashboard({ onSwitchToStudentView }: AdminDashboard
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#07090E] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-2 border-[#00E5FF] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-bold text-gray-400 tracking-wider uppercase">Loading Admin Console...</p>
+          <div className="w-8 h-8 border-2 border-[#0F766E] dark:border-[#2DD4BF] border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF]">Loading Admin Console...</p>
         </div>
       </div>
     );

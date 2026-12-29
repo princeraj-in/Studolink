@@ -15,11 +15,9 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   email,
   size = 'sm',
   className = '',
-  showGlow = true,
 }) => {
   const [imgError, setImgError] = useState(false);
 
-  // Derive initial letter from name or email
   const displayName = name || email || 'User';
   const initial = displayName.trim().charAt(0).toUpperCase() || 'U';
 
@@ -32,32 +30,25 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   };
 
   const selectedSizeClass = sizeClasses[size] || sizeClasses.sm;
-
   const hasPhoto = photoURL && !imgError;
 
   return (
     <div
-      className={`relative rounded-full p-[1.5px] bg-gradient-to-tr from-[#00E5FF] via-[#8A2BE2] to-[#F5B731] shrink-0 ${
-        showGlow ? 'shadow-[0_0_10px_rgba(0,229,255,0.35)] hover:shadow-[0_0_16px_rgba(0,229,255,0.55)]' : ''
-      } transition-all duration-300 ${className}`}
+      className={`${selectedSizeClass} rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center overflow-hidden relative select-none shrink-0 ${className}`}
     >
-      <div
-        className={`${selectedSizeClass} rounded-full bg-slate-900 border border-white/20 flex items-center justify-center overflow-hidden relative select-none`}
-      >
-        {hasPhoto ? (
-          <img
-            src={photoURL}
-            alt={displayName}
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-top rounded-full"
-          />
-        ) : (
-          <span className="font-black text-transparent bg-clip-text bg-gradient-to-br from-[#00E5FF] via-white to-[#8A2BE2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-            {initial}
-          </span>
-        )}
-      </div>
+      {hasPhoto ? (
+        <img
+          src={photoURL}
+          alt={displayName}
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover object-top rounded-full"
+        />
+      ) : (
+        <span className="font-bold text-[#0F766E] dark:text-[#2DD4BF]">
+          {initial}
+        </span>
+      )}
     </div>
   );
 };

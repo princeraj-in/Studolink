@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Users, Search, Shield, Ban, Trash2, CheckCircle2, 
-  Briefcase, Phone, MapPin, Calendar, ExternalLink, Info,
-  UserPlus, RefreshCw, Copy, Check, X, ShieldAlert, Sparkles,
-  GraduationCap, Clock, ShieldCheck, Camera, Lock
+import {
+  Users, Search, Ban, Trash2, CheckCircle2,
+  Briefcase, ExternalLink, UserPlus, RefreshCw, Copy, Check, X,
+  GraduationCap, Clock, Camera, Lock
 } from 'lucide-react';
 import { UserProfile, Role, StudentVerificationData, isSuperAdminEmail } from '../../types';
 import { VerifiedStudentBadge } from '../common/TrustBadge';
@@ -64,7 +63,6 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
         if (snap.exists()) {
           setPrivateVerificationData(snap.data() as StudentVerificationData);
         } else {
-          // Fallback to legacy record on user profile if exists
           setPrivateVerificationData(inspectStudentVerification.studentVerificationData || null);
         }
       })
@@ -155,9 +153,9 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
     setIsRefreshing(true);
     try {
       await onRefreshUsers();
-      toast.success("User list synced from Firestore!");
+      toast.success('User list synced from Firestore!');
     } catch {
-      toast.error("Failed to refresh users");
+      toast.error('Failed to refresh users');
     } finally {
       setIsRefreshing(false);
     }
@@ -166,14 +164,14 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
   const handleCopyUid = (uid: string) => {
     navigator.clipboard.writeText(uid);
     setCopiedUid(uid);
-    toast.success("UID copied to clipboard");
+    toast.success('UID copied to clipboard');
     setTimeout(() => setCopiedUid(null), 2000);
   };
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUid.trim() || !newEmail.trim()) {
-      toast.error("Please fill in both UID and Email");
+      toast.error('Please fill in both UID and Email');
       return;
     }
     if (!onCreateOrLinkUser) return;
@@ -222,79 +220,44 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
     return 'Active';
   };
 
+  const tabClass = (active: boolean) =>
+    `px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap tabular-nums ${
+      active
+        ? 'bg-white dark:bg-[#151921] text-[#0F172A] dark:text-[#F3F4F6] shadow-xs font-semibold'
+        : 'text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6]'
+    }`;
+
   return (
-    <div className="space-y-6">
-      
+    <div className="space-y-5">
+
       {/* Top Filter and Actions Bar */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-        
-        {/* Role Pills */}
-        <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.04] border border-white/10 overflow-x-auto custom-scrollbar">
-          <button
-            onClick={() => setRoleFilter('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              roleFilter === 'all' ? 'bg-white/15 text-white shadow-sm' : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            All Users ({users.length})
+
+        {/* Segmented Role Filters */}
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] overflow-x-auto custom-scrollbar">
+          <button onClick={() => setRoleFilter('all')} className={tabClass(roleFilter === 'all')}>
+            All ({users.length})
           </button>
-          <button
-            onClick={() => setRoleFilter('contributor')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              roleFilter === 'contributor' ? 'bg-[#00E5FF]/20 text-[#00E5FF] border border-[#00E5FF]/30' : 'text-gray-400 hover:text-[#00E5FF]'
-            }`}
-          >
-            Contributors ({contributorsCount})
+          <button onClick={() => setRoleFilter('contributor')} className={tabClass(roleFilter === 'contributor')}>
+            Providers ({contributorsCount})
           </button>
-          <button
-            onClick={() => setRoleFilter('user')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              roleFilter === 'user' ? 'bg-[#8A2BE2]/20 text-[#8A2BE2] border border-[#8A2BE2]/30' : 'text-gray-400 hover:text-[#8A2BE2]'
-            }`}
-          >
+          <button onClick={() => setRoleFilter('user')} className={tabClass(roleFilter === 'user')}>
             Students ({studentsCount})
           </button>
-          <button
-            onClick={() => setRoleFilter('admin')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              roleFilter === 'admin' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'text-gray-400 hover:text-amber-300'
-            }`}
-          >
+          <button onClick={() => setRoleFilter('admin')} className={tabClass(roleFilter === 'admin')}>
             Admins ({adminsCount})
           </button>
-
-          {/* Student Verification Filters */}
-          <button
-            onClick={() => setRoleFilter('student_pending')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              roleFilter === 'student_pending' 
-                ? 'bg-gradient-to-r from-[#00E5FF]/20 to-[#8A2BE2]/20 text-[#00E5FF] border border-[#00E5FF]/40 shadow-[0_0_15px_rgba(0,229,255,0.25)]' 
-                : 'text-gray-400 hover:text-[#00E5FF]'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5 text-[#00E5FF]" />
-            <span>ID Review Pending</span>
-            {studentPendingCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-[#00E5FF] text-black">
-                {studentPendingCount}
-              </span>
-            )}
+          <button onClick={() => setRoleFilter('student_pending')} className={tabClass(roleFilter === 'student_pending')}>
+            <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <span>ID Pending ({studentPendingCount})</span>
           </button>
-
-          <button
-            onClick={() => setRoleFilter('student_verified')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-              roleFilter === 'student_verified' 
-                ? 'bg-[#8A2BE2]/20 text-purple-300 border border-purple-500/40 shadow-[0_0_15px_rgba(138,43,226,0.25)]' 
-                : 'text-gray-400 hover:text-purple-300'
-            }`}
-          >
-            <GraduationCap className="w-3.5 h-3.5 text-purple-400" />
-            <span>Verified Students ({studentVerifiedCount})</span>
+          <button onClick={() => setRoleFilter('student_verified')} className={tabClass(roleFilter === 'student_verified')}>
+            <GraduationCap className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            <span>Verified ({studentVerifiedCount})</span>
           </button>
           {bannedCount > 0 && (
-            <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 whitespace-nowrap">
-              {bannedCount} Banned
+            <span className="px-2 py-1 text-[11px] font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap tabular-nums">
+              {bannedCount} banned
             </span>
           )}
         </div>
@@ -302,13 +265,13 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
         {/* Search & Action Buttons */}
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <div className="relative flex-1 sm:w-64">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] dark:text-[#9CA3AF]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, email, phone, UID..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs placeholder-gray-500 focus:outline-none focus:border-[#00E5FF]/50"
+              className="w-full pl-9 pr-3.5 py-2 rounded-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs placeholder-[#64748B] dark:placeholder-[#6B7280] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
             />
           </div>
 
@@ -316,20 +279,20 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-gray-300 hover:text-white transition-all disabled:opacity-50"
-              title="Refresh and sync users from Firestore"
+              className="p-2 rounded-lg bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#475569] dark:text-[#9CA3AF] transition-colors disabled:opacity-50"
+              title="Refresh users from Firestore"
             >
-              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#00E5FF]' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#0F766E] dark:text-[#2DD4BF]' : ''}`} />
             </button>
           )}
 
           {onCreateOrLinkUser && (
             <button
               onClick={() => setShowAddModal(true)}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] text-black font-black text-xs hover:brightness-110 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(0,229,255,0.3)] shrink-0"
+              className="px-3.5 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors flex items-center gap-1.5 shrink-0"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>+ Link / Add User</span>
+              <span>Link User</span>
             </button>
           )}
         </div>
@@ -337,30 +300,30 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
       </div>
 
       {/* Users Table */}
-      <div className="rounded-3xl border border-white/10 bg-white/[0.02] overflow-hidden shadow-2xl">
+      <div className="rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full text-left border-collapse">
             <thead>
-              <tr className="bg-white/[0.03] border-b border-white/10 text-gray-400 text-[11px] font-bold uppercase tracking-wider">
-                <th className="py-3.5 px-4">User Profile</th>
-                <th className="py-3.5 px-4">Contact & Location</th>
-                <th className="py-3.5 px-4">Account Role</th>
-                <th className="py-3.5 px-4">Registered Date</th>
-                <th className="py-3.5 px-4 text-right">Access Controls</th>
+              <tr className="bg-[#F8F9FB] dark:bg-[#1C222D] border-b border-[#E5E7EB] dark:border-[#232933] text-[#64748B] dark:text-[#9CA3AF] text-[11px] font-semibold uppercase tracking-wider">
+                <th className="py-3 px-4">User Profile</th>
+                <th className="py-3 px-4">Contact & City</th>
+                <th className="py-3 px-4">Role</th>
+                <th className="py-3 px-4">Joined</th>
+                <th className="py-3 px-4 text-right">Controls</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 text-xs text-gray-300">
+            <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#232933] text-xs">
               {filtered.map((u) => (
-                <tr 
-                  key={u.uid} 
-                  className={`hover:bg-white/[0.03] transition-colors ${
-                    u.banned ? 'opacity-60 bg-rose-500/[0.03]' : ''
+                <tr
+                  key={u.uid}
+                  className={`hover:bg-[#F8F9FB] dark:hover:bg-[#1C222D]/60 transition-colors ${
+                    u.banned ? 'opacity-60 bg-rose-50/50 dark:bg-rose-950/15' : ''
                   }`}
                 >
                   {/* Name & Avatar & UID */}
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center font-bold text-white text-sm shrink-0 overflow-hidden">
+                      <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] flex items-center justify-center font-semibold text-[#0F766E] dark:text-[#2DD4BF] text-sm shrink-0 overflow-hidden">
                         {u.photoURL ? (
                           <img src={u.photoURL} alt={u.name} className="w-full h-full object-cover object-top" />
                         ) : (
@@ -369,41 +332,42 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-white text-sm truncate">{u.name || 'Unnamed User'}</span>
-                          {u.isStudentVerified && (
-                            <VerifiedStudentBadge size="sm" />
-                          )}
+                          <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] text-sm truncate">
+                            {u.name || 'Unnamed User'}
+                          </span>
+                          {u.isStudentVerified && <VerifiedStudentBadge size="sm" />}
                           {u.studentVerificationStatus === 'pending' && (
-                            <span
+                            <button
+                              type="button"
                               onClick={() => setInspectStudentVerification(u)}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#00E5FF]/20 text-[#00E5FF] border border-[#00E5FF]/40 animate-pulse cursor-pointer hover:bg-[#00E5FF]/30 transition-all"
-                              title="Click to review student verification request"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                              title="Review student verification request"
                             >
                               <Clock className="w-3 h-3" /> ID Pending
-                            </span>
+                            </button>
                           )}
                           {u.banned && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                            <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 uppercase">
                               Banned
                             </span>
                           )}
                           {isSuperAdminEmail(u.email) && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                               Superadmin
                             </span>
                           )}
                         </div>
-                        <p className="text-gray-400 text-[11px] truncate">{u.email || 'No email'}</p>
+                        <p className="text-[#64748B] dark:text-[#9CA3AF] text-[11px] truncate">{u.email || 'No email'}</p>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[10px] text-gray-500 font-mono">
-                            UID: {u.uid?.substring(0, 10)}...
+                          <span className="text-[10px] text-[#64748B] dark:text-[#6B7280] font-mono">
+                            {u.uid?.substring(0, 10)}...
                           </span>
                           <button
                             onClick={() => handleCopyUid(u.uid)}
-                            className="text-gray-500 hover:text-[#00E5FF] transition-colors"
+                            className="text-[#64748B] hover:text-[#0F766E] dark:text-[#6B7280] dark:hover:text-[#2DD4BF] transition-colors"
                             title="Copy full UID"
                           >
-                            {copiedUid === u.uid ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                            {copiedUid === u.uid ? <Check className="w-3 h-3 text-[#0F766E] dark:text-[#2DD4BF]" /> : <Copy className="w-3 h-3" />}
                           </button>
                         </div>
                       </div>
@@ -412,102 +376,92 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
 
                   {/* Contact & Location */}
                   <td className="py-3.5 px-4">
-                    <div className="text-white font-medium">{u.phone || 'No phone'}</div>
-                    <div className="text-gray-400 text-[11px]">{u.city || 'Location unassigned'}</div>
+                    <div className="text-[#0F172A] dark:text-[#F3F4F6] font-medium tabular-nums">{u.phone || 'No phone'}</div>
+                    <div className="text-[#64748B] dark:text-[#9CA3AF] text-[11px]">{u.city || 'Unassigned'}</div>
                   </td>
 
                   {/* Role Selector */}
                   <td className="py-3.5 px-4">
                     {isSuperAdminEmail(u.email) ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                      <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                         Super Admin
                       </span>
                     ) : (
                       <select
                         value={u.role || 'user'}
                         onChange={(e) => onRoleChange(u.uid, e.target.value as Role)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider border focus:outline-none transition-all [&>option]:bg-[#0B0E14] ${
-                          u.role === 'admin' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
-                          u.role === 'contributor' ? 'bg-[#00E5FF]/20 text-[#00E5FF] border-[#00E5FF]/40' :
-                          'bg-white/5 text-gray-300 border-white/10'
-                        }`}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#E5E7EB] dark:border-[#323B49] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                       >
                         <option value="user">Student / User</option>
-                        <option value="contributor">Contributor (Provider)</option>
-                        <option value="admin">System Admin</option>
+                        <option value="contributor">Provider</option>
+                        <option value="admin">Admin</option>
                       </select>
                     )}
                   </td>
 
                   {/* Joined Date */}
-                  <td className="py-3.5 px-4 text-gray-400">
+                  <td className="py-3.5 px-4 text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
                     {formatJoinDate(u.createdAt)}
                   </td>
 
                   {/* Controls */}
                   <td className="py-3.5 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
-                      
-                      {/* View Student Verification Modal */}
+                    <div className="flex items-center justify-end gap-1">
                       {(u.studentVerificationStatus === 'pending' || u.isStudentVerified || u.studentVerificationData) && (
                         <button
                           onClick={() => setInspectStudentVerification(u)}
-                          className={`p-2 rounded-xl transition-colors ${
+                          className={`p-1.5 rounded-lg transition-colors ${
                             u.studentVerificationStatus === 'pending'
-                              ? 'text-[#00E5FF] bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 animate-pulse'
-                              : 'text-purple-400 hover:text-purple-300 hover:bg-purple-500/10'
+                              ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/50'
+                              : 'text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#0F766E]/10 dark:hover:bg-[#2DD4BF]/10'
                           }`}
-                          title="Review Student Verification Application"
+                          title="Review Student Verification"
                         >
                           <GraduationCap className="w-4 h-4" />
                         </button>
                       )}
 
-                      {/* View Provider Info Drawer */}
                       {u.role === 'contributor' && (
                         <button
                           onClick={() => setInspectUser(u)}
-                          className="p-2 rounded-xl text-gray-400 hover:text-[#00E5FF] hover:bg-white/5 transition-colors"
+                          className="p-1.5 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
                           title="View Business Profile"
                         >
                           <Briefcase className="w-4 h-4" />
                         </button>
                       )}
 
-                      {/* Ban / Unban */}
                       {isSuperAdminEmail(u.email) ? (
-                        <span className="p-2 rounded-xl text-gray-600 cursor-not-allowed" title="Super Admin cannot be banned">
+                        <span className="p-1.5 text-[#CBD5E1] dark:text-[#323B49] cursor-not-allowed" title="Super Admin cannot be banned">
                           <Ban className="w-4 h-4" />
                         </span>
                       ) : (
                         <button
                           onClick={() => onBanToggle(u.uid, u.banned || false)}
-                          className={`p-2 rounded-xl transition-colors ${
-                            u.banned 
-                              ? 'text-emerald-400 hover:bg-emerald-500/10' 
-                              : 'text-amber-400 hover:bg-amber-500/10'
+                          className={`p-1.5 rounded-lg transition-colors ${
+                            u.banned
+                              ? 'text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#0F766E]/10 dark:hover:bg-[#2DD4BF]/10'
+                              : 'text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
                           }`}
-                          title={u.banned ? "Unban Account" : "Ban Account"}
+                          title={u.banned ? 'Unban Account' : 'Ban Account'}
                         >
                           <Ban className="w-4 h-4" />
                         </button>
                       )}
 
-                      {/* Delete */}
                       {isSuperAdminEmail(u.email) ? (
-                        <span className="p-2 rounded-xl text-gray-600 cursor-not-allowed" title="Super Admin cannot be deleted">
+                        <span className="p-1.5 text-[#CBD5E1] dark:text-[#323B49] cursor-not-allowed" title="Super Admin cannot be deleted">
                           <Trash2 className="w-4 h-4" />
                         </span>
                       ) : (
                         <button
                           onClick={() => onDeleteUser(u.uid)}
-                          className="p-2 rounded-xl text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg text-[#64748B] dark:text-[#9CA3AF] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                           title="Delete User Record"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
-
                     </div>
                   </td>
                 </tr>
@@ -515,10 +469,14 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
 
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-16 text-center text-gray-500">
-                    <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                    <p className="font-bold text-white text-sm">No users found</p>
-                    <p className="text-xs text-gray-500 mt-1">Try adjusting search parameters or role filter.</p>
+                  <td colSpan={5} className="py-16 text-center">
+                    <Users className="w-8 h-8 mx-auto mb-2 text-[#64748B] dark:text-[#6B7280]" />
+                    <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] text-sm">
+                      No users found
+                    </p>
+                    <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                      Try adjusting your search or role filter.
+                    </p>
                   </td>
                 </tr>
               )}
@@ -529,43 +487,43 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
 
       {/* Add / Link User Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-          <div className="w-full max-w-lg bg-[#0B0E14] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2 text-white font-bold">
-                <UserPlus className="w-5 h-5 text-[#00E5FF]" />
-                <span>Link User from Firebase Auth to Database</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 shadow-xl space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#232933]">
+              <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F3F4F6] font-display font-bold">
+                <UserPlus className="w-4.5 h-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <span>Link Firebase Auth User</span>
               </div>
-              <button 
+              <button
                 onClick={() => setShowAddModal(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-gray-400 leading-relaxed">
-              If an account was created in <strong className="text-white">Firebase Console &gt; Authentication</strong> but isn't listed in this directory yet, enter its <strong className="text-[#00E5FF]">User UID</strong> and <strong className="text-white">Email</strong> below to register it into Firestore.
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
+              If an account exists in Firebase Authentication but isn't listed here yet, enter its User UID and Email below to register it in Firestore.
             </p>
 
             <form onSubmit={handleAddSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block text-gray-300 font-semibold mb-1">
-                  User UID <span className="text-[#00E5FF]">*</span> (from Firebase Authentication console)
+                <label className="block text-[#0F172A] dark:text-[#F3F4F6] font-semibold mb-1">
+                  User UID <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={newUid}
                   onChange={(e) => setNewUid(e.target.value)}
-                  placeholder="e.g. bpT3jt8HWserk... or XuCPpvxHQqM..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-[#00E5FF]"
+                  placeholder="e.g. bpT3jt8HWserk..."
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-mono text-xs focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-1">
-                  Email Address <span className="text-[#00E5FF]">*</span>
+                <label className="block text-[#0F172A] dark:text-[#F3F4F6] font-semibold mb-1">
+                  Email Address <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="email"
@@ -573,32 +531,32 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                   placeholder="e.g. user@gmail.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF]"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-gray-300 font-semibold mb-1">
+                  <label className="block text-[#0F172A] dark:text-[#F3F4F6] font-semibold mb-1">
                     Display Name (Optional)
                   </label>
                   <input
                     type="text"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    placeholder="e.g. Neha / Test User"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF]"
+                    placeholder="e.g. Neha"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-300 font-semibold mb-1">
+                  <label className="block text-[#0F172A] dark:text-[#F3F4F6] font-semibold mb-1">
                     Role
                   </label>
                   <select
                     value={newRole}
                     onChange={(e) => setNewRole(e.target.value as Role)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF] [&>option]:bg-[#0B0E14]"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                   >
                     <option value="user">Student / User</option>
                     <option value="contributor">Contributor (Provider)</option>
@@ -608,32 +566,32 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
               </div>
 
               <div>
-                <label className="block text-gray-300 font-semibold mb-1">
+                <label className="block text-[#0F172A] dark:text-[#F3F4F6] font-semibold mb-1">
                   Phone (Optional)
                 </label>
                 <input
                   type="text"
                   value={newPhone}
                   onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="e.g. +91 9876543210"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF]"
+                  placeholder="+91 9876543210"
+                  className="w-full px-3 py-2.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-xs focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E5E7EB] dark:border-[#232933]">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors"
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-[#475569] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingUser}
-                  className="px-5 py-2 rounded-xl text-xs font-black text-black bg-[#00E5FF] hover:brightness-110 transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold text-white dark:text-[#0E1116] bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] transition-colors disabled:opacity-50"
                 >
-                  {submittingUser ? 'Linking...' : 'Register in Firestore'}
+                  {submittingUser ? 'Linking...' : 'Register User'}
                 </button>
               </div>
             </form>
@@ -643,75 +601,87 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
 
       {/* Contributor Inspect Modal */}
       {inspectUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-md bg-[#0B0E14] border border-white/10 rounded-3xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2 text-white font-bold">
-                <Briefcase className="w-5 h-5 text-[#00E5FF]" />
-                <span>Provider Business Profile</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#232933]">
+              <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F3F4F6] font-display font-bold">
+                <Briefcase className="w-4.5 h-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <span>Provider Profile</span>
               </div>
-              <button 
+              <button
                 onClick={() => setInspectUser(null)}
-                className="text-gray-400 hover:text-white text-xs px-2 py-1 rounded bg-white/5"
+                className="p-1 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D]"
               >
-                Close
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <p className="text-gray-400">Business Name</p>
-                <p className="text-white font-bold text-sm mt-0.5">{inspectUser.businessName || inspectUser.name}</p>
+                <p className="text-[#64748B] dark:text-[#9CA3AF]">Business Name</p>
+                <p className="text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-sm mt-0.5">
+                  {inspectUser.businessName || inspectUser.name}
+                </p>
               </div>
               <div>
-                <p className="text-gray-400">Business Type</p>
-                <p className="text-white font-semibold mt-0.5">{inspectUser.businessType || 'PG / Hostel / Mess'}</p>
+                <p className="text-[#64748B] dark:text-[#9CA3AF]">Business Type</p>
+                <p className="text-[#0F172A] dark:text-[#F3F4F6] font-medium mt-0.5">
+                  {inspectUser.businessType || 'PG / Hostel / Mess'}
+                </p>
               </div>
               <div>
-                <p className="text-gray-400">Phone & Contact</p>
-                <p className="text-[#00E5FF] font-semibold mt-0.5">{inspectUser.phone || 'Not provided'}</p>
+                <p className="text-[#64748B] dark:text-[#9CA3AF]">Phone</p>
+                <p className="text-[#0F766E] dark:text-[#2DD4BF] font-semibold mt-0.5 tabular-nums">
+                  {inspectUser.phone || 'Not provided'}
+                </p>
               </div>
               <div>
-                <p className="text-gray-400">City & Address</p>
-                <p className="text-white mt-0.5">{inspectUser.city ? `${inspectUser.city} (${inspectUser.pincode || ''})` : 'Unassigned'}</p>
-                <p className="text-gray-400 mt-0.5">{inspectUser.address || ''}</p>
+                <p className="text-[#64748B] dark:text-[#9CA3AF]">City & Address</p>
+                <p className="text-[#0F172A] dark:text-[#F3F4F6] mt-0.5">
+                  {inspectUser.city ? `${inspectUser.city} (${inspectUser.pincode || ''})` : 'Unassigned'}
+                </p>
+                {inspectUser.address && (
+                  <p className="text-[#64748B] dark:text-[#9CA3AF] mt-0.5">{inspectUser.address}</p>
+                )}
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Student Verification Inspection & Moderation Modal */}
+      {/* Student Verification Inspection Modal */}
       {inspectStudentVerification && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="w-full max-w-lg bg-[#0B0E14] border border-[#00E5FF]/30 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 text-white max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 shadow-xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB] dark:border-[#232933]">
               <div className="flex items-center gap-2.5">
-                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-[#00E5FF]/20 to-[#8A2BE2]/20 border border-[#00E5FF]/40 text-[#00E5FF]">
-                  <GraduationCap className="w-6 h-6" />
+                <div className="p-2 rounded-lg bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 text-[#0F766E] dark:text-[#2DD4BF]">
+                  <GraduationCap className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-white">Student Verification Review</h3>
+                    <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                      Student Verification
+                    </h3>
                     {inspectStudentVerification.isStudentVerified && <VerifiedStudentBadge size="sm" />}
                   </div>
-                  <p className="text-xs text-gray-400">
-                    Studolink Trust & Aspirant Verification
+                  <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                    ID proof & enrollment check
                   </p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setInspectStudentVerification(null)}
-                className="p-2 rounded-xl text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Applicant Profile Bar */}
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center font-bold text-white text-base shrink-0 overflow-hidden">
+            <div className="p-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] flex items-center gap-3">
+              <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#323B49] flex items-center justify-center font-semibold text-[#0F766E] dark:text-[#2DD4BF] text-base shrink-0 overflow-hidden">
                 {inspectStudentVerification.photoURL ? (
                   <img src={inspectStudentVerification.photoURL} alt="" className="w-full h-full object-cover object-top" />
                 ) : (
@@ -719,125 +689,139 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-white text-sm truncate">{inspectStudentVerification.name || 'Student Aspirant'}</p>
-                <p className="text-gray-400 text-xs truncate">{inspectStudentVerification.email}</p>
-                <p className="text-[11px] text-[#00E5FF] mt-0.5">📞 {inspectStudentVerification.phone || 'No phone'}</p>
+                <p className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] text-sm truncate">
+                  {inspectStudentVerification.name || 'Student'}
+                </p>
+                <p className="text-[#64748B] dark:text-[#9CA3AF] text-xs truncate">
+                  {inspectStudentVerification.email}
+                </p>
+                <p className="text-xs text-[#0F766E] dark:text-[#2DD4BF] mt-0.5 tabular-nums">
+                  {inspectStudentVerification.phone || 'No phone'}
+                </p>
               </div>
-              <div className="shrink-0">
-                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+              <span
+                className={`text-xs font-semibold shrink-0 ${
                   inspectStudentVerification.isStudentVerified
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    ? 'text-[#0F766E] dark:text-[#2DD4BF]'
                     : inspectStudentVerification.studentVerificationStatus === 'pending'
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse'
-                      : inspectStudentVerification.studentVerificationStatus === 'rejected'
-                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                        : 'bg-white/10 text-gray-400 border-white/10'
-                }`}>
-                  {inspectStudentVerification.isStudentVerified ? 'Verified' : inspectStudentVerification.studentVerificationStatus === 'pending' ? 'Pending Review' : inspectStudentVerification.studentVerificationStatus === 'rejected' ? 'Rejected' : 'Not Applied'}
-                </span>
-              </div>
+                    ? 'text-amber-700 dark:text-amber-400'
+                    : inspectStudentVerification.studentVerificationStatus === 'rejected'
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-[#64748B] dark:text-[#9CA3AF]'
+                }`}
+              >
+                {inspectStudentVerification.isStudentVerified
+                  ? 'Verified'
+                  : inspectStudentVerification.studentVerificationStatus === 'pending'
+                  ? 'Pending'
+                  : inspectStudentVerification.studentVerificationStatus === 'rejected'
+                  ? 'Rejected'
+                  : 'Not applied'}
+              </span>
             </div>
 
             {/* Application Data */}
             {isLoadingPrivateData ? (
-              <div className="flex flex-col items-center justify-center p-8 bg-black/40 rounded-2xl border border-white/5 text-gray-400 gap-2.5">
-                <RefreshCw className="w-5 h-5 animate-spin text-[#00E5FF]" />
-                <span className="text-xs font-medium">Loading private verification document...</span>
+              <div className="flex flex-col items-center justify-center p-8 bg-[#F8F9FB] dark:bg-[#1C222D] rounded-xl border border-[#E5E7EB] dark:border-[#232933] text-[#64748B] dark:text-[#9CA3AF] gap-2">
+                <RefreshCw className="w-5 h-5 animate-spin text-[#0F766E] dark:text-[#2DD4BF]" />
+                <span className="text-xs">Loading verification document...</span>
               </div>
             ) : (privateVerificationData || inspectStudentVerification.studentVerificationData) ? (
               (() => {
                 const verificationData = privateVerificationData || inspectStudentVerification.studentVerificationData!;
                 return (
-                  <div className="space-y-3 bg-black/40 p-4 rounded-2xl border border-white/5 text-xs">
-                    <div className="flex items-center justify-between pb-1.5 border-b border-white/5">
-                      <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1.5">
-                        <Lock className="w-3 h-3 text-emerald-400" />
-                        <span>Protected Private Storage ({privateVerificationData ? 'users/{id}/private/verification' : 'Legacy record'})</span>
+                  <div className="space-y-3 bg-[#F8F9FB] dark:bg-[#1C222D] p-4 rounded-xl border border-[#E5E7EB] dark:border-[#232933] text-xs">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB] dark:border-[#232933] text-[11px]">
+                      <span className="text-[#0F766E] dark:text-[#2DD4BF] font-medium flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        <span>{privateVerificationData ? 'Private verification storage' : 'Legacy record'}</span>
                       </span>
-                      <span className="text-[10px] text-gray-400">
-                        {verificationData.isLiveCameraCaptured ? 'Live Camera Capture' : 'URL Link'}
+                      <span className="text-[#64748B] dark:text-[#9CA3AF]">
+                        {verificationData.isLiveCameraCaptured ? 'Live camera' : 'URL link'}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-gray-400 block mb-0.5 font-medium">Coaching Institute / College / University:</span>
-                      <p className="text-base font-bold text-[#00E5FF]">
+                      <span className="text-[#64748B] dark:text-[#9CA3AF] block mb-0.5">Institute / College</span>
+                      <p className="text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">
                         {verificationData.collegeOrCoaching || 'Not provided'}
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E5E7EB] dark:border-[#232933]">
                       <div>
-                        <span className="text-gray-400 block mb-0.5 font-medium">Roll No. / Student ID:</span>
-                        <span className="font-mono text-white font-bold bg-white/5 px-2.5 py-1 rounded inline-block">
+                        <span className="text-[#64748B] dark:text-[#9CA3AF] block mb-0.5">Roll No. / ID</span>
+                        <span className="font-mono font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                           {verificationData.rollOrIdNumber || 'Not provided'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-gray-400 block mb-0.5 font-medium">Exam / Course:</span>
-                        <span className="text-purple-300 font-bold bg-purple-500/10 px-2.5 py-1 rounded inline-block border border-purple-500/20">
+                        <span className="text-[#64748B] dark:text-[#9CA3AF] block mb-0.5">Course / Exam</span>
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                           {verificationData.courseOrExam || 'Not specified'}
                         </span>
                       </div>
                     </div>
 
                     {verificationData.idProofUrl && (
-                      <div className="pt-2 border-t border-white/5 space-y-2">
+                      <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#232933] space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="text-gray-400 font-medium">Student ID Proof:</span>
-                            {verificationData.isLiveCameraCaptured ? (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold flex items-center gap-1">
-                                <Camera className="w-3 h-3" /> Live Camera Clicked
-                              </span>
-                            ) : (
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold flex items-center gap-1">
-                                <ExternalLink className="w-3 h-3" /> Provided via URL Link
-                              </span>
-                            )}
+                            <span className="text-[#64748B] dark:text-[#9CA3AF]">ID Proof</span>
+                            <span className="text-[11px] font-medium text-[#0F766E] dark:text-[#2DD4BF] flex items-center gap-1">
+                              {verificationData.isLiveCameraCaptured ? (
+                                <>
+                                  <Camera className="w-3 h-3" /> Live capture
+                                </>
+                              ) : (
+                                <>
+                                  <ExternalLink className="w-3 h-3" /> URL link
+                                </>
+                              )}
+                            </span>
                           </div>
                           <a
                             href={verificationData.idProofUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs text-[#00E5FF] hover:underline flex items-center gap-1 font-semibold"
+                            className="text-xs text-[#0F766E] dark:text-[#2DD4BF] hover:underline flex items-center gap-1 font-medium"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>View Full Size / Link</span>
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Open full size</span>
                           </a>
                         </div>
-                        <div className="rounded-xl overflow-hidden border border-white/10 max-h-56 bg-black flex items-center justify-center p-1">
-                          <img 
-                            src={verificationData.idProofUrl} 
-                            alt="Student ID Card" 
-                            className="max-h-56 object-contain rounded-lg"
+                        <div className="rounded-lg overflow-hidden border border-[#E5E7EB] dark:border-[#323B49] max-h-56 bg-white dark:bg-[#0E1116] flex items-center justify-center p-1">
+                          <img
+                            src={verificationData.idProofUrl}
+                            alt="Student ID Card"
+                            className="max-h-56 object-contain rounded"
                             referrerPolicy="no-referrer"
                           />
                         </div>
-                        <div className="p-2 rounded-lg bg-white/[0.03] border border-white/5 text-[11px] text-gray-400">
-                          🔍 <strong>AI vs Real Verification Check:</strong> Verify student photo lighting consistency, official coaching watermark/hologram, aligned fonts, and match roll number format with coaching standard.
-                        </div>
+                        <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
+                          Check lighting consistency, official institute seal/watermark, aligned text, and roll number format.
+                        </p>
                       </div>
                     )}
 
-                    <div className="pt-2 border-t border-white/5 text-[11px] text-gray-500">
-                      <span>Application Submitted: {verificationData.submittedAt ? new Date(verificationData.submittedAt).toLocaleString() : 'Recent'}</span>
+                    <div className="pt-2 border-t border-[#E5E7EB] dark:border-[#232933] text-[11px] text-[#64748B] dark:text-[#6B7280] tabular-nums">
+                      Submitted: {verificationData.submittedAt ? new Date(verificationData.submittedAt).toLocaleString() : 'Recent'}
                     </div>
                   </div>
                 );
               })()
             ) : (
-              <p className="text-xs text-gray-400 italic bg-white/[0.02] p-4 rounded-xl">
-                No formal student verification submission on record for this user.
+              <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] italic bg-[#F8F9FB] dark:bg-[#1C222D] p-4 rounded-xl">
+                No student verification submission on record.
               </p>
             )}
 
             {/* Moderation Actions */}
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E5E7EB] dark:border-[#232933]">
               <button
                 type="button"
                 onClick={() => setInspectStudentVerification(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 transition-colors"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-[#475569] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors"
               >
                 Close
               </button>
@@ -850,9 +834,9 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       onRejectStudentVerification(inspectStudentVerification.uid);
                       setInspectStudentVerification(null);
                     }}
-                    className="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    {inspectStudentVerification.isStudentVerified ? 'Revoke Badge' : 'Reject Verification'}
+                    {inspectStudentVerification.isStudentVerified ? 'Revoke Badge' : 'Reject'}
                   </button>
                 )}
 
@@ -863,10 +847,10 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({
                       onApproveStudentVerification(inspectStudentVerification.uid);
                       setInspectStudentVerification(null);
                     }}
-                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] text-black text-xs font-black hover:brightness-110 transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] cursor-pointer flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Approve & Issue "Verified Student" Badge</span>
+                    <span>Approve Student</span>
                   </button>
                 )}
               </div>

@@ -1,4 +1,5 @@
 import { MarketplaceItem } from '../types';
+import { MEDIA_ASSETS } from './mediaAssets';
 
 export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
   {
@@ -11,10 +12,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Good Condition',
     city: 'Kota',
     area: 'Vigyan Nagar, Near Allen Sangyan',
-    images: [
-      'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.marketplaceEssentials, MEDIA_ASSETS.studyLibrary],
     sellerId: 'student-ex-allen-senior',
     sellerName: 'Kunal Choudhary (MBBS Govt)',
     sellerPhone: '9876541122',
@@ -33,9 +31,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Like New',
     city: 'Patna',
     area: 'Boring Canal Road',
-    images: [
-      'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.studyLibrary],
     sellerId: 'student-patna-notes',
     sellerName: 'Deepak Raj',
     sellerPhone: '9876543344',
@@ -54,10 +50,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Like New',
     city: 'Kota',
     area: 'Landmark City, Kunhari',
-    images: [
-      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80',
-      'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.marketplaceEssentials, MEDIA_ASSETS.coachingHub],
     sellerId: 'student-rohit-kota',
     sellerName: 'Rohit Verma (Ex-Allen)',
     sellerPhone: '9876543210',
@@ -76,9 +69,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Good Condition',
     city: 'Kota',
     area: 'Talwandi, Sector A',
-    images: [
-      'https://images.unsplash.com/photo-1585338107529-13afc5f02586?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.pgRoom],
     sellerId: 'student-ananya-kota',
     sellerName: 'Ananya S. (Resonance)',
     sellerPhone: '9876512345',
@@ -97,9 +88,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Good Condition',
     city: 'Patna',
     area: 'Boring Road, Near Panchmukhi Mandir',
-    images: [
-      'https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.heroResidence],
     sellerId: 'student-aman-patna',
     sellerName: 'Aman Kumar',
     sellerPhone: '9812345678',
@@ -118,9 +107,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Like New',
     city: 'Patna',
     area: 'Kankarbagh, Colony Rd',
-    images: [
-      'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.studyLibrary],
     sellerId: 'student-vikas-patna',
     sellerName: 'Vikas Ranjan',
     sellerPhone: '9823456789',
@@ -138,9 +125,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Like New',
     city: 'New Delhi',
     area: 'Mukherjee Nagar',
-    images: [
-      'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.marketplaceEssentials],
     sellerId: 'student-prashant-delhi',
     sellerName: 'Prashant Tiwari',
     sellerPhone: '9834567890',
@@ -158,9 +143,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Like New',
     city: 'Lucknow',
     area: 'Aliganj, Near Kapoorthala',
-    images: [
-      'https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.studyLibrary],
     sellerId: 'student-neha-lucknow',
     sellerName: 'Neha Gupta',
     sellerPhone: '9845678901',
@@ -178,9 +161,7 @@ export const INITIAL_MARKETPLACE_ITEMS: MarketplaceItem[] = [
     condition: 'Good Condition',
     city: 'Kota',
     area: 'Indra Vihar, Near Allen Safalyam',
-    images: [
-      'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=800&q=80'
-    ],
+    images: [MEDIA_ASSETS.pgRoom],
     sellerId: 'student-sumit-kota',
     sellerName: 'Sumit Meena',
     sellerPhone: '9856789012',

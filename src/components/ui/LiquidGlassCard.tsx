@@ -12,7 +12,7 @@ interface LiquidGlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const LiquidGlassCard: React.FC<LiquidGlassCardProps> = ({
   children,
   className,
-  glowColor = 'rgba(0, 229, 255, 0.2)',
+  glowColor: _glowColor,
   interactive = true,
   overflowVisible = false,
   ...props
@@ -20,25 +20,15 @@ export const LiquidGlassCard: React.FC<LiquidGlassCardProps> = ({
   return (
     <div
       className={cn(
-        'relative rounded-3xl transition-all duration-300 select-none',
+        'relative rounded-2xl border transition-all duration-150',
         overflowVisible ? 'overflow-visible' : 'overflow-hidden',
-        'bg-[#0E131F]/80 backdrop-blur-md',
-        'border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.4)]',
-        interactive && 'hover:border-[#00E5FF]/40 hover:shadow-[0_12px_40px_rgba(0,229,255,0.15)] hover:-translate-y-1',
+        'bg-white dark:bg-[#151921] border-[#E5E7EB] dark:border-[#232933]',
+        interactive && 'hover:border-[#CBD5E1] dark:hover:border-[#323B49] hover:shadow-md dark:hover:shadow-none',
         className
       )}
-      style={{
-        transform: 'translateZ(0)',
-      }}
       {...props}
     >
-      {/* Subtle top glare */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none z-10" />
-
-      {/* Content Container */}
-      <div className="relative z-20 h-full">
-        {children}
-      </div>
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   );
 };

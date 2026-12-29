@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { doc, getDoc, collection, query, where, getDocs, addDoc, orderBy, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs, addDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Listing, Review } from '../types';
@@ -18,13 +18,14 @@ export default function ListingDetails() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { currentUser, userProfile, isAdmin } = useAuth();
-  
+
   const [listing, setListing] = useState<Listing | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
   const [startingChat, setStartingChat] = useState(false);
   const [showPGModal, setShowPGModal] = useState(false);
-  
+  const [copiedLink, setCopiedLink] = useState(false);
+
   // Review form state
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -35,14 +36,12 @@ export default function ListingDetails() {
       if (!id) return;
       setLoading(true);
       try {
-        // Fetch Listing
         const docRef = doc(db, 'listings', id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
           const data = { id: docSnap.id, ...docSnap.data() } as Listing;
-          
           const isAuthor = currentUser && currentUser.uid === data.authorId;
-          
+
           if (data.status === 'approved' || isAuthor || isAdmin) {
             setListing(data);
           } else {
@@ -52,11 +51,7 @@ export default function ListingDetails() {
           setListing(null);
         }
 
-        // Fetch Reviews
-        const q = query(
-          collection(db, 'reviews'),
-          where('listingId', '==', id)
-        );
+        const q = query(collection(db, 'reviews'), where('listingId', '==', id));
         const reviewSnap = await getDocs(q);
         const fetchedReviews = reviewSnap.docs.map(d => ({ id: d.id, ...d.data() })) as Review[];
         fetchedReviews.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -92,57 +87,63 @@ export default function ListingDetails() {
       const docRef = await addDoc(collection(db, 'reviews'), newReview);
       const updatedReviews = [{ id: docRef.id, ...newReview }, ...reviews];
       setReviews(updatedReviews);
-      
-      // Update listing with new average rating and review count
+
       const newReviewCount = updatedReviews.length;
       const newAverageRating = updatedReviews.reduce((acc, rev) => acc + rev.rating, 0) / newReviewCount;
-      
+
       await updateDoc(doc(db, 'listings', id), {
         averageRating: newAverageRating,
         reviewCount: newReviewCount
       });
-      
-      setListing(prev => prev ? { ...prev, averageRating: newAverageRating, reviewCount: newReviewCount } : null);
 
+      setListing(prev => prev ? { ...prev, averageRating: newAverageRating, reviewCount: newReviewCount } : null);
       setComment('');
       setRating(5);
+      toast.success('Review submitted');
     } catch (error) {
       console.error("Error submitting review:", error);
+      toast.error('Failed to submit review');
     } finally {
       setSubmittingReview(false);
     }
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#00E5FF]"></div></div>;
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center bg-[#F8F9FB] dark:bg-[#0E1116]">
+        <div className="animate-spin rounded-full h-9 w-9 border-2 border-[#E5E7EB] dark:border-[#232933] border-t-[#0F766E] dark:border-t-[#2DD4BF]" />
+      </div>
+    );
   }
 
   if (!listing) {
-    return <div className="text-center py-20 text-2xl font-bold text-gray-400">Listing not found</div>;
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#F8F9FB] dark:bg-[#0E1116] px-4 text-center">
+        <h1 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2">Listing not found</h1>
+        <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mb-6">This listing may have been removed or is pending approval.</p>
+        <Link to="/search" className="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold">
+          Browse Listings
+        </Link>
+      </div>
+    );
   }
 
-  const averageRating = listing.averageRating 
-    ? listing.averageRating.toFixed(1) 
-    : (reviews.length > 0 
-        ? (reviews.reduce((acc, rev) => acc + rev.rating, 0) / reviews.length).toFixed(1) 
+  const averageRating = listing.averageRating
+    ? listing.averageRating.toFixed(1)
+    : (reviews.length > 0
+        ? (reviews.reduce((acc, rev) => acc + rev.rating, 0) / reviews.length).toFixed(1)
         : 'New');
 
   const isSaved = userProfile?.savedListings?.includes(listing.id) || false;
-
-  const [copiedLink, setCopiedLink] = useState(false);
 
   const toggleSave = async () => {
     if (!currentUser) return;
     try {
       const userRef = doc(db, 'users', currentUser.uid);
       if (isSaved) {
-        await updateDoc(userRef, {
-          savedListings: arrayRemove(listing.id)
-        });
+        await updateDoc(userRef, { savedListings: arrayRemove(listing.id) });
       } else {
-        await updateDoc(userRef, {
-          savedListings: arrayUnion(listing.id)
-        });
+        await updateDoc(userRef, { savedListings: arrayUnion(listing.id) });
       }
     } catch (error) {
       console.error("Error toggling save:", error);
@@ -153,7 +154,7 @@ export default function ListingDetails() {
     if (!listing) return;
     const listingUrl = APP_CONFIG.getListingUrl(listing.id);
     const shareText = `Check out "${listing.title}" (₹${listing.price.toLocaleString('en-IN')}/mo) in ${listing.city} on Studolink: ${listingUrl}`;
-    
+
     if (navigator.share) {
       navigator.share({
         title: `${listing.title} - Studolink`,
@@ -212,12 +213,12 @@ export default function ListingDetails() {
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen pb-20 md:pb-12"
+      className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] pb-20 md:pb-12"
     >
-      <SEOHead 
+      <SEOHead
         customTitle={`${listing.title} – ${listing.category} in ${listing.city} - Studolink`}
         customDescription={`Rent: ₹${listing.price.toLocaleString('en-IN')}/mo. ${listing.description.substring(0, 140)}...`}
         ogImage={listing.images?.[0]}
@@ -238,306 +239,327 @@ export default function ListingDetails() {
           }
         }}
       />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        
-        <Link to={-1 as any} className="inline-flex items-center text-blue-400 hover:text-blue-300 mb-6 transition-colors">
-          <ArrowLeft className="h-4 w-4 mr-2" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <Link
+          to={-1 as any}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F766E] dark:hover:text-[#2DD4BF] mb-6 transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
           Back
         </Link>
 
-        {/* Header Section */}
-        <motion.div 
-          initial={{ y: 20, opacity: 0 }}
+        {/* Main Detail Card */}
+        <motion.div
+          initial={{ y: 12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.1 }}
-          className="glass-card rounded-3xl overflow-hidden mb-12 relative"
+          className="bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl overflow-hidden mb-10"
         >
-          {/* Decorative Background Elements */}
-          <div className="absolute -top-32 -right-32 w-96 h-96 bg-[#00E5FF]/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-[#8A2BE2]/10 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2">
             {/* Image Gallery */}
-            <div className="bg-[rgba(255,255,255,0.02)] h-64 lg:h-auto relative min-h-[400px] lg:min-h-[500px]">
+            <div className="bg-[#F1F5F9] dark:bg-[#1C222D] relative min-h-[300px] lg:min-h-[480px]">
               {listing.images && listing.images.length > 0 ? (
-                <img src={listing.images[0]} alt={listing.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                <img
+                  src={listing.images[0]}
+                  alt={listing.title}
+                  className="w-full h-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-500">No Image Available</div>
+                <div className="w-full h-full flex items-center justify-center text-sm text-[#64748B] dark:text-[#6B7280]">
+                  No Image Available
+                </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F1A]/90 via-[#0B0F1A]/20 to-transparent"></div>
-              <div className="absolute top-6 left-6 flex flex-wrap gap-2">
-                <span className="bg-[#00E5FF]/20 backdrop-blur-md text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(0,229,255,0.3)] border border-[#00E5FF]/50 uppercase tracking-wider">
-                  {listing.category}
-                </span>
-                {listing.featured && (
-                  <span className="bg-yellow-500/20 backdrop-blur-md text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(234,179,8,0.3)] border border-yellow-400/50 uppercase tracking-wider">
-                    Featured
-                  </span>
-                )}
-                {listing.isVerifiedPG && (
-                  <VerifiedPGBadge size="md" />
-                )}
-              </div>
+
               {currentUser && (
-                <button 
+                <button
                   onClick={toggleSave}
-                  className="absolute top-6 right-6 p-3.5 rounded-full bg-[rgba(255,255,255,0.05)] backdrop-blur-md hover:bg-[rgba(255,255,255,0.1)] transition-all shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] group/btn z-10 border border-white/10 hover:scale-110"
+                  aria-label={isSaved ? 'Remove from saved' : 'Save listing'}
+                  className="absolute top-4 right-4 p-2.5 rounded-full bg-white/95 dark:bg-[#151921]/95 border border-[#E5E7EB] dark:border-[#232933] shadow-sm hover:scale-105 transition-transform cursor-pointer"
                 >
-                  <Heart 
-                    className={`h-6 w-6 transition-colors ${isSaved ? 'fill-[#FF3B3B] text-[#FF3B3B] drop-shadow-[0_0_8px_rgba(255,59,59,0.6)]' : 'text-white group-hover/btn:text-[#FF3B3B]'}`} 
+                  <Heart
+                    className={`h-5 w-5 transition-colors ${
+                      isSaved ? 'fill-rose-500 text-rose-500' : 'text-[#475569] dark:text-[#9CA3AF]'
+                    }`}
                   />
                 </button>
               )}
             </div>
 
             {/* Details */}
-            <div className="p-8 lg:p-12 flex flex-col justify-center bg-[rgba(255,255,255,0.02)] backdrop-blur-sm">
-              <div className="mb-3">
-                <h1 className="text-3xl lg:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-400 tracking-tight drop-shadow-sm">{listing.title}</h1>
-              </div>
+            <div className="p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+              <div>
+                {/* Inline unboxed metadata */}
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] mb-3">
+                  <span className="uppercase tracking-wider font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                    {listing.category}
+                  </span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5" />
+                    {listing.city}
+                  </span>
+                  {listing.featured && (
+                    <>
+                      <span>·</span>
+                      <span className="text-amber-600 dark:text-amber-400 font-semibold">Featured</span>
+                    </>
+                  )}
+                  {listing.isVerifiedPG && (
+                    <>
+                      <span>·</span>
+                      <VerifiedPGBadge size="sm" />
+                    </>
+                  )}
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 tabular-nums text-[#0F172A] dark:text-[#F3F4F6] font-semibold">
+                    <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
+                    {averageRating}
+                    <span className="font-normal text-[#64748B] dark:text-[#9CA3AF]">({reviews.length})</span>
+                  </span>
+                </div>
 
-              {/* Owner / Landlord Badge Apply Action */}
-              {(currentUser && (currentUser.uid === listing.authorId || isAdmin)) && (
-                <div className="mb-6 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-300">
+                <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight mb-5">
+                  {listing.title}
+                </h1>
+
+                {/* Owner Verification Action */}
+                {currentUser && (currentUser.uid === listing.authorId || isAdmin) && (
+                  <div className="mb-6 p-3.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-[#475569] dark:text-[#9CA3AF]">
                       {listing.isVerifiedPG ? (
-                        <span className="text-emerald-400 font-bold">✓ This PG has Official Verification</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Verified PG listing</span>
                       ) : listing.pgVerificationStatus === 'pending' ? (
-                        <span className="text-amber-400 font-bold">⏳ Verification is Under Review</span>
+                        <span className="text-amber-600 dark:text-amber-400 font-semibold">Verification under review</span>
                       ) : (
-                        <span>Get your PG verified with official trust badge</span>
+                        <span>Apply to add an official verification mark</span>
                       )}
                     </span>
+                    <button
+                      onClick={() => setShowPGModal(true)}
+                      className="px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer shrink-0"
+                    >
+                      {listing.isVerifiedPG ? 'View Verification' : listing.pgVerificationStatus === 'pending' ? 'Review Details' : 'Verify Listing'}
+                    </button>
                   </div>
-                  <button
-                    onClick={() => setShowPGModal(true)}
-                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-[#00E5FF] text-black font-bold text-xs hover:brightness-110 transition-all cursor-pointer shrink-0"
-                  >
-                    {listing.isVerifiedPG ? 'View PG Verification' : listing.pgVerificationStatus === 'pending' ? 'Review Details' : 'Apply for Verified PG Badge'}
-                  </button>
-                </div>
-              )}
-              
-              <div className="flex flex-wrap items-center gap-4 text-sm text-gray-300 mb-10">
-                <div className="flex items-center bg-[rgba(255,255,255,0.05)] px-4 py-2 rounded-full border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md">
-                  <MapPin className="h-4 w-4 mr-2 text-[#00E5FF]" />
-                  {listing.city}
-                </div>
-                <div className="flex items-center bg-[rgba(255,255,255,0.05)] px-4 py-2 rounded-full border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md">
-                  <Star className="h-4 w-4 mr-2 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.5)]" />
-                  <span className="font-bold text-white mr-1">{averageRating}</span> 
-                  <span className="text-gray-400">({reviews.length} reviews)</span>
-                </div>
-              </div>
+                )}
 
-              <div className="mb-10">
-                <h3 className="text-xs font-bold text-[#00E5FF] uppercase tracking-widest mb-3 flex items-center gap-2">
-                  <div className="h-px w-6 bg-[#00E5FF]/50"></div> Description
-                </h3>
-                <p className="text-gray-300 leading-relaxed text-lg font-light">{listing.description}</p>
-              </div>
-
-              <div className="mb-10">
-                <h3 className="text-xs font-bold text-[#00E5FF] uppercase tracking-widest mb-3 flex items-center gap-2">
-                  <div className="h-px w-6 bg-[#00E5FF]/50"></div> Address
-                </h3>
-                <p className="text-gray-300 bg-[rgba(255,255,255,0.02)] p-5 rounded-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] font-light backdrop-blur-md">{listing.address}</p>
-              </div>
-
-              <div className="flex items-center justify-between mb-10 pb-10 border-b border-white/10">
-                <div>
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Monthly Rent</h3>
-                  <p className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] drop-shadow-sm">
-                    ₹{listing.price.toLocaleString()}
+                <div className="mb-6">
+                  <h2 className="text-xs font-semibold text-[#64748B] dark:text-[#6B7280] uppercase tracking-wider mb-2">
+                    Description
+                  </h2>
+                  <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed text-[15px]">
+                    {listing.description}
                   </p>
                 </div>
-                <div className="text-right">
-                  <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Listed By</h3>
-                  <div className="flex items-center justify-end gap-3 text-white font-medium bg-[rgba(255,255,255,0.05)] px-5 py-2.5 rounded-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-md">
-                    <div className="h-10 w-10 bg-gradient-to-br from-[#00E5FF] to-[#8A2BE2] rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(0,229,255,0.3)]">
-                      <User className="h-5 w-5 text-white" />
-                    </div>
-                    <span className="text-lg">{listing.authorName}</span>
-                  </div>
+
+                <div className="mb-8">
+                  <h2 className="text-xs font-semibold text-[#64748B] dark:text-[#6B7280] uppercase tracking-wider mb-2">
+                    Address
+                  </h2>
+                  <p className="text-[#0F172A] dark:text-[#F3F4F6] text-sm bg-[#F8F9FB] dark:bg-[#1C222D] p-4 rounded-xl border border-[#E5E7EB] dark:border-[#232933]">
+                    {listing.address}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-                {/* Real-Time In-App Chat Button */}
-                <button
-                  type="button"
-                  onClick={handleStartChat}
-                  disabled={startingChat}
-                  className="flex-1 min-w-[160px] flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#00E5FF]/20 to-[#8A2BE2]/20 hover:from-[#00E5FF]/30 hover:to-[#8A2BE2]/30 text-white border border-[#00E5FF]/40 hover:border-[#00E5FF]/70 font-bold py-3.5 px-5 rounded-2xl transition-all shadow-[0_0_20px_rgba(0,229,255,0.25)] hover:shadow-[0_0_30px_rgba(0,229,255,0.4)] hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 cursor-pointer"
-                >
-                  {startingChat ? (
-                    <Loader2 className="h-5 w-5 text-[#00E5FF] animate-spin" />
-                  ) : (
-                    <MessageSquareText className="h-5 w-5 text-[#00E5FF]" />
-                  )}
-                  <span>Chat with Provider</span>
-                </button>
+              <div>
+                <div className="flex flex-wrap items-end justify-between gap-4 mb-6 pb-6 border-b border-[#E5E7EB] dark:border-[#232933]">
+                  <div>
+                    <div className="text-xs font-semibold text-[#64748B] dark:text-[#6B7280] uppercase tracking-wider mb-1">
+                      Monthly Rent
+                    </div>
+                    <p className="text-3xl sm:text-4xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                      ₹{listing.price.toLocaleString('en-IN')}
+                      <span className="text-sm font-normal text-[#64748B] dark:text-[#9CA3AF]"> / mo</span>
+                    </p>
+                  </div>
 
-                <a
-                  href={`tel:${listing.contact}`}
-                  className="flex-1 min-w-[130px] flex items-center justify-center gap-2.5 bg-[rgba(0,229,255,0.08)] hover:bg-[rgba(0,229,255,0.18)] text-[#00E5FF] border border-[#00E5FF]/30 font-bold py-3.5 px-5 rounded-2xl transition-all hover:-translate-y-0.5 active:scale-95"
-                >
-                  <Phone className="h-4 w-4" />
-                  <span>Call Now</span>
-                </a>
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-9 w-9 bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] rounded-full flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#64748B] dark:text-[#6B7280]">Listed by</div>
+                      <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">{listing.authorName}</div>
+                    </div>
+                  </div>
+                </div>
 
-                <a
-                  href={formatWhatsAppUrl(
-                    listing.contact,
-                    `Hi ${listing.authorName}, I saw your listing "${listing.title}" on Studolink (${APP_CONFIG.getListingUrl(listing.id)}). Is it still available?`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 min-w-[130px] flex items-center justify-center gap-2.5 bg-[rgba(16,185,129,0.08)] hover:bg-[rgba(16,185,129,0.18)] text-emerald-400 border border-emerald-400/30 font-bold py-3.5 px-5 rounded-2xl transition-all hover:-translate-y-0.5 active:scale-95"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>WhatsApp</span>
-                </a>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleStartChat}
+                    disabled={startingChat}
+                    className="flex-1 min-w-[155px] flex items-center justify-center gap-2 bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold py-3 px-4 rounded-xl transition-colors disabled:opacity-50 cursor-pointer text-sm"
+                  >
+                    {startingChat ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <MessageSquareText className="h-4 w-4" />
+                    )}
+                    <span>Chat with Provider</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="px-4 py-3.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white font-bold flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
-                  title="Share Listing Link"
-                >
-                  {copiedLink ? (
-                    <>
-                      <Check className="h-4 w-4 text-emerald-400" />
-                      <span className="text-emerald-400 text-xs">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="h-4 w-4 text-[#00E5FF]" />
-                      <span className="text-xs">Share</span>
-                    </>
-                  )}
-                </button>
+                  <a
+                    href={`tel:${listing.contact}`}
+                    className="flex-1 min-w-[115px] flex items-center justify-center gap-2 bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] border border-[#CBD5E1] dark:border-[#323B49] font-semibold py-3 px-4 rounded-xl transition-colors text-sm"
+                  >
+                    <Phone className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                    <span>Call</span>
+                  </a>
+
+                  <a
+                    href={formatWhatsAppUrl(
+                      listing.contact,
+                      `Hi ${listing.authorName}, I saw your listing "${listing.title}" on Studolink (${APP_CONFIG.getListingUrl(listing.id)}). Is it still available?`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 min-w-[125px] flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 font-semibold py-3 px-4 rounded-xl transition-colors text-sm"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>WhatsApp</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="px-4 py-3 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer text-sm"
+                    title="Share Listing Link"
+                  >
+                    {copiedLink ? (
+                      <>
+                        <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-emerald-600 dark:text-emerald-400 text-xs">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="h-4 w-4" />
+                        <span className="text-xs">Share</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </motion.div>
 
         {/* Reviews Section */}
-        <motion.div 
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="glass-card rounded-3xl p-8 lg:p-12 relative overflow-hidden"
-        >
-          {/* Decorative Background Elements */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+        <section className="bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-6 sm:p-8 lg:p-10">
+          <div className="flex items-center justify-between gap-4 mb-8">
+            <h2 className="font-display text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
+              Reviews & Ratings
+            </h2>
+            <span className="text-sm text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
+              {reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}
+            </span>
+          </div>
 
-          <div className="relative z-10">
-            <h2 className="text-3xl font-extrabold text-white mb-10 tracking-tight">Reviews & Ratings</h2>
-
-            {/* Add Review Form */}
-            {currentUser ? (
-              <form onSubmit={handleReviewSubmit} className="mb-12 bg-[rgba(255,255,255,0.02)] p-8 rounded-3xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-md">
-                <h3 className="text-xl font-bold text-white mb-6">Write a Review</h3>
-                <div className="mb-6">
-                  <label className="block text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Rating</label>
-                  <div className="flex gap-2 bg-[rgba(255,255,255,0.05)] inline-flex p-2 rounded-2xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setRating(star)}
-                        className={`text-3xl focus:outline-none transition-transform hover:scale-110 p-1 ${star <= rating ? 'text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.6)]' : 'text-gray-600 hover:text-gray-500'}`}
-                      >
-                        ★
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="mb-8">
-                  <label className="block text-sm font-bold text-gray-400 uppercase tracking-wider mb-3">Comment</label>
-                  <textarea
-                    required
-                    rows={4}
-                    className="w-full px-5 py-4 bg-[rgba(255,255,255,0.05)] border border-white/10 text-white rounded-2xl focus:ring-0 focus:border-[#00E5FF]/50 focus:bg-[rgba(255,255,255,0.08)] outline-none transition-all resize-none shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] text-lg font-light backdrop-blur-xl"
-                    placeholder="Share your experience..."
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={submittingReview}
-                  className="bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] hover:from-[#8A2BE2] hover:to-[#00E5FF] text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-[0_5px_15px_rgba(0,229,255,0.3)] hover:shadow-[0_0_25px_rgba(0,229,255,0.5)] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none disabled:hover:translate-y-0"
-                >
-                  {submittingReview ? 'Submitting...' : 'Submit Review'}
-                </button>
-              </form>
-            ) : (
-              <div className="mb-12 bg-[rgba(0,229,255,0.05)] p-10 rounded-3xl border border-[#00E5FF]/20 text-center backdrop-blur-md relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#00E5FF]/10 to-[#8A2BE2]/10 opacity-50"></div>
-                <div className="relative z-10">
-                  <p className="text-blue-200 mb-8 text-xl font-light">You must be logged in to write a review.</p>
-                  <Link to="/login" className="inline-block bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] hover:from-[#8A2BE2] hover:to-[#00E5FF] text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-[0_5px_15px_rgba(0,229,255,0.3)] hover:shadow-[0_0_25px_rgba(0,229,255,0.5)] hover:-translate-y-1">
-                    Log in to Review
-                  </Link>
+          {currentUser ? (
+            <form
+              onSubmit={handleReviewSubmit}
+              className="mb-10 bg-[#F8F9FB] dark:bg-[#1C222D] p-6 rounded-xl border border-[#E5E7EB] dark:border-[#232933]"
+            >
+              <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-4">Write a Review</h3>
+              <div className="mb-4">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] uppercase tracking-wider mb-2">
+                  Rating
+                </label>
+                <div className="inline-flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      className={`text-2xl focus:outline-none transition-transform hover:scale-110 p-0.5 cursor-pointer ${
+                        star <= rating ? 'text-amber-500' : 'text-[#CBD5E1] dark:text-[#323B49]'
+                      }`}
+                    >
+                      ★
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
-
-            {/* Review List */}
-            <div className="space-y-6">
-              {reviews.length > 0 ? (
-                reviews.map((review, index) => (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 + (index * 0.1) }}
-                    key={review.id} 
-                    className="bg-[rgba(255,255,255,0.02)] p-8 rounded-3xl border border-white/10 hover:bg-[rgba(255,255,255,0.05)] transition-colors backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
-                      <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 bg-gradient-to-br from-[#00E5FF] to-[#8A2BE2] rounded-full flex items-center justify-center text-white font-bold text-xl shadow-[0_0_15px_rgba(0,229,255,0.3)] border border-white/10">
-                          {review.userName.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                          <span className="font-bold text-white text-lg block">{review.userName}</span>
-                          <div className="flex items-center text-sm text-gray-400 mt-1 font-medium">
-                            <Calendar className="h-3.5 w-3.5 mr-1.5" />
-                            {new Date(review.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center bg-[rgba(255,255,255,0.05)] px-3 py-1.5 rounded-xl border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] self-start sm:self-auto">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-400 fill-current drop-shadow-[0_0_4px_rgba(250,204,21,0.6)]' : 'text-gray-700'}`} />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-gray-300 leading-relaxed text-lg font-light">{review.comment}</p>
-                  </motion.div>
-                ))
-              ) : (
-                <div className="text-center py-20 bg-[rgba(255,255,255,0.02)] rounded-3xl border border-white/10 border-dashed relative overflow-hidden backdrop-blur-md">
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#00E5FF]/5 rounded-full blur-3xl pointer-events-none"></div>
-                  
-                  <div className="relative z-10 flex flex-col items-center justify-center">
-                    <div className="relative mb-6">
-                      <div className="absolute inset-0 bg-gradient-to-tr from-[#00E5FF]/20 to-[#8A2BE2]/20 rounded-full blur-xl animate-pulse"></div>
-                      <div className="h-24 w-24 bg-[rgba(255,255,255,0.05)] backdrop-blur-xl rounded-full flex items-center justify-center border border-white/10 shadow-[0_0_20px_rgba(0,229,255,0.1)] relative z-10">
-                        <MessageCircle className="h-10 w-10 text-[#00E5FF]" />
-                      </div>
-                    </div>
-                    <h3 className="text-2xl font-extrabold text-white mb-3 tracking-tight">No reviews yet</h3>
-                    <p className="text-gray-400 text-base leading-relaxed max-w-md mx-auto">Be the first to share your experience and help others make a decision!</p>
-                  </div>
-                </div>
-              )}
+              <div className="mb-5">
+                <label className="block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] uppercase tracking-wider mb-2">
+                  Comment
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  className="w-full px-4 py-3 bg-white dark:bg-[#151921] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] placeholder-[#64748B] dark:placeholder-[#6B7280] rounded-xl focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] transition-colors resize-none text-sm"
+                  placeholder="Share your honest experience with rooms, food, or locality..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submittingReview}
+                className="bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold py-2.5 px-6 rounded-xl transition-colors text-sm disabled:opacity-50 cursor-pointer"
+              >
+                {submittingReview ? 'Submitting...' : 'Submit Review'}
+              </button>
+            </form>
+          ) : (
+            <div className="mb-10 bg-[#F8F9FB] dark:bg-[#1C222D] p-6 rounded-xl border border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p className="text-sm text-[#475569] dark:text-[#9CA3AF]">
+                Sign in to share a review and help other students decide.
+              </p>
+              <Link
+                to="/login"
+                className="px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-sm transition-colors shrink-0"
+              >
+                Sign in to Review
+              </Link>
             </div>
+          )}
+
+          <div className="space-y-4">
+            {reviews.length > 0 ? (
+              reviews.map((review) => (
+                <div
+                  key={review.id}
+                  className="bg-[#F8F9FB] dark:bg-[#1C222D] p-5 rounded-xl border border-[#E5E7EB] dark:border-[#232933]"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="h-9 w-9 bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] rounded-full flex items-center justify-center font-bold text-sm">
+                        {review.userName.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <span className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] text-sm block">
+                          {review.userName}
+                        </span>
+                        <div className="flex items-center text-xs text-[#64748B] dark:text-[#9CA3AF]">
+                          <Calendar className="h-3 w-3 mr-1" />
+                          {new Date(review.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`h-4 w-4 ${i < review.rating ? 'text-amber-500 fill-amber-500' : 'text-[#CBD5E1] dark:text-[#323B49]'}`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-[#475569] dark:text-[#9CA3AF] leading-relaxed text-sm">{review.comment}</p>
+                </div>
+              ))
+            ) : (
+              <div className="text-center py-12 border border-dashed border-[#CBD5E1] dark:border-[#323B49] rounded-xl">
+                <MessageCircle className="h-8 w-8 text-[#94A3B8] dark:text-[#6B7280] mx-auto mb-3" />
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-1">No reviews yet</h3>
+                <p className="text-sm text-[#64748B] dark:text-[#9CA3AF]">Be the first to share your experience.</p>
+              </div>
+            )}
           </div>
-        </motion.div>
+        </section>
       </div>
 
       {showPGModal && listing && (

@@ -503,13 +503,13 @@ export default function Auth() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#07090E]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F9FB] dark:bg-[#0E1116]">
         <div className="flex flex-col items-center">
-          <svg className="animate-spin h-8 w-8 text-[#00E5FF] mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <svg className="animate-spin h-8 w-8 text-[#0F766E] dark:text-[#2DD4BF] mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <p className="text-gray-400 font-medium text-sm">Loading Studolink Authentication...</p>
+          <p className="text-[#475569] dark:text-[#9CA3AF] font-medium text-sm">Loading Studolink Authentication...</p>
         </div>
       </div>
     );
@@ -675,12 +675,12 @@ export default function Auth() {
             </Link>.
           </p>
 
-          <p className="desktop-switch-hint text-center text-xs text-gray-500 mt-2">
+          <p className="desktop-switch-hint text-center text-xs text-[#64748B] dark:text-[#9CA3AF] mt-2">
             New to Studolink?{' '}
             <button
               type="button"
               onClick={() => toggleAuthMode(false)}
-              className="text-[#00E5FF] font-bold hover:underline cursor-pointer"
+              className="text-[#0F766E] dark:text-[#2DD4BF] font-bold hover:underline cursor-pointer"
               style={{ display: 'inline', width: 'auto', margin: 0, padding: 0, height: 'auto', background: 'none' }}
             >
               Sign Up here
@@ -899,12 +899,12 @@ export default function Auth() {
               <span>Join with GitHub</span>
             </button>
 
-            <p className="desktop-switch-hint text-center text-xs text-gray-500 mt-3 pb-3">
+            <p className="desktop-switch-hint text-center text-xs text-[#64748B] dark:text-[#9CA3AF] mt-3 pb-3">
               Already have an account?{' '}
               <button
                 type="button"
                 onClick={() => toggleAuthMode(true)}
-                className="text-[#00E5FF] font-bold hover:underline cursor-pointer"
+                className="text-[#0F766E] dark:text-[#2DD4BF] font-bold hover:underline cursor-pointer"
                 style={{ display: 'inline', width: 'auto', margin: 0, padding: 0, height: 'auto', background: 'none' }}
               >
                 Sign In here
@@ -928,40 +928,40 @@ export default function Auth() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-lg bg-[#0e121b] border border-white/10 rounded-3xl p-8 shadow-2xl z-10 text-center"
+              className="relative w-full max-w-lg bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-8 shadow-xl z-10 text-center"
             >
-              <h3 className="text-2xl font-bold text-white mb-2">Select Your Role</h3>
-              <p className="text-gray-400 text-xs mb-6">Choose how you plan to use Studolink</p>
+              <h3 className="text-2xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mb-2">Select Your Role</h3>
+              <p className="text-[#475569] dark:text-[#9CA3AF] text-xs mb-6">Choose how you plan to use Studolink</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <button
                   type="button"
                   onClick={() => handleRoleSelection('user')}
-                  className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#00E5FF] hover:bg-[#00E5FF]/10 transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
+                  className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
                 >
-                  <User className="w-8 h-8 text-[#00E5FF] mb-2 group-hover:scale-110 transition-transform" />
-                  <div className="font-bold text-white text-sm">User (Student / Aspirant)</div>
-                  <div className="text-[11px] text-gray-400 mt-1">Search PGs, mess, libraries & marketplace</div>
+                  <User className="w-7 h-7 text-[#0F766E] dark:text-[#2DD4BF] mb-2 group-hover:scale-105 transition-transform" />
+                  <div className="font-bold text-[#0F172A] dark:text-[#F3F4F6] text-sm">User (Student / Aspirant)</div>
+                  <div className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-1">Search PGs, mess, libraries & marketplace</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleRoleSelection('contributor')}
-                  className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 hover:border-[#8A2BE2] hover:bg-[#8A2BE2]/10 transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
+                  className="p-5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-all text-center group cursor-pointer flex flex-col items-center justify-center"
                 >
-                  <Building2 className="w-8 h-8 text-purple-400 mb-2 group-hover:scale-110 transition-transform" />
-                  <div className="font-bold text-white text-sm">Contributor (Business / Service Owner)</div>
-                  <div className="text-[11px] text-gray-400 mt-1">List PGs, mess, libraries, coaching & services</div>
+                  <Building2 className="w-7 h-7 text-[#0F766E] dark:text-[#2DD4BF] mb-2 group-hover:scale-105 transition-transform" />
+                  <div className="font-bold text-[#0F172A] dark:text-[#F3F4F6] text-sm">Contributor (Business / Service Owner)</div>
+                  <div className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-1">List PGs, mess, libraries, coaching & services</div>
                 </button>
               </div>
 
-              <p className="text-[11px] text-gray-400 mt-6 leading-relaxed">
+              <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-6 leading-relaxed">
                 By continuing, you agree to Studolink's{' '}
-                <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-[#00E5FF] underline font-semibold">
+                <Link to="/terms" target="_blank" rel="noopener noreferrer" className="text-[#0F766E] dark:text-[#2DD4BF] underline font-semibold">
                   Terms of Service
                 </Link>{' '}
                 and{' '}
-                <Link to="/safety" target="_blank" rel="noopener noreferrer" className="text-[#00E5FF] underline font-semibold">
+                <Link to="/safety" target="_blank" rel="noopener noreferrer" className="text-[#0F766E] dark:text-[#2DD4BF] underline font-semibold">
                   Safety Advisory
                 </Link>.
               </p>
@@ -978,18 +978,18 @@ export default function Auth() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-xs"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-md bg-[#0e121b] border border-white/10 rounded-3xl p-8 shadow-2xl z-10"
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-8 shadow-xl z-10"
             >
               <div className="text-center mb-6">
-                <AlertCircle className="w-12 h-12 text-[#00E5FF] mx-auto mb-3" />
-                <h3 className="text-xl font-bold text-white">Link Existing Account</h3>
-                <p className="text-gray-400 text-xs mt-1">
+                <AlertCircle className="w-10 h-10 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-3" />
+                <h3 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Link Existing Account</h3>
+                <p className="text-[#475569] dark:text-[#9CA3AF] text-xs mt-1">
                   An account with <strong>{linkEmail}</strong> already exists. Please verify your identity to link accounts.
                 </p>
               </div>
@@ -997,20 +997,20 @@ export default function Auth() {
               {linkProvider === 'password' ? (
                 <form onSubmit={handleLinkAccount} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-400 mb-1">Enter your password</label>
+                    <label className="block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] mb-1">Enter your password</label>
                     <input
                       type={showPassword ? 'text' : 'password'}
                       value={linkPassword}
                       onChange={(e) => setLinkPassword(e.target.value)}
                       placeholder="••••••••"
                       required
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/20 text-white text-sm focus:outline-none focus:border-[#00E5FF]"
+                      className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 rounded-xl bg-[#00E5FF] hover:bg-[#00c8e0] text-black font-bold text-xs transition-colors cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs transition-colors cursor-pointer"
                   >
                     {loading ? 'Linking...' : 'Verify & Link Account'}
                   </button>
@@ -1020,7 +1020,7 @@ export default function Auth() {
                   type="button"
                   onClick={() => handleLinkAccount()}
                   disabled={loading}
-                  className="w-full py-3 rounded-xl bg-white hover:bg-gray-100 text-gray-900 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 rounded-xl bg-[#F8F9FB] hover:bg-[#F1F5F9] dark:bg-[#1C222D] dark:hover:bg-[#232933] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <GoogleIcon />
                   <span>Verify with Google</span>
@@ -1033,7 +1033,7 @@ export default function Auth() {
                   setShowLinkModal(false);
                   setPendingCred(null);
                 }}
-                className="w-full mt-4 text-xs text-gray-400 hover:text-white"
+                className="w-full mt-4 text-xs text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1055,24 +1055,24 @@ export default function Auth() {
                 setForgotSuccess(false);
                 setForgotNotice(null);
               }}
-              className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-xs"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-md bg-[#0e121b] border border-white/10 rounded-3xl p-8 shadow-2xl z-10"
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              className="relative w-full max-w-md bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl p-8 shadow-xl z-10"
             >
               {forgotSuccess ? (
                 <div className="text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h3 className="text-xl font-bold text-white">Reset Link Sent</h3>
-                  <p className="text-gray-300 text-xs">
-                    Password reset link email bhej diya gaya hai to <strong className="text-[#00E5FF]">{forgotEmail}</strong>.
+                  <h3 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Reset Link Sent</h3>
+                  <p className="text-[#475569] dark:text-[#9CA3AF] text-xs">
+                    Password reset link email bhej diya gaya hai to <strong className="text-[#0F766E] dark:text-[#2DD4BF]">{forgotEmail}</strong>.
                   </p>
-                  <div className="p-3 rounded-xl bg-black/40 border border-white/10 text-left text-xs text-gray-400 space-y-1">
+                  <div className="p-3 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] text-left text-xs text-[#475569] dark:text-[#9CA3AF] space-y-1">
                     <p>• Apna <strong>Inbox</strong> aur <strong>Spam</strong> folder check karein.</p>
                     <p>• Email link par click karke naya password set karein.</p>
                   </div>
@@ -1082,7 +1082,7 @@ export default function Auth() {
                       setShowForgotModal(false);
                       setForgotSuccess(false);
                     }}
-                    className="w-full py-2.5 rounded-xl bg-[#00E5FF] hover:bg-[#00c8e0] text-black font-bold text-xs"
+                    className="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs cursor-pointer"
                   >
                     Back to Login
                   </button>
@@ -1090,35 +1090,35 @@ export default function Auth() {
               ) : (
                 <>
                   <div className="text-center mb-6">
-                    <KeyRound className="w-10 h-10 text-[#00E5FF] mx-auto mb-2" />
-                    <h3 className="text-xl font-bold text-white">Reset Password</h3>
-                    <p className="text-gray-400 text-xs mt-1">
+                    <KeyRound className="w-10 h-10 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-2" />
+                    <h3 className="text-xl font-bold text-[#0F172A] dark:text-[#F3F4F6]">Reset Password</h3>
+                    <p className="text-[#475569] dark:text-[#9CA3AF] text-xs mt-1">
                       Enter your email address to receive password reset instructions.
                     </p>
                   </div>
 
                   {forgotNotice && (
-                    <div className="mb-4 p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-200 text-xs">
+                    <div className="mb-4 p-3 rounded-xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/30 text-teal-900 dark:text-teal-200 text-xs">
                       {forgotNotice}
                     </div>
                   )}
 
                   <form onSubmit={handleForgotPassword} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-gray-400 mb-1">Email Address</label>
+                      <label className="block text-xs font-semibold text-[#475569] dark:text-[#9CA3AF] mb-1">Email Address</label>
                       <input
                         type="email"
                         required
                         placeholder="you@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/20 text-white text-sm focus:outline-none focus:border-[#00E5FF]"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-[#CBD5E1] dark:border-[#323B49] text-[#0F172A] dark:text-[#F3F4F6] text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={forgotLoading}
-                      className="w-full py-3 rounded-xl bg-[#00E5FF] hover:bg-[#00c8e0] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
                     >
                       {forgotLoading ? (
                         <>
@@ -1134,7 +1134,7 @@ export default function Auth() {
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(false)}
-                    className="w-full mt-4 text-xs text-gray-400 hover:text-white"
+                    className="w-full mt-4 text-xs text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] cursor-pointer"
                   >
                     Cancel
                   </button>

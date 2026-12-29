@@ -4,11 +4,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getUserRoommateProfile, toggleRoommateStatus, deleteRoommateProfile } from '../../lib/roommateService';
 import { RoommateCard } from '../roommate/RoommateCard';
 import { RoommateModal } from '../roommate/RoommateModal';
-import { GlassCard } from '../ui/GlassCard';
 import { Link } from 'react-router-dom';
-import { 
-  BedDouble, PlusCircle, Sparkles, CheckCircle2, 
-  ArrowRight, Users, Eye, EyeOff, Trash2, Edit3
+import {
+  BedDouble, PlusCircle, ArrowRight, Users, Trash2, Edit3
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -40,7 +38,7 @@ export function ProfileRoommateSection() {
       await toggleRoommateStatus(profile.id, currentUser.uid, newStatus);
       setProfile({ ...profile, status: newStatus });
       toast.success(newStatus === 'active' ? 'Roommate card is now publicly visible!' : 'Roommate card paused (marked as found).');
-    } catch (e) {
+    } catch {
       toast.error('Failed to update status');
     }
   };
@@ -52,7 +50,7 @@ export function ProfileRoommateSection() {
         await deleteRoommateProfile(profile.id, currentUser.uid);
         setProfile(null);
         toast.success('Roommate listing removed.');
-      } catch (e) {
+      } catch {
         toast.error('Failed to delete profile');
       }
     }
@@ -60,80 +58,67 @@ export function ProfileRoommateSection() {
 
   return (
     <div className="space-y-4 mb-8">
-      {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-[#00E5FF]">
+          <div className="w-8 h-8 rounded-lg bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
             <BedDouble className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wider text-white">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-[#0F172A] dark:text-[#F3F4F6]">
               Flatmate & Roommate Finder
             </h2>
-            <p className="text-xs text-gray-400">
-              Find serious study partners, share rent, and manage your roommate listing.
+            <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
+              Find serious study partners, share rent, and manage your listing.
             </p>
           </div>
         </div>
 
         <Link
           to="/roommates"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-bold text-[#00E5FF] border border-white/10 transition-all shrink-0 active:scale-95"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#151921] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] border border-[#E5E7EB] dark:border-[#232933] transition-colors shrink-0"
         >
           <Users className="w-3.5 h-3.5" />
-          <span>Browse All Flatmates</span>
+          <span>Browse Flatmates</span>
           <ArrowRight className="w-3 h-3" />
         </Link>
       </div>
 
       {loading ? (
-        <div className="p-8 rounded-3xl bg-white/[0.02] border border-white/10 text-center text-xs text-gray-400 animate-pulse">
+        <div className="p-8 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] text-center text-xs text-[#64748B] dark:text-[#9CA3AF]">
           Loading roommate profile...
         </div>
       ) : profile ? (
-        /* User already has a profile */
         <div className="space-y-3">
-          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className={`w-3 h-3 rounded-full ${profile.status === 'active' ? 'bg-emerald-400 animate-ping' : 'bg-gray-400'}`} />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-white">
-                    Status: {profile.status === 'active' ? '🟢 Actively Looking for Roommate' : '⚪ Paused (Roommate Found)'}
-                  </span>
-                </div>
-                <p className="text-[11px] text-gray-400">
-                  Target: {profile.targetExam} • Budget: ₹{profile.budgetMin.toLocaleString()} - {profile.budgetMax.toLocaleString()}/mo in {profile.locality}, {profile.city}
-                </p>
-              </div>
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] block">
+                {profile.status === 'active' ? 'Actively looking for roommate' : 'Paused (Roommate found)'}
+              </span>
+              <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-0.5 tabular-nums">
+                {profile.targetExam} · ₹{profile.budgetMin.toLocaleString()}–{profile.budgetMax.toLocaleString()}/mo · {profile.locality}, {profile.city}
+              </p>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleToggleStatus}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                  profile.status === 'active'
-                    ? 'bg-amber-500/10 text-amber-300 border-amber-500/20 hover:bg-amber-500/20'
-                    : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20 hover:bg-emerald-500/20'
-                }`}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors border border-[#E5E7EB] dark:border-[#323B49] bg-[#F1F5F9] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] cursor-pointer"
               >
                 {profile.status === 'active' ? 'Pause Listing' : 'Make Active'}
               </button>
-
               <button
                 type="button"
                 onClick={() => setIsModalOpen(true)}
-                className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white border border-white/10 transition-all cursor-pointer"
+                className="p-2 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#0F766E] dark:text-[#2DD4BF] border border-[#E5E7EB] dark:border-[#323B49] transition-colors cursor-pointer"
                 title="Edit Preferences"
               >
-                <Edit3 className="w-3.5 h-3.5 text-[#00E5FF]" />
+                <Edit3 className="w-3.5 h-3.5" />
               </button>
-
               <button
                 type="button"
                 onClick={handleDelete}
-                className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 transition-all cursor-pointer"
+                className="p-2 rounded-lg bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/50 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50 transition-colors cursor-pointer"
                 title="Delete Listing"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -151,48 +136,42 @@ export function ProfileRoommateSection() {
           </div>
         </div>
       ) : (
-        /* Not listed yet card */
-        <GlassCard className="p-6 sm:p-7 rounded-3xl border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 relative overflow-hidden" intensity="low">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500/20 to-indigo-500/20 border border-cyan-400/30 flex items-center justify-center text-[#00E5FF] shrink-0">
-              <BedDouble className="w-6 h-6" />
+        <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-[#0F766E]/10 dark:bg-[#2DD4BF]/10 flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF] shrink-0">
+              <BedDouble className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="text-base font-bold text-white">
+              <div className="flex items-center gap-2 mb-0.5">
+                <h3 className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
                   Looking for a Roommate or Flatmate?
                 </h3>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-cyan-400/20 text-[#00E5FF]">
-                  100% Free
+                <span className="text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                  Free
                 </span>
               </div>
-              <p className="text-xs text-gray-300 leading-relaxed max-w-xl">
-                List your exam prep (NEET/JEE/UPSC), budget, locality, and habits (Night Owl/Early Bird, Veg/Non-Veg). Verified students will connect directly via WhatsApp or call.
+              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] leading-relaxed max-w-xl">
+                List your exam prep, budget, locality, and study habits so verified students can connect directly.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-[#00E5FF] to-cyan-400 hover:brightness-110 text-slate-950 font-black text-xs transition-all shadow-[0_0_20px_rgba(0,229,255,0.3)] active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>List Myself as Roommate</span>
-            </button>
-          </div>
-        </GlassCard>
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>List Myself as Roommate</span>
+          </button>
+        </div>
       )}
 
-      {/* Roommate Edit/Create Modal */}
       <RoommateModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         existingProfile={profile}
-        onSaved={newP => {
-          setProfile(newP);
-        }}
+        onSaved={newP => setProfile(newP)}
       />
     </div>
   );

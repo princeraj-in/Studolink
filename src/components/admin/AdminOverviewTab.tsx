@@ -1,9 +1,9 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { 
-  Building2, Users, ShoppingBag, Clock, CheckCircle2, 
-  XCircle, Star, ArrowUpRight, TrendingUp, AlertTriangle,
-  MapPin, Shield, Activity, PlusCircle, Megaphone
+import {
+  Building2, Users, ShoppingBag, Clock, CheckCircle2,
+  XCircle, ArrowUpRight, AlertTriangle, MapPin, Shield,
+  Activity, Megaphone
 } from 'lucide-react';
 import { Listing, UserProfile, MarketplaceItem } from '../../types';
 import { AdminTab } from './AdminSidebar';
@@ -30,13 +30,6 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
   const pendingListings = listings.filter(l => l.status === 'pending');
   const approvedListings = listings.filter(l => l.status === 'approved');
   const contributors = users.filter(u => u.role === 'contributor');
-  const admins = users.filter(u => u.role === 'admin');
-
-  // Group by category
-  const categoriesCount = listings.reduce((acc, l) => {
-    acc[l.category] = (acc[l.category] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
 
   // Group by city
   const cityCount = listings.reduce((acc, l) => {
@@ -47,256 +40,235 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
   }, {} as Record<string, number>);
 
   return (
-    <div className="space-y-8">
-      
-      {/* Pending Attention Alert Banner (if any) */}
+    <div className="space-y-6">
+
+      {/* Pending Attention Banner */}
       {pendingListings.length > 0 && (
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-[0_0_30px_rgba(245,158,11,0.15)]"
+          className="p-4 sm:p-5 rounded-xl bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
         >
-          <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-300">
-              <AlertTriangle className="w-6 h-6 animate-pulse" />
-            </div>
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                Moderation Queue Requires Action
-                <span className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">
-                  {pendingListings.length}
-                </span>
+              <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+                {pendingListings.length} listing{pendingListings.length === 1 ? '' : 's'} awaiting review
               </h3>
-              <p className="text-xs text-gray-400 mt-0.5">
-                New PG, mess, and study library listings submitted by contributors awaiting admin verification.
+              <p className="text-xs text-[#475569] dark:text-[#9CA3AF] mt-0.5">
+                New PG, mess, and library submissions need admin verification before going live.
               </p>
             </div>
           </div>
 
           <button
             onClick={() => onNavigateTab('listings')}
-            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black tracking-wide transition-all shadow-md active:scale-95 whitespace-nowrap"
+            className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-colors whitespace-nowrap"
           >
-            Review Pending Queue &rarr;
+            Review Queue →
           </button>
         </motion.div>
       )}
 
-      {/* KPI Telemetry Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
+      {/* KPI Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
         {/* Total Directory Listings */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
+        <button
+          type="button"
           onClick={() => onNavigateTab('listings')}
-          className="p-6 rounded-3xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-[#00E5FF]/40 transition-all cursor-pointer group relative overflow-hidden shadow-lg"
+          className="text-left p-5 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors group"
         >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#00E5FF]/10 rounded-full blur-2xl group-hover:bg-[#00E5FF]/20 transition-all" />
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 rounded-2xl bg-[#00E5FF]/15 border border-[#00E5FF]/30 text-[#00E5FF]">
-              <Building2 className="w-6 h-6" />
-            </div>
-            <span className="px-2 py-1 rounded-lg text-[10px] font-bold bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/20">
-              {approvedListings.length} Verified
+          <div className="flex items-center justify-between mb-3">
+            <Building2 className="w-4.5 h-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            <span className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] tabular-nums">
+              {approvedListings.length} verified
             </span>
           </div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Listings</p>
-          <p className="text-3xl font-extrabold text-white mt-1 group-hover:text-[#00E5FF] transition-colors">
+          <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF]">Total Listings</p>
+          <p className="font-display text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mt-1 tabular-nums">
             {listings.length}
           </p>
-        </motion.div>
+        </button>
 
         {/* Pending Queue */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+        <button
+          type="button"
           onClick={() => onNavigateTab('listings')}
-          className="p-6 rounded-3xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-amber-500/40 transition-all cursor-pointer group relative overflow-hidden shadow-lg"
+          className="text-left p-5 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#CBD5E1] dark:hover:border-[#323B49] transition-colors group"
         >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all" />
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300">
-              <Clock className="w-6 h-6" />
-            </div>
-            <span className={`px-2 py-1 rounded-lg text-[10px] font-bold border ${
-              pendingListings.length > 0 
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/30 animate-pulse' 
-                : 'bg-white/10 text-gray-400 border-white/10'
-            }`}>
-              {pendingListings.length > 0 ? 'Action Required' : 'All Clear'}
+          <div className="flex items-center justify-between mb-3">
+            <Clock className={`w-4.5 h-4.5 ${pendingListings.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[#64748B] dark:text-[#9CA3AF]'}`} />
+            <span className={`text-xs font-medium ${pendingListings.length > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-[#64748B] dark:text-[#9CA3AF]'}`}>
+              {pendingListings.length > 0 ? 'Action needed' : 'All clear'}
             </span>
           </div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Pending Approvals</p>
-          <p className="text-3xl font-extrabold text-white mt-1 group-hover:text-amber-300 transition-colors">
+          <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF]">Pending Approvals</p>
+          <p className="font-display text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mt-1 tabular-nums">
             {pendingListings.length}
           </p>
-        </motion.div>
+        </button>
 
         {/* Registered Users */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
+        <button
+          type="button"
           onClick={() => onNavigateTab('users')}
-          className="p-6 rounded-3xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-[#8A2BE2]/40 transition-all cursor-pointer group relative overflow-hidden shadow-lg"
+          className="text-left p-5 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors group"
         >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-[#8A2BE2]/10 rounded-full blur-2xl group-hover:bg-[#8A2BE2]/20 transition-all" />
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 rounded-2xl bg-[#8A2BE2]/15 border border-[#8A2BE2]/30 text-[#8A2BE2]">
-              <Users className="w-6 h-6" />
-            </div>
-            <span className="px-2 py-1 rounded-lg text-[10px] font-bold bg-[#8A2BE2]/10 text-[#8A2BE2] border border-[#8A2BE2]/20">
-              {contributors.length} Providers
+          <div className="flex items-center justify-between mb-3">
+            <Users className="w-4.5 h-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            <span className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
+              {contributors.length} providers
             </span>
           </div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Student & User Base</p>
-          <p className="text-3xl font-extrabold text-white mt-1 group-hover:text-[#8A2BE2] transition-colors">
+          <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF]">Registered Users</p>
+          <p className="font-display text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mt-1 tabular-nums">
             {users.length}
           </p>
-        </motion.div>
+        </button>
 
         {/* Marketplace Catalog */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+        <button
+          type="button"
           onClick={() => onNavigateTab('marketplace')}
-          className="p-6 rounded-3xl bg-white/[0.03] hover:bg-white/[0.05] border border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer group relative overflow-hidden shadow-lg"
+          className="text-left p-5 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors group"
         >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all" />
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-              <ShoppingBag className="w-6 h-6" />
-            </div>
-            <span className="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              Active Store
+          <div className="flex items-center justify-between mb-3">
+            <ShoppingBag className="w-4.5 h-4.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            <span className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF]">
+              Active store
             </span>
           </div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Marketplace Items</p>
-          <p className="text-3xl font-extrabold text-white mt-1 group-hover:text-emerald-400 transition-colors">
+          <p className="text-xs font-medium text-[#64748B] dark:text-[#9CA3AF]">Marketplace Items</p>
+          <p className="font-display text-3xl font-bold text-[#0F172A] dark:text-[#F3F4F6] mt-1 tabular-nums">
             {marketplaceItems.length}
           </p>
-        </motion.div>
+        </button>
 
       </div>
 
-      {/* Two Column Grid: Pending Review High-Priority Queue + Educational Hub Distribution */}
+      {/* Two Column Grid: Pending Queue + Hub Coverage */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* High Priority Moderation Queue */}
-        <div className="lg:col-span-7 p-6 rounded-3xl bg-white/[0.02] border border-white/10 space-y-4">
+
+        {/* Pending Moderation Queue */}
+        <div className="lg:col-span-7 p-5 sm:p-6 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Activity className="w-5 h-5 text-[#00E5FF]" />
-              <h3 className="text-base font-bold text-white">Pending Moderation Stream</h3>
+              <Activity className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                Pending Queue
+              </h3>
             </div>
             <button
               onClick={() => onNavigateTab('listings')}
-              className="text-xs text-[#00E5FF] hover:underline flex items-center gap-1 font-semibold"
+              className="text-xs text-[#0F766E] dark:text-[#2DD4BF] hover:underline flex items-center gap-1 font-medium tabular-nums"
             >
               View all ({listings.length}) <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-[#E5E7EB] dark:divide-[#232933]">
             {pendingListings.slice(0, 4).map((listing) => (
               <div
                 key={listing.id}
-                className="p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
+                className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
-                <div 
-                  className="flex items-center gap-3.5 flex-1 min-w-0 cursor-pointer"
+                <div
+                  className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
                   onClick={() => onInspectListing(listing)}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-black/40 border border-white/10 overflow-hidden shrink-0">
+                  <div className="w-11 h-11 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933] overflow-hidden shrink-0 flex items-center justify-center">
                     {listing.images && listing.images.length > 0 ? (
                       <img src={listing.images[0]} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                     ) : (
-                      <Building2 className="w-6 h-6 m-3 text-gray-500" />
+                      <Building2 className="w-5 h-5 text-[#64748B] dark:text-[#6B7280]" />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-white truncate hover:text-[#00E5FF] transition-colors">
+                    <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] truncate hover:text-[#0F766E] dark:hover:text-[#2DD4BF] transition-colors">
                       {listing.title}
                     </p>
-                    <p className="text-xs text-gray-400 truncate mt-0.5">
-                      {listing.category} • {listing.city} • ₹{listing.price.toLocaleString('en-IN')}/mo
+                    <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate mt-0.5 tabular-nums">
+                      {listing.category} · {listing.city} · ₹{listing.price.toLocaleString('en-IN')}/mo
                     </p>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#6B7280] mt-0.5">
                       By {listing.authorName} ({listing.contact})
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
                   <button
                     onClick={() => onInspectListing(listing)}
-                    className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 text-xs font-semibold border border-white/10 transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#F1F5F9] dark:bg-[#1C222D] hover:bg-[#E5E7EB] dark:hover:bg-[#232933] text-[#0F172A] dark:text-[#F3F4F6] text-xs font-medium transition-colors"
                   >
                     Inspect
                   </button>
                   <button
                     onClick={() => onApproveListing(listing.id)}
-                    className="p-1.5 rounded-xl bg-[#00E5FF]/15 hover:bg-[#00E5FF]/25 text-[#00E5FF] border border-[#00E5FF]/30 transition-colors"
+                    className="p-1.5 rounded-lg text-[#0F766E] dark:text-[#2DD4BF] hover:bg-[#0F766E]/10 dark:hover:bg-[#2DD4BF]/10 transition-colors"
                     title="Approve Listing"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
+                    <CheckCircle2 className="w-4.5 h-4.5" />
                   </button>
                   <button
                     onClick={() => onRejectListing(listing.id)}
-                    className="p-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition-colors"
+                    className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
                     title="Reject Listing"
                   >
-                    <XCircle className="w-4 h-4" />
+                    <XCircle className="w-4.5 h-4.5" />
                   </button>
                 </div>
               </div>
             ))}
 
             {pendingListings.length === 0 && (
-              <div className="py-12 text-center rounded-2xl bg-white/[0.01] border border-dashed border-white/10">
-                <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto mb-2 opacity-80" />
-                <p className="text-sm font-bold text-white">Pending Moderation Queue Is Clear</p>
-                <p className="text-xs text-gray-500 mt-1">All newly submitted listings have been reviewed and approved.</p>
+              <div className="py-12 text-center">
+                <CheckCircle2 className="w-8 h-8 text-[#0F766E] dark:text-[#2DD4BF] mx-auto mb-2" />
+                <p className="text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6]">
+                  Moderation queue is clear
+                </p>
+                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mt-1">
+                  All submitted listings have been reviewed.
+                </p>
               </div>
             )}
           </div>
         </div>
 
-        {/* Operational Distribution by Hub & Category */}
+        {/* Distribution & Quick Actions */}
         <div className="lg:col-span-5 space-y-6">
-          
-          {/* Hub breakdown */}
-          <div className="p-6 rounded-3xl bg-white/[0.02] border border-white/10 space-y-4">
+
+          {/* Hub Breakdown */}
+          <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-[#8A2BE2]" />
-                <h3 className="text-base font-bold text-white">Hub Coverage Density</h3>
+                <MapPin className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+                <h3 className="font-display text-base font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                  Hub Coverage
+                </h3>
               </div>
               <button
                 onClick={() => onNavigateTab('hubs')}
-                className="text-xs text-[#8A2BE2] hover:underline font-semibold"
+                className="text-xs text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-medium"
               >
-                View Hubs
+                View all
               </button>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {Object.entries(cityCount).slice(0, 5).map(([city, countVal]) => {
                 const count = Number(countVal) || 0;
                 const percent = Math.min(100, Math.round((count / (listings.length || 1)) * 100));
                 return (
-                  <div key={city} className="space-y-1">
-                    <div className="flex justify-between text-xs font-semibold">
-                      <span className="text-gray-300">{city}</span>
-                      <span className="text-gray-400">{count} places ({percent}%)</span>
+                  <div key={city} className="space-y-1.5">
+                    <div className="flex justify-between text-xs tabular-nums">
+                      <span className="font-medium text-[#0F172A] dark:text-[#F3F4F6]">{city}</span>
+                      <span className="text-[#64748B] dark:text-[#9CA3AF]">{count} ({percent}%)</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-[#00E5FF] to-[#8A2BE2] rounded-full"
+                    <div className="w-full h-1.5 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] overflow-hidden">
+                      <div
+                        className="h-full bg-[#0F766E] dark:bg-[#2DD4BF] rounded-full transition-all"
                         style={{ width: `${percent}%` }}
                       />
                     </div>
@@ -305,31 +277,35 @@ export const AdminOverviewTab: React.FC<AdminOverviewTabProps> = ({
               })}
 
               {Object.keys(cityCount).length === 0 && (
-                <p className="text-xs text-gray-500 py-4 text-center">No city data available yet</p>
+                <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] py-4 text-center">
+                  No city data available yet
+                </p>
               )}
             </div>
           </div>
 
-          {/* Quick Ops Controls */}
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-white/[0.03] to-white/[0.01] border border-white/10 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400">Quick Ops Actions</h4>
+          {/* Quick Actions */}
+          <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#9CA3AF]">
+              Quick Actions
+            </h4>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => onNavigateTab('broadcast')}
-                className="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-colors group"
+                className="p-3.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#232933] text-left transition-colors"
               >
-                <Megaphone className="w-4 h-4 text-[#8A2BE2] mb-2 group-hover:scale-110 transition-transform" />
-                <p className="text-xs font-bold text-white">Broadcast Alert</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Push message to students</p>
+                <Megaphone className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] mb-2" />
+                <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Broadcast</p>
+                <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Push top banner</p>
               </button>
 
               <button
                 onClick={() => onNavigateTab('users')}
-                className="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-colors group"
+                className="p-3.5 rounded-lg bg-[#F8F9FB] dark:bg-[#1C222D] hover:bg-[#F1F5F9] dark:hover:bg-[#232933] border border-[#E5E7EB] dark:border-[#232933] text-left transition-colors"
               >
-                <Shield className="w-4 h-4 text-[#00E5FF] mb-2 group-hover:scale-110 transition-transform" />
-                <p className="text-xs font-bold text-white">RBAC Permissions</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">Manage roles & bans</p>
+                <Shield className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] mb-2" />
+                <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Roles & Access</p>
+                <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] mt-0.5">Manage permissions</p>
               </button>
             </div>
           </div>

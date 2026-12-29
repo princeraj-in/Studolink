@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { RoommateProfile } from '../types';
 import { getRoommateProfiles } from '../lib/roommateService';
 import { RoommateCard } from '../components/roommate/RoommateCard';
@@ -8,23 +8,16 @@ import { RoommatesGridSkeleton } from '../components/common/SkeletonLoaders';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { ALL_CITIES } from '../lib/constants';
-import { LiquidGlassCard } from '../components/ui/LiquidGlassCard';
 import { SEOHead } from '../components/common/SEOHead';
-import { motion } from 'motion/react';
-import { 
-  BedDouble, Search, PlusCircle, Filter, 
-  MapPin, Moon, Sun, Utensils, Users, Sparkles, X, ShieldCheck 
-} from 'lucide-react';
+import { BedDouble, Search, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function RoommatesPage() {
-  const { userLocation, openLocationModal } = useLocationContext();
+  const { userLocation } = useLocationContext();
   const { currentUser } = useAuth();
 
   const [profiles, setProfiles] = useState<RoommateProfile[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Filters
   const [selectedCity, setSelectedCity] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
@@ -32,19 +25,14 @@ export default function RoommatesPage() {
   const [studyTimeFilter, setStudyTimeFilter] = useState<string>('All');
   const [dietFilter, setDietFilter] = useState<string>('All');
 
-  // Modals
   const [isListModalOpen, setIsListModalOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState<RoommateProfile | null>(null);
   const [connectingProfile, setConnectingProfile] = useState<RoommateProfile | null>(null);
 
-  // Default city to userLocation on initial load
   useEffect(() => {
-    if (userLocation?.city && !selectedCity) {
-      setSelectedCity(userLocation.city);
-    }
+    if (userLocation?.city && !selectedCity) setSelectedCity(userLocation.city);
   }, [userLocation?.city]);
 
-  // Load profiles
   useEffect(() => {
     const fetchRoommates = async () => {
       setLoading(true);
@@ -60,74 +48,45 @@ export default function RoommatesPage() {
     fetchRoommates();
   }, []);
 
-  // Filtered profiles
   const filteredProfiles = useMemo(() => {
-    return profiles.filter(p => {
-      // 1. City Filter
+    return profiles.filter((p) => {
       if (selectedCity && selectedCity !== 'All' && selectedCity.trim() !== '') {
         const pCity = p.city?.toLowerCase().trim() || '';
         const target = selectedCity.toLowerCase().trim();
-        if (!pCity.includes(target) && !target.includes(pCity)) {
-          return false;
-        }
+        if (!pCity.includes(target) && !target.includes(pCity)) return false;
       }
-
-      // 2. Gender
-      if (genderFilter !== 'all' && p.gender !== genderFilter) {
-        return false;
-      }
-
-      // 3. Exam
-      if (examFilter !== 'All') {
-        const examLower = p.targetExam.toLowerCase();
-        if (!examLower.includes(examFilter.toLowerCase())) {
-          return false;
-        }
-      }
-
-      // 4. Study Habit
-      if (studyTimeFilter !== 'All') {
-        if (!p.habits.studyTime.toLowerCase().includes(studyTimeFilter.toLowerCase())) {
-          return false;
-        }
-      }
-
-      // 5. Diet
-      if (dietFilter !== 'All') {
-        if (!p.habits.dietary.toLowerCase().includes(dietFilter.toLowerCase())) {
-          return false;
-        }
-      }
-
-      // 6. Search query
+      if (genderFilter !== 'all' && p.gender !== genderFilter) return false;
+      if (examFilter !== 'All' && !p.targetExam.toLowerCase().includes(examFilter.toLowerCase())) return false;
+      if (studyTimeFilter !== 'All' && !p.habits.studyTime.toLowerCase().includes(studyTimeFilter.toLowerCase())) return false;
+      if (dietFilter !== 'All' && !p.habits.dietary.toLowerCase().includes(dietFilter.toLowerCase())) return false;
       if (searchQuery.trim() !== '') {
-        const queryLower = searchQuery.toLowerCase().trim();
-        const matchName = p.userName.toLowerCase().includes(queryLower);
-        const matchLoc = p.locality.toLowerCase().includes(queryLower);
-        const matchExam = p.targetExam.toLowerCase().includes(queryLower);
-        const matchBio = p.bio.toLowerCase().includes(queryLower);
-        if (!matchName && !matchLoc && !matchExam && !matchBio) {
+        const q = searchQuery.toLowerCase().trim();
+        if (
+          !p.userName.toLowerCase().includes(q) &&
+          !p.locality.toLowerCase().includes(q) &&
+          !p.targetExam.toLowerCase().includes(q) &&
+          !p.bio.toLowerCase().includes(q)
+        ) {
           return false;
         }
       }
-
       return true;
     });
   }, [profiles, selectedCity, genderFilter, examFilter, studyTimeFilter, dietFilter, searchQuery]);
 
   const handleOpenListModal = () => {
     if (!currentUser) {
-      toast.error('Please sign in first to list your roommate requirements');
+      toast.error('Please sign in first to post your roommate requirement');
       return;
     }
-    const myProfile = profiles.find(p => p.userId === currentUser.uid);
+    const myProfile = profiles.find((p) => p.userId === currentUser.uid);
     setEditingProfile(myProfile || null);
     setIsListModalOpen(true);
   };
 
   const handleSaved = (saved: RoommateProfile) => {
-    setProfiles(prev => {
-      const idx = prev.findIndex(p => p.id === saved.id || p.userId === saved.userId);
+    setProfiles((prev) => {
+      const idx = prev.findIndex((p) => p.id === saved.id || p.userId === saved.userId);
       if (idx >= 0) {
         const next = [...prev];
         next[idx] = saved;
@@ -138,118 +97,90 @@ export default function RoommatesPage() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 15 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-20 md:mb-12"
-    >
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 mb-20 md:mb-12">
       <SEOHead />
-      {/* Top Banner Card */}
-      <LiquidGlassCard className="p-6 sm:p-10 mb-8 relative overflow-hidden" glowColor="rgba(0, 229, 255, 0.3)">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-[11px] font-bold text-cyan-300 tracking-wider uppercase mb-3 shadow-[0_0_15px_rgba(0,229,255,0.2)]">
-              <BedDouble className="w-3.5 h-3.5 text-[#00E5FF] animate-pulse" />
-              <span>Student Roommate & Flatmate Finder • रूममेट खोजें</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Find Ideal <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00E5FF] via-cyan-200 to-indigo-300">Roommates</span>
-            </h1>
-            <p className="text-gray-300 text-xs sm:text-sm mt-2 max-w-xl leading-relaxed">
-              Match with focused students preparing for NEET, JEE, or UPSC. Filter by study hours (Night Owl / Early Bird), diet, budget, and book a room sharing partner directly.
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={handleOpenListModal}
-              className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#00E5FF] via-cyan-400 to-indigo-500 hover:brightness-110 text-slate-950 font-black text-xs transition-all shadow-[0_0_20px_rgba(0,229,255,0.4)] active:scale-95 flex items-center gap-2 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>List Myself as Roommate</span>
-            </button>
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
+            Find a roommate
+          </h1>
+          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+            Connect with students preparing for similar exams with matching budget and study habits.
+          </p>
         </div>
-      </LiquidGlassCard>
+        <button
+          type="button"
+          onClick={handleOpenListModal}
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" />
+          <span>List myself</span>
+        </button>
+      </div>
 
-      {/* Filter Bar */}
-      <div className="p-4 sm:p-5 rounded-3xl bg-white/[0.03] border border-white/10 mb-8 space-y-3.5 shadow-lg">
+      {/* Filters */}
+      <div className="rounded-2xl border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] p-4 sm:p-5 mb-8 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Search box */}
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#64748B] dark:text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search locality, coaching, name..."
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-[#00E5FF]"
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search locality, exam, name..."
+              className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] cursor-pointer"
+                aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* City Select */}
-          <div className="relative">
-            <MapPin className="w-4 h-4 text-[#00E5FF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <select
-              value={selectedCity}
-              onChange={e => setSelectedCity(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF]"
-            >
-              <option value="All">All Cities (Pan-India)</option>
-              {ALL_CITIES.map(c => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
+          <select
+            value={selectedCity}
+            onChange={(e) => setSelectedCity(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
+          >
+            <option value="All">All cities</option>
+            {ALL_CITIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+
+          <div className="flex rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#1C222D] p-1">
+            {([
+              { id: 'all', label: 'All' },
+              { id: 'male', label: 'Boys' },
+              { id: 'female', label: 'Girls' },
+            ] as const).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setGenderFilter(opt.id)}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  genderFilter === opt.id
+                    ? 'bg-white dark:bg-[#151921] text-[#0F766E] dark:text-[#2DD4BF] font-semibold shadow-xs'
+                    : 'text-[#64748B] dark:text-[#9CA3AF]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
 
-          {/* Gender Filter */}
-          <div className="flex rounded-xl bg-white/[0.04] border border-white/10 p-1">
-            <button
-              type="button"
-              onClick={() => setGenderFilter('all')}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                genderFilter === 'all' ? 'bg-[#00E5FF] text-slate-950 shadow-sm' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              onClick={() => setGenderFilter('male')}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                genderFilter === 'male' ? 'bg-[#00E5FF] text-slate-950 shadow-sm' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              👨 Boys
-            </button>
-            <button
-              type="button"
-              onClick={() => setGenderFilter('female')}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                genderFilter === 'female' ? 'bg-[#00E5FF] text-slate-950 shadow-sm' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              👩 Girls
-            </button>
-          </div>
-
-          {/* Exam Filter */}
           <select
             value={examFilter}
-            onChange={e => setExamFilter(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-[#00E5FF]"
+            onChange={(e) => setExamFilter(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#0E1116] text-sm text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
           >
-            <option value="All">All Exam Courses</option>
+            <option value="All">All exams</option>
             <option value="NEET">NEET UG</option>
             <option value="JEE">JEE Main / Adv</option>
             <option value="UPSC">UPSC Civil Services</option>
@@ -257,52 +188,27 @@ export default function RoommatesPage() {
           </select>
         </div>
 
-        {/* Habits secondary chips */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.06] text-xs">
-          <span className="text-gray-400 text-[11px] font-semibold flex items-center gap-1">
-            <Filter className="w-3 h-3" /> Living Habits:
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setStudyTimeFilter(studyTimeFilter === 'Night Owl' ? 'All' : 'Night Owl')}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-              studyTimeFilter === 'Night Owl'
-                ? 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-                : 'bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]'
-            }`}
-          >
-            <Moon className="w-3 h-3" />
-            <span>Night Owl</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStudyTimeFilter(studyTimeFilter === 'Early Bird' ? 'All' : 'Early Bird')}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-              studyTimeFilter === 'Early Bird'
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]'
-            }`}
-          >
-            <Sun className="w-3 h-3" />
-            <span>Early Bird</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setDietFilter(dietFilter === 'Vegetarian' ? 'All' : 'Vegetarian')}
-            className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-              dietFilter === 'Vegetarian'
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                : 'bg-white/[0.04] text-gray-300 border-white/10 hover:bg-white/[0.08]'
-            }`}
-          >
-            <Utensils className="w-3 h-3" />
-            <span>Strict Veg</span>
-          </button>
-
-          {(selectedCity !== (userLocation?.city || 'All') || genderFilter !== 'all' || examFilter !== 'All' || studyTimeFilter !== 'All' || dietFilter !== 'All' || searchQuery) && (
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F1F5F9] dark:border-[#232933]">
+          <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] mr-1">Habits:</span>
+          {[
+            { label: 'Night Owl', active: studyTimeFilter === 'Night Owl', toggle: () => setStudyTimeFilter(studyTimeFilter === 'Night Owl' ? 'All' : 'Night Owl') },
+            { label: 'Early Bird', active: studyTimeFilter === 'Early Bird', toggle: () => setStudyTimeFilter(studyTimeFilter === 'Early Bird' ? 'All' : 'Early Bird') },
+            { label: 'Vegetarian', active: dietFilter === 'Vegetarian', toggle: () => setDietFilter(dietFilter === 'Vegetarian' ? 'All' : 'Vegetarian') },
+          ].map((btn) => (
+            <button
+              key={btn.label}
+              type="button"
+              onClick={btn.toggle}
+              className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                btn.active
+                  ? 'bg-[#0F766E] border-[#0F766E] text-white dark:bg-[#2DD4BF] dark:border-[#2DD4BF] dark:text-[#0E1116]'
+                  : 'bg-[#F8F9FB] dark:bg-[#1C222D] border-[#E5E7EB] dark:border-[#232933] text-[#475569] dark:text-[#9CA3AF]'
+              }`}
+            >
+              {btn.label}
+            </button>
+          ))}
+          {(genderFilter !== 'all' || examFilter !== 'All' || studyTimeFilter !== 'All' || dietFilter !== 'All' || searchQuery) && (
             <button
               type="button"
               onClick={() => {
@@ -313,24 +219,23 @@ export default function RoommatesPage() {
                 setDietFilter('All');
                 setSearchQuery('');
               }}
-              className="text-[11px] text-[#00E5FF] hover:underline ml-auto font-bold cursor-pointer"
+              className="ml-auto text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline cursor-pointer"
             >
-              Reset Filters
+              Reset
             </button>
           )}
         </div>
       </div>
 
-      {/* Grid of Roommates */}
       {loading ? (
         <RoommatesGridSkeleton count={6} />
       ) : filteredProfiles.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredProfiles.map(p => (
+          {filteredProfiles.map((p) => (
             <RoommateCard
               key={p.id}
               profile={p}
-              onConnect={item => setConnectingProfile(item)}
+              onConnect={(item) => setConnectingProfile(item)}
               isCurrentUser={currentUser ? p.userId === currentUser.uid : false}
               onEdit={() => {
                 setEditingProfile(p);
@@ -340,25 +245,26 @@ export default function RoommatesPage() {
           ))}
         </div>
       ) : (
-        <div className="p-12 text-center rounded-3xl bg-white/[0.02] border border-white/10 max-w-lg mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center mx-auto mb-3 text-[#00E5FF]">
-            <BedDouble className="w-7 h-7" />
+        <div className="rounded-2xl border border-dashed border-[#CBD5E1] dark:border-[#323B49] bg-white dark:bg-[#151921] p-12 text-center max-w-lg mx-auto">
+          <div className="w-12 h-12 rounded-xl bg-[#F1F5F9] dark:bg-[#1C222D] text-[#64748B] dark:text-[#9CA3AF] flex items-center justify-center mx-auto mb-3">
+            <BedDouble className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-white mb-1">No Flatmates Found</h3>
-          <p className="text-xs text-gray-400 mb-5 leading-relaxed">
-            No active roommate requests match your selected filters in {selectedCity || 'this city'}. Be the first student to post your room requirements!
+          <h3 className="font-display text-lg font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+            No roommates found
+          </h3>
+          <p className="text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1 mb-5">
+            Be the first to share your room requirement in {selectedCity || 'this city'}.
           </p>
           <button
             type="button"
             onClick={handleOpenListModal}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00E5FF] to-cyan-400 text-slate-950 font-bold text-xs shadow-lg active:scale-95"
+            className="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold cursor-pointer"
           >
-            + Post Your Roommate Requirement
+            Post requirement
           </button>
         </div>
       )}
 
-      {/* Modals */}
       <RoommateModal
         isOpen={isListModalOpen}
         onClose={() => {
@@ -368,11 +274,7 @@ export default function RoommatesPage() {
         existingProfile={editingProfile}
         onSaved={handleSaved}
       />
-
-      <RoommateConnectModal
-        profile={connectingProfile}
-        onClose={() => setConnectingProfile(null)}
-      />
-    </motion.div>
+      <RoommateConnectModal profile={connectingProfile} onClose={() => setConnectingProfile(null)} />
+    </div>
   );
 }

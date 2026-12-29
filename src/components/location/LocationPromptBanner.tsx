@@ -1,109 +1,79 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Navigation, MapPin, X, Loader2, Sparkles, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { Navigation, MapPin, X, Loader2 } from 'lucide-react';
 import { useLocationContext } from '../../contexts/LocationContext';
 
 export function LocationPromptBanner() {
-  const { 
-    userLocation, 
-    isLoadingLocation, 
-    requestLiveLocation, 
-    openLocationModal 
-  } = useLocationContext();
-
+  const { userLocation, isLoadingLocation, requestLiveLocation, openLocationModal } = useLocationContext();
   const [dismissed, setDismissed] = useState(false);
 
-  // If user dismissed it or location is already detected and active
   if (dismissed) return null;
 
-  return (
-    <AnimatePresence>
-      {!userLocation ? (
-        // Prompt banner when no location is chosen yet
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          className="relative bg-gradient-to-r from-blue-950/60 via-slate-900/80 to-purple-950/60 border-b border-cyan-500/20 backdrop-blur-xl z-20 text-xs sm:text-sm text-gray-200"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-center sm:text-left">
-              <div className="w-6 h-6 rounded-full bg-[#00E5FF]/20 border border-[#00E5FF]/40 flex items-center justify-center text-[#00E5FF] shrink-0">
-                <Navigation className="w-3.5 h-3.5" />
-              </div>
-              <p className="font-medium text-gray-300">
-                <strong className="text-white font-bold">Personalize your student hub:</strong> Allow location permission to view PGs, mess & libraries closest to you.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => requestLiveLocation(false)}
-                disabled={isLoadingLocation}
-                className="px-3 py-1.5 rounded-xl bg-[#00E5FF] hover:bg-[#00cbe6] text-black font-extrabold text-xs flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(0,229,255,0.3)]"
-              >
-                {isLoadingLocation ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Detecting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Navigation className="w-3.5 h-3.5" />
-                    <span>Use Current Location</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={openLocationModal}
-                className="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-white font-medium text-xs transition-all"
-              >
-                Select City
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setDismissed(true)}
-                className="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors ml-1"
-                title="Dismiss"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+  if (!userLocation) {
+    return (
+      <div className="border-b border-[#E5E7EB] dark:border-[#232933] bg-[#F1F5F9] dark:bg-[#151921] text-xs sm:text-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#475569] dark:text-[#9CA3AF]">
+            <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+            <span>Set your city to see nearby PGs, libraries and mess services.</span>
           </div>
-        </motion.div>
-      ) : (
-        // Active location confirmation bar (Amazon/Flipkart style deliver-to indicator)
-        <div className="bg-slate-950/60 border-b border-white/10 backdrop-blur-md text-xs py-1.5 px-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-gray-300 truncate">
-              <span className="flex items-center gap-1 text-[#00E5FF] font-semibold shrink-0">
-                <MapPin className="w-3.5 h-3.5" />
-                Services near:
-              </span>
-              <span className="font-bold text-white truncate">
-                {userLocation.city} {userLocation.state ? `(${userLocation.state})` : ''}
-              </span>
-              {userLocation.isLiveDetected && (
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  <CheckCircle2 className="w-2.5 h-2.5" /> Live GPS Detected
-                </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => requestLiveLocation(false)}
+              disabled={isLoadingLocation}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {isLoadingLocation ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Detecting...</span>
+                </>
+              ) : (
+                <>
+                  <Navigation className="w-3 h-3" />
+                  <span>Use GPS</span>
+                </>
               )}
-            </div>
-
+            </button>
             <button
               type="button"
               onClick={openLocationModal}
-              className="text-[#00E5FF] hover:underline font-bold text-xs shrink-0 flex items-center gap-1"
+              className="px-2.5 py-1 rounded-lg border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] font-medium text-xs hover:border-[#CBD5E1] dark:hover:border-[#323B49] transition-colors cursor-pointer whitespace-nowrap"
             >
-              Change Location
+              Select city
+            </button>
+            <button
+              type="button"
+              onClick={() => setDismissed(true)}
+              className="p-1 text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] cursor-pointer"
+              aria-label="Dismiss"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-      )}
-    </AnimatePresence>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border-b border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#0E1116] text-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-1.5 text-[#64748B] dark:text-[#9CA3AF] truncate">
+          <MapPin className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
+          <span>Showing results near</span>
+          <strong className="font-semibold text-[#0F172A] dark:text-[#F3F4F6] truncate">
+            {userLocation.city}{userLocation.state ? `, ${userLocation.state}` : ''}
+          </strong>
+        </div>
+        <button
+          type="button"
+          onClick={openLocationModal}
+          className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-semibold shrink-0 cursor-pointer"
+        >
+          Change
+        </button>
+      </div>
+    </div>
   );
 }
