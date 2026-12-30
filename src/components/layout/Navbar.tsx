@@ -24,7 +24,10 @@ export function Navbar() {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const headerBarRef = useRef<HTMLDivElement>(null);
+  const navRailRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -56,6 +59,19 @@ export function Navbar() {
     };
   }, [menuOpen]);
 
+  const updateSpotlight = (el: HTMLElement | null, clientX: number, clientY: number) => {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--spot-x', `${clientX - rect.left}px`);
+    el.style.setProperty('--spot-y', `${clientY - rect.top}px`);
+    el.style.setProperty('--spot-opacity', '1');
+  };
+
+  const clearSpotlight = (el: HTMLElement | null) => {
+    if (!el) return;
+    el.style.setProperty('--spot-opacity', '0');
+  };
+
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
     return location.pathname.startsWith(path);
@@ -82,14 +98,17 @@ export function Navbar() {
       }`}
     >
       <div
+        ref={headerBarRef}
+        onMouseMove={(e) => updateSpotlight(headerBarRef.current, e.clientX, e.clientY)}
+        onMouseLeave={() => clearSpotlight(headerBarRef.current)}
         className={`mx-auto transition-all duration-300 ease-out ${
           scrolled
-            ? 'max-w-5xl rounded-full surface-dock shadow-floating px-4 sm:px-5'
+            ? 'max-w-5xl rounded-full surface-dock shadow-floating px-4 sm:px-5 spotlight-surface'
             : 'max-w-7xl px-4 sm:px-6 lg:px-8 border-b border-[#E5E7EB]/70 dark:border-[#232933]/70 bg-white/88 dark:bg-[#0E1116]/88 backdrop-blur-xl'
         }`}
       >
         <div
-          className={`flex items-center justify-between gap-4 transition-all duration-300 ${
+          className={`relative z-10 flex items-center justify-between gap-4 transition-all duration-300 ${
             scrolled ? 'h-14' : 'h-16'
           }`}
         >
@@ -114,31 +133,62 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Zone 2: Clean Editorial Nav Links with Subtle Active Underline */}
+          {/* Zone 2: Quiet Editorial Spotlight Nav Rail */}
           <nav
+            ref={navRailRef}
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1 text-[14px]"
+            onMouseMove={(e) => updateSpotlight(navRailRef.current, e.clientX, e.clientY)}
+            onMouseLeave={() => {
+              clearSpotlight(navRailRef.current);
+              setHoveredPath(null);
+            }}
+            className={`hidden md:flex items-center gap-0.5 p-1 rounded-full text-[13.5px] transition-all duration-300 spotlight-surface spotlight-clip ${
+              scrolled
+                ? 'bg-transparent'
+                : 'bg-[#F1F5F9]/75 dark:bg-[#151921]/85 border border-[#E5E7EB]/80 dark:border-[#232933]'
+            }`}
           >
             {navLinks.map((link) => {
               const active = isActive(link.path);
+              const hovered = hoveredPath === link.path;
               return (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`relative px-3.5 py-2 whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  onMouseEnter={() => setHoveredPath(link.path)}
+                  className={`relative px-4 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-colors duration-150 ${
                     active
                       ? 'text-[#0F172A] dark:text-[#F3F4F6] font-semibold'
                       : 'text-[#64748B] hover:text-[#0F172A] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] font-medium'
                   }`}
                 >
-                  <span className="relative z-10">{link.label}</span>
+                  {/* Sliding Hover Spotlight Pill */}
+                  <AnimatePresence>
+                    {hovered && !active && (
+                      <motion.span
+                        layoutId="nav-spotlight-hover"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={SPRING_SNAPPY}
+                        className="absolute inset-0 rounded-full bg-[#0F172A]/[0.045] dark:bg-white/[0.06] z-0"
+                      />
+                    )}
+                  </AnimatePresence>
+
+                  {/* Active Spotlight Pill + Crisp Top Beam Indicator */}
                   {active && (
                     <motion.span
-                      layoutId="nav-active-underline"
+                      layoutId="nav-spotlight-active"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-x-3.5 bottom-1 h-[2px] rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
-                    />
+                      className="absolute inset-0 rounded-full bg-white dark:bg-[#1C222D] border border-[#E5E7EB]/90 dark:border-[#323B49] shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset] overflow-hidden z-0"
+                    >
+                      <span className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
+                      <span className="absolute inset-0 spotlight-cone opacity-70" />
+                    </motion.span>
                   )}
+
+                  <span className="relative z-10">{link.label}</span>
                 </Link>
               );
             })}
