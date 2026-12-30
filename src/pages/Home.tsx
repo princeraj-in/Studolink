@@ -50,7 +50,7 @@ const STUDENT_HUBS = [
     areas: 'Landmark City · Rajiv Gandhi Nagar · Coral Park · Talwandi',
     avgBudget: '₹6,500–₹14,000/mo',
     summary: 'Coaching capital with walkable PG clusters, 24x7 AC study libraries, and home-style mess subscriptions.',
-    image: MEDIA_ASSETS.pgRoom,
+    image: MEDIA_ASSETS.kotaHub,
   },
   {
     city: 'Delhi',
@@ -427,8 +427,8 @@ export default function Home() {
                     Single, twin &amp; triple sharing rooms with Wi-Fi, RO water, and transparent electricity rates.
                   </p>
                 </div>
-                <span className="h-11 w-11 rounded-full bg-white text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                  <ArrowUpRight className="w-5 h-5" />
+                <span className="h-10 w-10 rounded-full bg-white text-[#111827] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="w-4 h-4" />
                 </span>
               </div>
             </Link>
@@ -461,7 +461,7 @@ export default function Home() {
                     AC reading halls, dedicated desks &amp; personal lockers.
                   </p>
                 </div>
-                <span className="h-10 w-10 rounded-full bg-white/95 text-[#0F172A] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+                <span className="h-10 w-10 rounded-full bg-white text-[#111827] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="w-4 h-4" />
                 </span>
               </div>
@@ -482,15 +482,19 @@ export default function Home() {
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-              <div className="relative z-10 mt-auto p-5 w-full">
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5EEAD4] mb-1">
-                  <ForkKnife size={13} weight="duotone" />
-                  From ₹2,400/mo
+              <div className="relative z-10 mt-auto p-5 flex items-end justify-between gap-3 w-full">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#99F6E4] mb-1">
+                    <ForkKnife size={13} weight="duotone" />
+                    From ₹2,400/mo
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white tracking-tight">
+                    Mess &amp; Tiffin
+                  </h3>
+                </div>
+                <span className="h-10 w-10 rounded-full bg-white text-[#111827] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="w-4 h-4" />
                 </span>
-                <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
-                  <span>Mess &amp; Tiffin</span>
-                  <ArrowUpRight className="w-4 h-4 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </h3>
               </div>
             </Link>
           </StaggerItem>
@@ -509,15 +513,19 @@ export default function Home() {
                 referrerPolicy="no-referrer"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-              <div className="relative z-10 mt-auto p-5 w-full">
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#99F6E4] mb-1">
-                  <GraduationCap size={13} weight="duotone" />
-                  {STUDENT_HUBS.length} focus hubs
+              <div className="relative z-10 mt-auto p-5 flex items-end justify-between gap-3 w-full">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#99F6E4] mb-1">
+                    <GraduationCap size={13} weight="duotone" />
+                    {STUDENT_HUBS.length} focus hubs
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-white tracking-tight">
+                    Coaching Hubs
+                  </h3>
+                </div>
+                <span className="h-10 w-10 rounded-full bg-white text-[#111827] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRight className="w-4 h-4" />
                 </span>
-                <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
-                  <span>Coaching Hubs</span>
-                  <ArrowUpRight className="w-4 h-4 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </h3>
               </div>
             </Link>
           </StaggerItem>
@@ -770,16 +778,16 @@ export default function Home() {
                   <Link
                     key={to}
                     to={to}
-                    className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col h-full min-h-[144px]"
+                    className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-start items-stretch h-full min-h-[152px]"
                   >
-                    <Icon size={24} weight="duotone" className="text-[#99F6E4] shrink-0" />
-                    <div className="mt-6 flex flex-col">
-                      <h3 className="font-display text-base font-semibold flex items-center justify-between gap-2 text-white">
-                        <span>{title}</span>
-                        <ArrowUpRight size={16} weight="bold" className="opacity-70 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </h3>
-                      <p className="text-xs text-white/70 mt-1.5 leading-snug">{desc}</p>
+                    <div className="h-7 flex items-center">
+                      <Icon size={24} weight="duotone" className="text-[#99F6E4] shrink-0" />
                     </div>
+                    <h3 className="mt-5 font-display text-base font-semibold leading-tight flex items-center justify-between gap-2 text-white">
+                      <span>{title}</span>
+                      <ArrowUpRight size={16} weight="bold" className="opacity-70 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </h3>
+                    <p className="text-xs text-white/75 mt-1.5 leading-snug">{desc}</p>
                   </Link>
                 ))}
               </div>

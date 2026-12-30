@@ -51,40 +51,45 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
     window.location.href = `tel:${profile.userPhone}`;
   };
 
+  // Split "Aryan Gupta (UPSC Aspirant)" into clean display name & optional role tag
+  const roleMatch = profile.userName.match(/^([^(]+?)\s*\(([^)]+)\)\s*$/);
+  const displayName = roleMatch?.[1]?.trim() || profile.userName;
+  const roleLabel = roleMatch?.[2]?.trim() || '';
+
   return (
     <div className="py-5 border-b border-[#E5E7EB] dark:border-[#232933] flex flex-col justify-between h-full card-content-auto">
       <div>
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-full bg-[#F3F2EE] dark:bg-[#1C222D] flex items-center justify-center overflow-hidden shrink-0 border border-[#E5E7EB] dark:border-[#232933]">
-              {profile.photoURL ? (
-                <img
-                  src={profile.photoURL}
-                  alt={profile.userName}
-                  className="w-full h-full object-cover object-top"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <span className="font-display font-bold text-[#0F766E] dark:text-[#2DD4BF] text-base">
-                  {profile.userName.charAt(0).toUpperCase()}
+        <div className="flex items-start gap-3 mb-3">
+          <div className="w-11 h-11 rounded-full bg-[#F3F2EE] dark:bg-[#1C222D] flex items-center justify-center overflow-hidden shrink-0 border border-[#E5E7EB] dark:border-[#232933]">
+            {profile.photoURL ? (
+              <img
+                src={profile.photoURL}
+                alt={displayName}
+                className="w-full h-full object-cover object-top"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className="font-display font-bold text-[#0F766E] dark:text-[#2DD4BF] text-base">
+                {displayName.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-[#111827] dark:text-[#F3F4F6] leading-snug">
+                {displayName}
+              </h3>
+              {profile.isStudentVerified && <VerifiedStudentBadge size="sm" variant="icon-only" />}
+              {roleLabel && (
+                <span className="text-[11px] font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+                  · {roleLabel}
                 </span>
               )}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-[#111827] dark:text-[#F3F4F6] truncate">
-                  {profile.userName}
-                </h3>
-                {profile.isStudentVerified && <VerifiedStudentBadge size="sm" variant="icon-only" />}
-              </div>
-              <p className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] mt-0.5">
-                {profile.targetExam}
-              </p>
-            </div>
-          </div>
-
-          <div className="text-right shrink-0 tabular-nums">
-            <p className="font-display text-[14px] font-bold text-[#111827] dark:text-[#F3F4F6] whitespace-nowrap">
+            <p className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] mt-0.5 leading-snug">
+              {profile.targetExam}
+            </p>
+            <p className="font-display text-[13px] font-bold text-[#111827] dark:text-[#F3F4F6] mt-1 tabular-nums">
               ₹{profile.budgetMin.toLocaleString('en-IN')}–₹{profile.budgetMax.toLocaleString('en-IN')}/mo
             </p>
           </div>
@@ -124,7 +129,7 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
           </div>
         </dl>
 
-        <p className="text-[13px] text-[#4B5563] dark:text-[#B4BCC8] line-clamp-2 leading-relaxed mb-4">
+        <p className="text-[13px] text-[#4B5563] dark:text-[#B4BCC8] leading-relaxed mb-4">
           {profile.bio}
         </p>
       </div>

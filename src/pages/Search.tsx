@@ -10,6 +10,7 @@ import {
   NavigationArrow,
   CircleNotch,
   SlidersHorizontal,
+  CaretDown,
 } from '@phosphor-icons/react';
 import { useLocation, Link } from 'react-router-dom';
 import { ListingCard } from '../components/ListingCard';
@@ -19,12 +20,14 @@ import { SEOHead } from '../components/common/SEOHead';
 import { ALL_CITIES } from '../lib/constants';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
-const normalizeCitySlug = (raw: string): string => {
-  const cleaned = raw.trim().toLowerCase();
+const safeStr = (val: unknown): string => (typeof val === 'string' ? val : '');
+
+const normalizeCitySlug = (raw: unknown): string => {
+  const cleaned = safeStr(raw).trim().toLowerCase();
   if (!cleaned) return '';
   if (cleaned === 'delhi-ncr' || cleaned === 'delhi' || cleaned === 'new-delhi') return 'New Delhi';
   const match = ALL_CITIES.find((c) => c.toLowerCase() === cleaned || c.toLowerCase().replace(/\s+/g, '-') === cleaned);
-  return match || raw.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+  return match || safeStr(raw).replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
 };
 
 export default function Search() {
@@ -33,11 +36,16 @@ export default function Search() {
   const location = useLocation();
   const { userLocation, openLocationModal, requestLiveLocation, isLoadingLocation } = useLocationContext();
 
-  const searchParams = new URLSearchParams(location.search);
-  const rawCityParam = location.state?.city || searchParams.get('city') || '';
-  const initialQuery = location.state?.query || searchParams.get('q') || '';
-  const initialCategory = location.state?.category || searchParams.get('category') || '';
-  const initialCity = rawCityParam ? normalizeCitySlug(rawCityParam) : userLocation?.city || '';
+  const navState = (location.state && typeof location.state === 'object' ? location.state : null) as {
+    city?: unknown;
+    query?: unknown;
+    category?: unknown;
+  } | null;
+  const searchParams = new URLSearchParams(location.search || '');
+  const rawCityParam = safeStr(navState?.city) || safeStr(searchParams.get('city'));
+  const initialQuery = safeStr(navState?.query) || safeStr(searchParams.get('q'));
+  const initialCategory = safeStr(navState?.category) || safeStr(searchParams.get('category'));
+  const initialCity = rawCityParam ? normalizeCitySlug(rawCityParam) : safeStr(userLocation?.city);
 
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
@@ -46,10 +54,15 @@ export default function Search() {
 
   // Sync when navigating between footer / hub city links
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const paramCity = location.state?.city || params.get('city');
-    const paramCat = location.state?.category || params.get('category');
-    const paramQ = location.state?.query || params.get('q');
+    const params = new URLSearchParams(location.search || '');
+    const stateObj = (location.state && typeof location.state === 'object' ? location.state : null) as {
+      city?: unknown;
+      query?: unknown;
+      category?: unknown;
+    } | null;
+    const paramCity = safeStr(stateObj?.city) || params.get('city');
+    const paramCat = safeStr(stateObj?.category) || params.get('category');
+    const paramQ = safeStr(stateObj?.query) || params.get('q');
     if (paramCity) setSelectedCity(normalizeCitySlug(paramCity));
     if (paramCat !== null && paramCat !== undefined) setSelectedCategory(paramCat);
     if (paramQ !== null && paramQ !== undefined) setSearchTerm(paramQ);
@@ -66,7 +79,7 @@ export default function Search() {
         ]);
         if (!isMounted) return;
         const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Listing));
-        data.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        data.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
         setListings(data);
       } catch (error) {
         console.warn('Notice: Search listings fetch delayed or offline:', error);
@@ -80,30 +93,33 @@ export default function Search() {
     };
   }, []);
 
-  const filteredListings = listings
+  const filteredListings = (Array.isArray(listings) ? listings : [])
     .filter((listing) => {
-      const q = searchTerm.toLowerCase().trim();
-      const matchesSearch =
-        !q ||
-        listing.title.toLowerCase().includes(q) ||
-        (listing.description && listing.description.toLowerCase().includes(q)) ||
-        (listing.address && listing.address.toLowerCase().includes(q));
+      if (!listing || typeof listing !== 'object') return false;
+      const q = safeStr(searchTerm).toLowerCase().trim();
+      const title = safeStr(listing.title).toLowerCase();
+      const desc = safeStr(listing.description).toLowerCase();
+      const addr = safeStr(listing.address).toLowerCase();
+      const category = safeStr(listing.category).toLowerCase().trim();
+      const city = safeStr(listing.city).toLowerCase().trim();
+      const targetCat = safeStr(selectedCategory).toLowerCase().trim();
+      const targetCity = safeStr(selectedCity).toLowerCase().trim();
+
+      const matchesSearch = !q || title.includes(q) || desc.includes(q) || addr.includes(q);
       const matchesCategory =
-        selectedCategory && selectedCategory !== 'All'
-          ? listing.category?.toLowerCase().trim() === selectedCategory.toLowerCase().trim() ||
-            listing.category?.toLowerCase().trim().includes(selectedCategory.toLowerCase().trim())
+        targetCat && targetCat !== 'all'
+          ? category === targetCat || category.includes(targetCat)
           : true;
       const matchesCity =
-        selectedCity && selectedCity !== 'All' && selectedCity.trim() !== ''
-          ? listing.city?.toLowerCase().trim().includes(selectedCity.toLowerCase().trim()) ||
-            selectedCity.toLowerCase().trim().includes(listing.city?.toLowerCase().trim() || '')
+        targetCity && targetCity !== 'all'
+          ? (city.length > 0 && (city.includes(targetCity) || targetCity.includes(city)))
           : true;
       return matchesSearch && matchesCategory && matchesCity;
     })
     .sort((a, b) => {
-      if (sortBy === 'price_asc') return a.price - b.price;
-      if (sortBy === 'price_desc') return b.price - a.price;
-      return (b.createdAt || 0) - (a.createdAt || 0);
+      if (sortBy === 'price_asc') return (Number(a.price) || 0) - (Number(b.price) || 0);
+      if (sortBy === 'price_desc') return (Number(b.price) || 0) - (Number(a.price) || 0);
+      return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
     });
 
   const quickCategories = [
@@ -165,19 +181,22 @@ export default function Search() {
 
               <div className="hidden sm:block w-px h-6 bg-[#E5E7EB] dark:bg-[#232933]" />
 
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                aria-label="Filter by city"
-                className="px-3 py-2 bg-transparent text-sm font-medium text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none cursor-pointer sm:max-w-[155px]"
-              >
-                <option value="" className="bg-white dark:bg-[#151921]">All cities</option>
-                {ALL_CITIES.map((city) => (
-                  <option key={city} value={city} className="bg-white dark:bg-[#151921]">
-                    {city}
-                  </option>
-                ))}
-              </select>
+              <div className="relative sm:max-w-[165px]">
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  aria-label="Filter by city"
+                  className="w-full appearance-none pl-3 pr-7 py-2 bg-transparent text-sm font-medium text-[#111827] dark:text-[#F3F4F6] focus:outline-none cursor-pointer"
+                >
+                  <option value="" className="bg-white dark:bg-[#151921]">All cities</option>
+                  {ALL_CITIES.map((city) => (
+                    <option key={city} value={city} className="bg-white dark:bg-[#151921]">
+                      {city}
+                    </option>
+                  ))}
+                </select>
+                <CaretDown size={12} weight="bold" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#9CA3AF]" />
+              </div>
 
               <button
                 type="button"
@@ -227,17 +246,20 @@ export default function Search() {
             </div>
 
             <div className="hidden md:flex items-center gap-2 pb-2 shrink-0">
-              <SlidersHorizontal size={15} weight="duotone" className="text-[#64748B] dark:text-[#9CA3AF]" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                aria-label="Sort listings"
-                className="text-xs font-medium bg-transparent text-[#475569] dark:text-[#9CA3AF] focus:outline-none cursor-pointer"
-              >
-                <option value="recent" className="bg-white dark:bg-[#151921]">Newest first</option>
-                <option value="price_asc" className="bg-white dark:bg-[#151921]">Price: Low to high</option>
-                <option value="price_desc" className="bg-white dark:bg-[#151921]">Price: High to low</option>
-              </select>
+              <SlidersHorizontal size={15} weight="duotone" className="text-[#6B7280] dark:text-[#9CA3AF]" />
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as 'recent' | 'price_asc' | 'price_desc')}
+                  aria-label="Sort listings"
+                  className="appearance-none pl-2 pr-6 py-1 text-xs font-semibold bg-transparent text-[#374151] dark:text-[#D1D5DB] focus:outline-none cursor-pointer"
+                >
+                  <option value="recent" className="bg-white dark:bg-[#151921]">Newest first</option>
+                  <option value="price_asc" className="bg-white dark:bg-[#151921]">Price: Low to high</option>
+                  <option value="price_desc" className="bg-white dark:bg-[#151921]">Price: High to low</option>
+                </select>
+                <CaretDown size={11} weight="bold" className="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#9CA3AF]" />
+              </div>
             </div>
           </div>
         </div>

@@ -256,9 +256,16 @@ export default function RoommatesPage() {
             ))}
           </div>
 
-          <span className="text-xs text-[#64748B] dark:text-[#9CA3AF] tabular-nums">
-            <strong className="font-semibold text-[#0F172A] dark:text-[#F3F4F6]">{filteredProfiles.length}</strong> students
-          </span>
+          {loading ? (
+            <span
+              className="inline-block h-5 w-20 rounded-full bg-[#ECEBE6] dark:bg-[#1C222D] animate-pulse"
+              aria-label="Loading students"
+            />
+          ) : (
+            <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+              <strong className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{filteredProfiles.length}</strong> students
+            </span>
+          )}
         </div>
 
         {loading ? (

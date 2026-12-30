@@ -264,12 +264,12 @@ export default function BudgetCalculator() {
           </div>
 
           <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#232933]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-              <label className="text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-start gap-2.5 sm:gap-4 mb-3">
+              <label className="text-xs font-semibold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-1.5 shrink-0">
                 <MapPin className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
                 <span>Select Target Student City</span>
               </label>
-              <div className="w-full sm:w-64">
+              <div className="w-full sm:w-56 rounded-xl border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#1C222D]">
                 <SearchableSelect
                   options={cityOptions}
                   value={selectedCity}

@@ -219,7 +219,9 @@ export function getStoredLocation(): UserLocation | null {
   try {
     const raw = localStorage.getItem(LOCATION_STORAGE_KEY) || localStorage.getItem(OLD_LOCATION_STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as UserLocation;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.city !== 'string') return null;
+    return parsed as UserLocation;
   } catch {
     return null;
   }

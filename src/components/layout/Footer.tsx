@@ -101,7 +101,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Copyright + Founder Attribution (preserving /founder.jpg object-top) */}
-        <div className="mt-6 pt-6 border-t border-[#F1F5F9] dark:border-[#1C222D] pb-16 md:pb-0 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B] dark:text-[#9CA3AF]">
+        <div className="mt-6 pt-6 border-t border-[#F1F5F9] dark:border-[#1C222D] pb-16 md:pb-0 md:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B] dark:text-[#9CA3AF]">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
             <span>© {new Date().getFullYear()} Studolink</span>
             <span aria-hidden="true">·</span>

@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Warning, CheckCircle, Info, X } from '@phosphor-icons/react';
 import { SystemBroadcast, DEFAULT_BROADCAST } from '../admin/AdminBroadcastTab';
 
 export const SystemBroadcastBanner: React.FC = () => {
+  const location = useLocation();
   const [broadcast, setBroadcast] = useState<SystemBroadcast | null>(() => {
     try {
       const saved = localStorage.getItem('systemBroadcast');
@@ -28,6 +29,7 @@ export const SystemBroadcastBanner: React.FC = () => {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
+  if (location.pathname === '/login' || location.pathname === '/signup') return null;
   if (!broadcast || !broadcast.enabled || dismissed) return null;
 
   const toneClass =

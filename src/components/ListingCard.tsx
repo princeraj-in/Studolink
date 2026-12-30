@@ -22,7 +22,7 @@ interface ListingCardProps {
 export function ListingCard({ listing }: ListingCardProps) {
   const { currentUser, userProfile } = useAuth();
   const isSaved = userProfile?.savedListings?.includes(listing.id) || false;
-  const images = listing.images?.filter(Boolean) || [];
+  const images = Array.isArray(listing.images) ? listing.images.filter(Boolean) : [];
   const [imgIndex, setImgIndex] = useState(0);
 
   const toggleSave = async (e: React.MouseEvent) => {
@@ -158,11 +158,10 @@ export function ListingCard({ listing }: ListingCardProps) {
           {listing.category} · {listing.city}
         </p>
 
-        <div className="mt-1.5 flex items-baseline gap-1 tabular-nums">
-          <span className="font-display text-[15px] font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-            ₹{listing.price.toLocaleString('en-IN')}
+        <div className="mt-1.5 flex items-baseline gap-0.5 tabular-nums">
+          <span className="font-display text-[15px] font-bold text-[#111827] dark:text-[#F3F4F6]">
+            ₹{Number(listing.price || 0).toLocaleString('en-IN')}/mo
           </span>
-          <span className="text-xs text-[#64748B] dark:text-[#9CA3AF]">month</span>
         </div>
       </div>
     </Link>
