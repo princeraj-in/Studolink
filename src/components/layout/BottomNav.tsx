@@ -100,15 +100,13 @@ export function BottomNav() {
                 }}
                 className="relative flex flex-col items-center justify-center min-h-[50px] gap-0.5 rounded-full select-none overflow-hidden"
               >
-                {/* Gliding Spotlight Cone + Overhead Beam */}
+                {/* Subtle Active Pill Highlight */}
                 {isActive && (
                   <motion.span
                     layoutId="mobile-spotlight-active"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-x-1 inset-y-0 rounded-2xl spotlight-cone pointer-events-none overflow-hidden"
-                  >
-                    <span className="absolute inset-x-3.5 top-0 h-[2.5px] rounded-b-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
-                  </motion.span>
+                    className="absolute inset-x-1 inset-y-0.5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/14 pointer-events-none"
+                  />
                 )}
 
                 <motion.div

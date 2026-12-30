@@ -141,9 +141,9 @@ export const LOCALIZED_FAQS: HelpFaqLocalized[] = [
       hinglish: 'Agar app me koi technical issue, login error ya loading problem aaye toh?'
     },
     answer: {
-      en: 'If you face any loading issues, login errors, or technical bugs, contact our Engineering Team directly at Developer@imprince.me with a screenshot and device model. We resolve technical bugs swiftly.',
-      hi: 'यदि ऐप में कोई खराबी, लोडिंग दिक्कत या लॉगिन समस्या आए, तो स्क्रीनशॉट के साथ हमारी टेक्निकल टीम को Developer@imprince.me पर ईमेल भेजें। हम तुरंत सहायता करेंगे।',
-      hinglish: 'Agar app slow chal rahi hai, page crash ho raha hai ya login/OTP me error aa rahi hai, toh aap direct hamare Technical Team ko Developer@imprince.me par email bhej sakte hain. Screenshot aur device model zaroor include karein taaki hum turant fix kar sakein.'
+      en: 'If you face any loading issues, login errors, or technical bugs, contact our Engineering Team directly at developer@imprince.me with a screenshot and device model. We resolve technical bugs swiftly.',
+      hi: 'यदि ऐप में कोई खराबी, लोडिंग दिक्कत या लॉगिन समस्या आए, तो स्क्रीनशॉट के साथ हमारी टेक्निकल टीम को developer@imprince.me पर ईमेल भेजें। हम तुरंत सहायता करेंगे।',
+      hinglish: 'Agar app slow chal rahi hai, page crash ho raha hai ya login/OTP me error aa rahi hai, toh aap direct hamare Technical Team ko developer@imprince.me par email bhej sakte hain. Screenshot aur device model zaroor include karein taaki hum turant fix kar sakein.'
     }
   },
   {

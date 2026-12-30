@@ -618,7 +618,7 @@ export default function AccountSettings() {
                 Studolink (<a href="https://studolink.imprince.me" target="_blank" rel="noopener noreferrer" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">studolink.imprince.me</a>) was created by Prince Raj (Prince Kushwaha) to eliminate broker exploitation for Indian aspirants.
               </p>
               <p>
-                Official Inquiries: <a href="mailto:Support@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">Support@imprince.me</a> | Tech Issues: <a href="mailto:Developer@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">Developer@imprince.me</a>
+                Official Inquiries: <a href="mailto:support@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">support@imprince.me</a> | Tech Issues: <a href="mailto:developer@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">developer@imprince.me</a>
               </p>
             </div>
           </details>
@@ -643,7 +643,7 @@ export default function AccountSettings() {
           © 2026 Studolink · <a href="https://studolink.imprince.me" target="_blank" rel="noopener noreferrer" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline font-semibold">studolink.imprince.me</a>
         </p>
         <p className="text-xs text-[#64748B] dark:text-[#6B7280]">
-          Developed by Prince Kushwaha · Support: <a href="mailto:Support@imprince.me" className="hover:underline">Support@imprince.me</a>
+          Developed by Prince Kushwaha · Support: <a href="mailto:support@imprince.me" className="hover:underline">support@imprince.me</a>
         </p>
       </div>
     </div>

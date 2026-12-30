@@ -553,8 +553,8 @@ export default function Auth() {
 
         {/* 1. Form: Sign In */}
         <form className="form sign-in" onSubmit={handleLoginSubmit}>
-          <h2>Welcome Back,</h2>
-          <p className="form-subtitle">Log in to manage rooms, bookings & preferences</p>
+          <h2>Sign in to Studolink</h2>
+          <p className="form-subtitle">Manage your rooms, bookings and saved preferences</p>
 
           {/* Domain Error Notice */}
           {domainError && (
@@ -684,15 +684,14 @@ export default function Auth() {
             </Link>.
           </p>
 
-          <p className="desktop-switch-hint text-center text-xs text-[#64748B] dark:text-[#9CA3AF] mt-2">
+          <p className="desktop-switch-hint text-center text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-2">
             New to Studolink?{' '}
             <button
               type="button"
               onClick={() => toggleAuthMode(false)}
-              className="text-[#0F766E] dark:text-[#2DD4BF] font-bold hover:underline cursor-pointer"
-              style={{ display: 'inline', width: 'auto', margin: 0, padding: 0, height: 'auto', background: 'none' }}
+              className="font-semibold hover:underline cursor-pointer"
             >
-              Sign Up here
+              Create an account
             </button>
           </p>
         </form>
@@ -716,8 +715,8 @@ export default function Auth() {
 
           {/* Form: Sign Up */}
           <form className="form sign-up" onSubmit={handleSignupSubmit}>
-            <h2>Create Account,</h2>
-            <p className="form-subtitle">Join thousands of students and verified service contributors</p>
+            <h2>Create account</h2>
+            <p className="form-subtitle">Join students and verified housing contributors across India</p>
 
             {/* Role Switcher */}
             <div className="role-pill-switch">

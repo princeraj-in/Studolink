@@ -11,7 +11,6 @@ import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import { Navbar } from './components/layout/Navbar';
 import { BottomNav } from './components/layout/BottomNav';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
-import { LocationPromptBanner } from './components/location/LocationPromptBanner';
 import { LocationSelectorModal } from './components/location/LocationSelectorModal';
 import { SystemBroadcastBanner } from './components/layout/SystemBroadcastBanner';
 import { useEffect, useState, lazy, Suspense } from 'react';
@@ -51,11 +50,12 @@ const AiFloatingAssistant = lazy(() =>
 );
 
 import { InstallAppPrompt } from './components/common/InstallAppPrompt';
-import { PageTransitionSkeleton } from './components/common/SkeletonLoaders';
+import { RouteLoadingSkeleton } from './components/common/SkeletonLoaders';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { LocationPermissionModal } from './components/location/LocationPermissionModal';
 
-const RouteFallback = () => <PageTransitionSkeleton />;
+const RouteFallback = ({ pathname }: { pathname: string }) => (
+  <RouteLoadingSkeleton pathname={pathname} />
+);
 
 function AppLayout() {
   const { isLocationModalOpen, closeLocationModal } = useLocationContext();
@@ -89,9 +89,9 @@ function AppLayout() {
 
   if (isViewingAdminConsole) {
     return (
-      <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] text-[#0F172A] dark:text-[#F3F4F6] flex flex-col">
+      <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116] text-[#111827] dark:text-[#F3F4F6] flex flex-col">
         <Toaster position="top-center" theme={resolvedTheme} />
-        <Suspense fallback={<RouteFallback />}>
+        <Suspense fallback={<RouteFallback pathname={location.pathname} />}>
           <AdminDashboard
             onSwitchToStudentView={() => {
               setAdminViewMode('student');
@@ -105,7 +105,7 @@ function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] text-[#0F172A] dark:text-[#F3F4F6] flex flex-col transition-colors duration-150">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116] text-[#111827] dark:text-[#F3F4F6] flex flex-col transition-colors duration-150">
       <Toaster position="top-center" theme={resolvedTheme} />
 
       {/* Clean admin preview bar */}
@@ -134,11 +134,9 @@ function AppLayout() {
       <ScrollToTop />
       <Navbar />
       <SystemBroadcastBanner />
-      <LocationPromptBanner />
       <LocationSelectorModal isOpen={isLocationModalOpen} onClose={closeLocationModal} />
-      <LocationPermissionModal />
       <main className="flex-grow pb-20 md:pb-0 overflow-x-hidden">
-        <Suspense fallback={<RouteFallback />}>
+        <Suspense fallback={<RouteFallback pathname={location.pathname} />}>
           <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/search" element={<Search />} />

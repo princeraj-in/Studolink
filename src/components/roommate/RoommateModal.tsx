@@ -68,7 +68,7 @@ export function RoommateModal({ isOpen, onClose, existingProfile, onSaved }: Roo
       setLocality(userLocation?.area || '');
       setUserPhone(userProfile?.phone || '');
       setWhatsappNumber(userProfile?.phone || '');
-      setTargetExam('NEET 2025');
+      setTargetExam('NEET 2026');
       setBio(
         'Looking for a focused and peaceful roommate to share room rent & electricity. Serious study environment.'
       );
@@ -196,7 +196,7 @@ export function RoommateModal({ isOpen, onClose, existingProfile, onSaved }: Roo
                 required
                 value={targetExam}
                 onChange={(e) => setTargetExam(e.target.value)}
-                placeholder="e.g. NEET UG 2025, JEE Adv, UPSC"
+                placeholder="e.g. NEET UG 2026, JEE Adv 2027, UPSC"
                 className={inputClasses}
               />
             </div>

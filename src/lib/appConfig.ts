@@ -8,8 +8,8 @@ export const APP_CONFIG = {
   tagline: 'Your City. Your Student Ecosystem.',
   domain: 'studolink.imprince.me',
   baseUrl: 'https://studolink.imprince.me',
-  supportEmail: 'Support@imprince.me',
-  developerEmail: 'Developer@imprince.me',
+  supportEmail: 'support@imprince.me',
+  developerEmail: 'developer@imprince.me',
 
   /**
    * Generates a fully qualified production URL for any path

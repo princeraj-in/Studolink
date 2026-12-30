@@ -10,7 +10,7 @@ import { useLocationContext } from '../contexts/LocationContext';
 import { useAuth } from '../contexts/AuthContext';
 import { ALL_CITIES } from '../lib/constants';
 import { SEOHead } from '../components/common/SEOHead';
-import { Bed, MagnifyingGlass, Plus, X } from '@phosphor-icons/react';
+import { Bed, MagnifyingGlass, Plus, X, CaretDown } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
@@ -101,7 +101,7 @@ export default function RoommatesPage() {
   const examOptions = ['All', 'NEET', 'JEE', 'UPSC', 'College'];
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] pb-24 md:pb-16">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116] pb-24 md:pb-16">
       <SEOHead />
 
       {/* Editorial Top Bar */}
@@ -130,13 +130,13 @@ export default function RoommatesPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Area, exam, name..."
-                  className="w-full pl-9 pr-8 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                  className="w-full pl-9 pr-8 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#151921] text-sm text-[#111827] dark:text-[#F3F4F6] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] cursor-pointer"
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -144,17 +144,20 @@ export default function RoommatesPage() {
                 )}
               </div>
 
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                aria-label="Filter by city"
-                className="px-3.5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
-              >
-                <option value="All">All cities</option>
-                {ALL_CITIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  aria-label="Filter by city"
+                  className="appearance-none pl-3.5 pr-8 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#151921] text-xs font-semibold text-[#111827] dark:text-[#F3F4F6] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
+                >
+                  <option value="All" className="bg-white dark:bg-[#151921]">All cities</option>
+                  {ALL_CITIES.map((c) => (
+                    <option key={c} value={c} className="bg-white dark:bg-[#151921]">{c}</option>
+                  ))}
+                </select>
+                <CaretDown size={12} weight="bold" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#9CA3AF]" />
+              </div>
 
               <button
                 type="button"

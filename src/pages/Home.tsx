@@ -44,52 +44,52 @@ const HERO_CATEGORIES = [
 const STUDENT_HUBS = [
   {
     city: 'Kota',
+    slug: 'kota',
     state: 'Rajasthan',
     focus: 'JEE & NEET Preparation',
     areas: 'Landmark City · Rajiv Gandhi Nagar · Coral Park · Talwandi',
-    avgBudget: '₹6,500 – ₹14,000/mo',
-    count: '350+',
-    summary: 'India’s coaching capital with walkable PG clusters, 24x7 AC study libraries and home-style mess subscriptions.',
+    avgBudget: '₹6,500–₹14,000/mo',
+    summary: 'Coaching capital with walkable PG clusters, 24x7 AC study libraries, and home-style mess subscriptions.',
     image: MEDIA_ASSETS.pgRoom,
   },
   {
     city: 'Delhi',
+    slug: 'delhi-ncr',
     state: 'Delhi NCR',
     focus: 'UPSC, SSC & DU Campuses',
     areas: 'Mukherjee Nagar · Old Rajinder Nagar · North Campus · Karol Bagh',
-    avgBudget: '₹8,000 – ₹18,000/mo',
-    count: '520+',
-    summary: 'Dense student neighborhoods connected by metro lines, quiet reading halls and verified direct-owner flats.',
+    avgBudget: '₹8,000–₹18,000/mo',
+    summary: 'Student neighborhoods connected by metro lines, quiet reading halls, and direct-owner flats.',
     image: MEDIA_ASSETS.studyLibrary,
   },
   {
     city: 'Patna',
+    slug: 'patna',
     state: 'Bihar',
     focus: 'BPSC, Banking & Railways',
     areas: 'Boring Road · Kankarbagh · Bazar Samiti · Musallahpur',
-    avgBudget: '₹4,000 – ₹9,500/mo',
-    count: '280+',
-    summary: 'Budget-friendly hostels, dedicated exam libraries and tiffin kitchens trusted by thousands of aspirants.',
+    avgBudget: '₹4,000–₹9,500/mo',
+    summary: 'Budget-friendly hostels, dedicated exam libraries, and tiffin kitchens trusted by aspirants.',
     image: MEDIA_ASSETS.coachingHub,
   },
   {
     city: 'Bengaluru',
+    slug: 'bengaluru',
     state: 'Karnataka',
     focus: 'Engineering & Tech Colleges',
     areas: 'Koramangala · HSR Layout · BTM Layout · Marathahalli',
-    avgBudget: '₹9,000 – ₹22,000/mo',
-    count: '410+',
-    summary: 'Modern co-living spaces and high-speed Wi-Fi PGs built for college students and tech bootcamp cohorts.',
+    avgBudget: '₹9,000–₹22,000/mo',
+    summary: 'Modern co-living spaces and high-speed Wi-Fi PGs built for college students and engineering cohorts.',
     image: MEDIA_ASSETS.heroResidence,
   },
   {
     city: 'Sikar',
+    slug: 'sikar',
     state: 'Rajasthan',
     focus: 'Medical & Defence Academies',
     areas: 'Piprali Road · Nawalgarh Road · Palwas Road',
-    avgBudget: '₹5,000 – ₹11,000/mo',
-    count: '160+',
-    summary: 'Fast-growing study hub with calm residential blocks, disciplined hostels and affordable monthly meal plans.',
+    avgBudget: '₹5,000–₹11,000/mo',
+    summary: 'Growing study hub with calm residential blocks, disciplined hostels, and affordable monthly meals.',
     image: MEDIA_ASSETS.messDining,
   },
 ];
@@ -158,21 +158,46 @@ export default function Home() {
     return [...localAll, ...rest].slice(0, 6);
   }, [allListings, userLocation?.city]);
 
+  const cityCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of allListings) {
+      const c = (item.city || '').toLowerCase().trim();
+      if (!c) continue;
+      map[c] = (map[c] || 0) + 1;
+    }
+    return map;
+  }, [allListings]);
+
+  const getHubCount = (cityName: string) => {
+    const key = cityName.toLowerCase().trim();
+    let total = 0;
+    for (const [k, v] of Object.entries(cityCounts)) {
+      if (k === key || k.includes(key) || key.includes(k)) {
+        total += v;
+      }
+    }
+    return total;
+  };
+
+  const activeCitiesCount = useMemo(() => {
+    return Object.keys(cityCounts).length;
+  }, [cityCounts]);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    navigate('/search', {
-      state: {
-        query: searchQuery.trim() || undefined,
-        city: userLocation?.city || '',
-        category: selectedCategory || undefined,
-      },
-    });
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set('q', searchQuery.trim());
+    if (userLocation?.city) params.set('city', userLocation.city);
+    if (selectedCategory) params.set('category', selectedCategory);
+    const qs = params.toString();
+    navigate(qs ? `/search?${qs}` : '/search');
   };
 
   const activeHub = STUDENT_HUBS[activeHubIndex] ?? STUDENT_HUBS[0]!;
+  const activeHubCount = getHubCount(activeHub.city);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116]">
       <SEOHead />
 
       {/* 1. Full-Bleed Cinematic Hero with Scroll Parallax + Integrated Search Dock */}
@@ -191,28 +216,15 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#081214]/92 via-[#0A1618]/50 to-[#0A1618]/35" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#081214]/70 via-transparent to-transparent" />
 
-          {/* Top subtle city pill */}
-          <div className="relative z-10 flex items-center justify-between px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8">
-            <motion.button
-              type="button"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-              onClick={openLocationModal}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/22 backdrop-blur-md border border-white/20 text-white text-xs font-medium transition-colors cursor-pointer"
-            >
-              <MapPin size={14} weight="duotone" className="text-[#5EEAD4]" />
-              <span>{userLocation?.city ? `${userLocation.city}, India` : 'Select your city'}</span>
-              <CaretRight size={13} weight="bold" className="opacity-75" />
-            </motion.button>
-
+          {/* Top subtle editorial tag (city picker lives cleanly inside the search dock) */}
+          <div className="relative z-10 flex items-center justify-end px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8">
             <motion.p
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.08, ease: EASE_OUT_EXPO }}
-              className="hidden sm:block text-xs font-medium tracking-[0.14em] uppercase text-white/75"
+              className="text-xs font-medium tracking-[0.14em] uppercase text-white/80"
             >
-              Zero-Brokerage Network
+              Direct Owner Listings
             </motion.p>
           </div>
 
@@ -237,9 +249,9 @@ export default function Home() {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
-                className="text-base sm:text-lg text-white/80 leading-relaxed max-w-xl"
+                className="text-base sm:text-lg text-white/85 leading-relaxed max-w-xl"
               >
-                Discover verified PGs, quiet study libraries, and daily mess plans across India’s top coaching hubs — directly from owners.
+                Find PGs, quiet study libraries, and daily mess plans across Indian coaching hubs, directly from owners with zero brokerage.
               </motion.p>
             </div>
 
@@ -328,38 +340,38 @@ export default function Home() {
           </motion.div>
         </div>
 
-        {/* Clean Typographic Metric Strip right beneath hero */}
+        {/* Honest Live Metric Strip right beneath hero */}
         <Reveal delay={0.05} className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pt-10 pb-4">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-8 border-b border-[#E5E7EB] dark:border-[#232933] pb-10">
             <div>
-              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] dark:text-[#F3F4F6] tabular-nums">
                 <AnimatedCounter value={0} suffix="%" />
               </p>
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+              <p className="text-xs sm:text-sm text-[#4B5563] dark:text-[#9CA3AF] mt-1">
                 Brokerage fee charged
               </p>
             </div>
             <div>
-              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-                <AnimatedCounter value={20} suffix="+" />
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] dark:text-[#F3F4F6] tabular-nums">
+                {loading ? '—' : allListings.length}
               </p>
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-                Major student cities
-              </p>
-            </div>
-            <div>
-              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6] tabular-nums">
-                <AnimatedCounter value={1700} suffix="+" />
-              </p>
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
-                Neighborhoods mapped
+              <p className="text-xs sm:text-sm text-[#4B5563] dark:text-[#9CA3AF] mt-1">
+                Live verified listings
               </p>
             </div>
             <div>
-              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] dark:text-[#F3F4F6]">
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] dark:text-[#F3F4F6] tabular-nums">
+                {loading ? '—' : activeCitiesCount > 0 ? activeCitiesCount : STUDENT_HUBS.length}
+              </p>
+              <p className="text-xs sm:text-sm text-[#4B5563] dark:text-[#9CA3AF] mt-1">
+                {activeCitiesCount > 0 ? 'Active student cities' : 'Planned launch hubs'}
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#111827] dark:text-[#F3F4F6]">
                 Direct
               </p>
-              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#9CA3AF] mt-1">
+              <p className="text-xs sm:text-sm text-[#4B5563] dark:text-[#9CA3AF] mt-1">
                 Owner calls &amp; in-app chat
               </p>
             </div>
@@ -404,9 +416,9 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/25 to-transparent" />
               <div className="relative z-10 mt-auto p-6 sm:p-8 flex items-end justify-between w-full gap-4">
                 <div className="space-y-1.5 max-w-md">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5EEAD4]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#99F6E4]">
                     <Buildings size={14} weight="duotone" />
-                    From ₹4,500 / month
+                    From ₹4,500/mo
                   </span>
                   <h3 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
                     PGs &amp; Hostels
@@ -438,9 +450,9 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
               <div className="relative z-10 mt-auto p-6 flex items-end justify-between w-full gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5EEAD4] mb-1">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#99F6E4] mb-1">
                     <BookOpen size={14} weight="duotone" />
-                    From ₹799 / month
+                    From ₹799/mo
                   </span>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
                     Quiet Study Libraries
@@ -498,9 +510,9 @@ export default function Home() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
               <div className="relative z-10 mt-auto p-5 w-full">
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5EEAD4] mb-1">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#99F6E4] mb-1">
                   <GraduationCap size={13} weight="duotone" />
-                  20+ hubs
+                  {STUDENT_HUBS.length} focus hubs
                 </span>
                 <h3 className="font-display text-lg font-bold text-white tracking-tight flex items-center justify-between">
                   <span>Coaching Hubs</span>
@@ -596,6 +608,7 @@ export default function Home() {
           <div className="lg:col-span-5 flex flex-col divide-y divide-[#E5E7EB] dark:divide-[#232933] border-y border-[#E5E7EB] dark:border-[#232933]">
             {STUDENT_HUBS.map((hub, idx) => {
               const isActive = idx === activeHubIndex;
+              const liveCount = getHubCount(hub.city);
               return (
                 <button
                   key={hub.city}
@@ -611,24 +624,24 @@ export default function Home() {
                       className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]"
                     />
                   )}
-                  <div className="pl-2">
+                  <div className="pl-2 min-w-0">
                     <div className="flex items-baseline gap-2.5">
                       <h3
                         className={`font-display text-xl sm:text-2xl font-bold tracking-tight transition-colors ${
                           isActive
-                            ? 'text-[#0F172A] dark:text-[#F3F4F6]'
-                            : 'text-[#64748B] dark:text-[#6B7280] group-hover:text-[#0F172A] dark:group-hover:text-[#F3F4F6]'
+                            ? 'text-[#111827] dark:text-[#F3F4F6]'
+                            : 'text-[#6B7280] dark:text-[#8B95A5] group-hover:text-[#111827] dark:group-hover:text-[#F3F4F6]'
                         }`}
                       >
                         {hub.city}
                       </h3>
-                      <span className="text-xs text-[#64748B] dark:text-[#6B7280]">
+                      <span className="text-xs text-[#6B7280] dark:text-[#8B95A5]">
                         {hub.state}
                       </span>
                     </div>
                     <p
                       className={`text-xs mt-1 transition-colors ${
-                        isActive ? 'text-[#0F766E] dark:text-[#2DD4BF] font-medium' : 'text-[#64748B] dark:text-[#6B7280]'
+                        isActive ? 'text-[#0F766E] dark:text-[#2DD4BF] font-medium' : 'text-[#4B5563] dark:text-[#8B95A5]'
                       }`}
                     >
                       {hub.focus}
@@ -636,72 +649,82 @@ export default function Home() {
                   </div>
 
                   <span
-                    className={`text-sm font-semibold tabular-nums transition-colors ${
-                      isActive ? 'text-[#0F172A] dark:text-[#F3F4F6]' : 'text-[#94A3B8] dark:text-[#6B7280]'
+                    className={`text-xs font-medium tabular-nums shrink-0 transition-colors ${
+                      liveCount > 0
+                        ? isActive
+                          ? 'text-[#111827] dark:text-[#F3F4F6] font-semibold'
+                          : 'text-[#4B5563] dark:text-[#9CA3AF]'
+                        : 'text-[#6B7280] dark:text-[#8B95A5]'
                     }`}
                   >
-                    {hub.count}
+                    {liveCount > 0 ? `${liveCount} live` : 'Launching soon'}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Live Crossfading Visual Preview Panel */}
-          <div className="lg:col-span-7">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeHub.city}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
-                className="relative h-full min-h-[380px] sm:min-h-[420px] rounded-[24px] overflow-hidden bg-[#151921] shadow-elevated flex flex-col justify-end"
-              >
+          {/* Stacked Crossfading Visual Preview Panel (eliminates blank-white flash) */}
+          <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[420px] rounded-[24px] overflow-hidden bg-[#111827] border border-[#E5E7EB] dark:border-[#232933]">
+            {STUDENT_HUBS.map((hub, idx) => {
+              const isVisible = idx === activeHubIndex;
+              return (
                 <img
-                  src={activeHub.image}
-                  alt={`${activeHub.city} student housing`}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  key={hub.city}
+                  src={hub.image}
+                  alt={`${hub.city} student housing`}
+                  aria-hidden={!isVisible}
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out ${
+                    isVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  }`}
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
+              );
+            })}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#090D12]/95 via-[#090D12]/58 to-[#090D12]/25" />
 
-                <div className="relative z-10 p-6 sm:p-8 lg:p-10 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-medium text-[#5EEAD4] uppercase tracking-wider">
-                        {activeHub.state} · {activeHub.count} listings
-                      </p>
-                      <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight mt-0.5">
-                        {activeHub.city}
-                      </h3>
-                    </div>
-                    <span className="text-xs font-medium text-white/90 bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full tabular-nums">
-                      Avg {activeHub.avgBudget}
-                    </span>
-                  </div>
-
-                  <p className="text-sm sm:text-base text-white/80 max-w-xl leading-relaxed">
-                    {activeHub.summary}
+            <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-8 lg:p-10 space-y-4 transition-opacity duration-200">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold text-[#CCFBF1] uppercase tracking-wider">
+                    {activeHub.state} · {activeHubCount > 0 ? `${activeHubCount} live ${activeHubCount === 1 ? 'listing' : 'listings'}` : 'Launching soon'}
                   </p>
-
-                  <p className="text-xs text-white/65">
-                    {activeHub.areas}
-                  </p>
-
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() => navigate('/search', { state: { city: activeHub.city } })}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#0F172A] hover:bg-[#5EEAD4] text-sm font-semibold transition-colors cursor-pointer"
-                    >
-                      <span>Explore {activeHub.city}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight mt-0.5">
+                    {activeHub.city}
+                  </h3>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+                <span className="text-xs font-medium text-white bg-black/45 backdrop-blur-md border border-white/25 px-3.5 py-1.5 rounded-full tabular-nums">
+                  Avg {activeHub.avgBudget}
+                </span>
+              </div>
+
+              <p className="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
+                {activeHub.summary}
+              </p>
+
+              <p className="text-xs text-white/75">
+                {activeHub.areas}
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/search?city=${activeHub.slug}`)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#111827] hover:bg-[#CCFBF1] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <span>{activeHubCount > 0 ? `Explore ${activeHub.city}` : `Check ${activeHub.city}`}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                {activeHubCount === 0 && (
+                  <Link
+                    to="/add-listing"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-white/30 text-white hover:bg-white/10 text-xs font-semibold transition-colors"
+                  >
+                    <span>Be the first to list</span>
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -723,48 +746,42 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Link
-                  to="/marketplace"
-                  className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
-                >
-                  <Storefront size={24} weight="duotone" className="text-[#5EEAD4]" />
-                  <div className="mt-6">
-                    <h3 className="font-display text-base font-semibold flex items-center justify-between">
-                      <span>Marketplace</span>
-                      <ArrowUpRight size={16} weight="bold" className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </h3>
-                    <p className="text-xs text-white/65 mt-1">Books, cycles &amp; desk gear</p>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/roommates"
-                  className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
-                >
-                  <Users size={24} weight="duotone" className="text-[#5EEAD4]" />
-                  <div className="mt-6">
-                    <h3 className="font-display text-base font-semibold flex items-center justify-between">
-                      <span>Roommates</span>
-                      <ArrowUpRight size={16} weight="bold" className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </h3>
-                    <p className="text-xs text-white/65 mt-1">Verified peer matching</p>
-                  </div>
-                </Link>
-
-                <Link
-                  to="/budget"
-                  className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col justify-between min-h-[140px]"
-                >
-                  <Calculator size={24} weight="duotone" className="text-[#5EEAD4]" />
-                  <div className="mt-6">
-                    <h3 className="font-display text-base font-semibold flex items-center justify-between">
-                      <span>Budget Plan</span>
-                      <ArrowUpRight size={16} weight="bold" className="opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </h3>
-                    <p className="text-xs text-white/65 mt-1">Estimate city costs</p>
-                  </div>
-                </Link>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-stretch">
+                {[
+                  {
+                    to: '/marketplace',
+                    icon: Storefront,
+                    title: 'Marketplace',
+                    desc: 'Books, cycles & desk gear',
+                  },
+                  {
+                    to: '/roommates',
+                    icon: Users,
+                    title: 'Roommates',
+                    desc: 'Verified peer matching',
+                  },
+                  {
+                    to: '/budget',
+                    icon: Calculator,
+                    title: 'Budget Plan',
+                    desc: 'Estimate city costs',
+                  },
+                ].map(({ to, icon: Icon, title, desc }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className="group p-5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 transition-colors flex flex-col h-full min-h-[144px]"
+                  >
+                    <Icon size={24} weight="duotone" className="text-[#99F6E4] shrink-0" />
+                    <div className="mt-6 flex flex-col">
+                      <h3 className="font-display text-base font-semibold flex items-center justify-between gap-2 text-white">
+                        <span>{title}</span>
+                        <ArrowUpRight size={16} weight="bold" className="opacity-70 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </h3>
+                      <p className="text-xs text-white/70 mt-1.5 leading-snug">{desc}</p>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
 

@@ -9,7 +9,7 @@ import { MarketplaceDetailModal } from '../components/marketplace/MarketplaceDet
 import { MarketplaceGridSkeleton } from '../components/common/SkeletonLoaders';
 import { useLocationContext } from '../contexts/LocationContext';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Storefront, MagnifyingGlass, Plus, MapPin, X } from '@phosphor-icons/react';
+import { Storefront, MagnifyingGlass, Plus, MapPin, X, CaretDown } from '@phosphor-icons/react';
 import { SEOHead } from '../components/common/SEOHead';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
@@ -121,7 +121,7 @@ export default function Marketplace() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] pb-24 md:pb-16">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116] pb-24 md:pb-16">
       <SEOHead />
 
       {/* Editorial Top Bar */}
@@ -150,13 +150,13 @@ export default function Marketplace() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search items..."
-                  className="w-full pl-9 pr-8 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-sm text-[#0F172A] dark:text-[#F3F4F6] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                  className="w-full pl-9 pr-8 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#151921] text-sm text-[#111827] dark:text-[#F3F4F6] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7280] cursor-pointer"
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -167,7 +167,7 @@ export default function Marketplace() {
               <button
                 type="button"
                 onClick={openLocationModal}
-                className="px-3.5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#151921] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] flex items-center gap-1.5 cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
+                className="px-3.5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#151921] text-xs font-semibold text-[#111827] dark:text-[#F3F4F6] flex items-center gap-1.5 cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
               >
                 <MapPin size={14} weight="duotone" className="text-[#0F766E] dark:text-[#2DD4BF]" />
                 <span>{selectedCity || 'All cities'}</span>
@@ -212,28 +212,34 @@ export default function Marketplace() {
               })}
             </div>
 
-            <div className="hidden md:flex items-center gap-3 pb-2 shrink-0">
-              <select
-                value={selectedCondition}
-                onChange={(e) => setSelectedCondition(e.target.value)}
-                aria-label="Condition"
-                className="text-xs font-medium bg-transparent text-[#475569] dark:text-[#9CA3AF] focus:outline-none cursor-pointer"
-              >
-                <option value="All" className="bg-white dark:bg-[#151921]">Any condition</option>
-                <option value="Like New" className="bg-white dark:bg-[#151921]">Like New</option>
-                <option value="Good Condition" className="bg-white dark:bg-[#151921]">Good Condition</option>
-                <option value="Fair / Usable" className="bg-white dark:bg-[#151921]">Fair / Usable</option>
-              </select>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                aria-label="Sort"
-                className="text-xs font-medium bg-transparent text-[#475569] dark:text-[#9CA3AF] focus:outline-none cursor-pointer"
-              >
-                <option value="newest" className="bg-white dark:bg-[#151921]">Newest</option>
-                <option value="price_asc" className="bg-white dark:bg-[#151921]">Low to high</option>
-                <option value="price_desc" className="bg-white dark:bg-[#151921]">High to low</option>
-              </select>
+            <div className="hidden md:flex items-center gap-2 pb-2 shrink-0">
+              <div className="relative">
+                <select
+                  value={selectedCondition}
+                  onChange={(e) => setSelectedCondition(e.target.value)}
+                  aria-label="Condition"
+                  className="appearance-none pl-3.5 pr-8 py-1.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#151921] text-xs font-semibold text-[#374151] dark:text-[#D1D5DB] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
+                >
+                  <option value="All" className="bg-white dark:bg-[#151921]">Any condition</option>
+                  <option value="Like New" className="bg-white dark:bg-[#151921]">Like New</option>
+                  <option value="Good Condition" className="bg-white dark:bg-[#151921]">Good Condition</option>
+                  <option value="Fair / Usable" className="bg-white dark:bg-[#151921]">Fair / Usable</option>
+                </select>
+                <CaretDown size={12} weight="bold" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#9CA3AF]" />
+              </div>
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  aria-label="Sort"
+                  className="appearance-none pl-3.5 pr-8 py-1.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#FAF9F6] dark:bg-[#151921] text-xs font-semibold text-[#374151] dark:text-[#D1D5DB] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] cursor-pointer"
+                >
+                  <option value="newest" className="bg-white dark:bg-[#151921]">Newest</option>
+                  <option value="price_asc" className="bg-white dark:bg-[#151921]">Low to high</option>
+                  <option value="price_desc" className="bg-white dark:bg-[#151921]">High to low</option>
+                </select>
+                <CaretDown size={12} weight="bold" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] dark:text-[#9CA3AF]" />
+              </div>
             </div>
           </div>
         </div>

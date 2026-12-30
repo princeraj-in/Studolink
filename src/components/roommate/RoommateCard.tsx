@@ -54,9 +54,9 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
   return (
     <div className="py-5 border-b border-[#E5E7EB] dark:border-[#232933] flex flex-col justify-between h-full card-content-auto">
       <div>
-        <div className="flex items-start justify-between gap-3 mb-3.5">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-full bg-[#F1F5F9] dark:bg-[#1C222D] flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-[#E5E7EB] dark:ring-[#232933]">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-full bg-[#F3F2EE] dark:bg-[#1C222D] flex items-center justify-center overflow-hidden shrink-0 border border-[#E5E7EB] dark:border-[#232933]">
               {profile.photoURL ? (
                 <img
                   src={profile.photoURL}
@@ -72,36 +72,59 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-[#0F172A] dark:text-[#F3F4F6] truncate">
+                <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-[#111827] dark:text-[#F3F4F6] truncate">
                   {profile.userName}
                 </h3>
                 {profile.isStudentVerified && <VerifiedStudentBadge size="sm" variant="icon-only" />}
               </div>
-              <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] truncate mt-0.5">
-                {profile.targetExam} · {profile.gender === 'female' ? 'Girls' : profile.gender === 'male' ? 'Boys' : 'Any'} · {profile.city}
+              <p className="text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] mt-0.5">
+                {profile.targetExam}
               </p>
             </div>
           </div>
 
           <div className="text-right shrink-0 tabular-nums">
-            <p className="font-display text-[15px] font-bold text-[#0F172A] dark:text-[#F3F4F6]">
-              ₹{profile.budgetMin.toLocaleString()}–{profile.budgetMax.toLocaleString()}
+            <p className="font-display text-[14px] font-bold text-[#111827] dark:text-[#F3F4F6] whitespace-nowrap">
+              ₹{profile.budgetMin.toLocaleString('en-IN')}–₹{profile.budgetMax.toLocaleString('en-IN')}/mo
             </p>
-            <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">month</p>
           </div>
         </div>
 
-        <p className="text-xs text-[#475569] dark:text-[#9CA3AF] truncate mb-2">
-          {profile.locality} · {profile.roomType}
-          {profile.moveInDate ? ` · Move-in ${profile.moveInDate}` : ''}
+        {/* Full city & gender metadata on its own unwrapped line so names never clip */}
+        <p className="text-xs text-[#4B5563] dark:text-[#B4BCC8] mb-2 leading-relaxed">
+          <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            {profile.gender === 'female' ? 'Girls' : profile.gender === 'male' ? 'Boys' : 'Any'} · {profile.city}
+          </span>
+          <span className="mx-1.5 text-[#CBD5E1] dark:text-[#3B4556]">·</span>
+          <span>{profile.locality}</span>
         </p>
 
-        <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] mb-3">
-          {profile.habits.studyTime} · {profile.habits.dietary} · {profile.habits.cleanliness.split('/')[0]}
-          {profile.habits.smokingDrinking ? ` · ${profile.habits.smokingDrinking}` : ''}
+        <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-2.5">
+          {profile.roomType}
+          {profile.moveInDate ? ` · Move-in: ${profile.moveInDate}` : ''}
         </p>
 
-        <p className="text-[13px] text-[#475569] dark:text-[#9CA3AF] line-clamp-2 leading-relaxed mb-5">
+        {/* Explicit labeled preferences */}
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px] bg-[#FAF9F6] dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-xl p-3 mb-3.5">
+          <div className="min-w-0">
+            <dt className="text-[#6B7280] dark:text-[#8B95A5]">Schedule</dt>
+            <dd className="font-medium text-[#111827] dark:text-[#F3F4F6] truncate">{profile.habits.studyTime.split('(')[0]?.trim()}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[#6B7280] dark:text-[#8B95A5]">Diet</dt>
+            <dd className="font-medium text-[#111827] dark:text-[#F3F4F6] truncate">{profile.habits.dietary}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[#6B7280] dark:text-[#8B95A5]">Cleanliness</dt>
+            <dd className="font-medium text-[#111827] dark:text-[#F3F4F6] truncate">{profile.habits.cleanliness.split('/')[0]?.trim()}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-[#6B7280] dark:text-[#8B95A5]">Smoking</dt>
+            <dd className="font-medium text-[#111827] dark:text-[#F3F4F6] truncate">{profile.habits.smokingDrinking || 'Not specified'}</dd>
+          </div>
+        </dl>
+
+        <p className="text-[13px] text-[#4B5563] dark:text-[#B4BCC8] line-clamp-2 leading-relaxed mb-4">
           {profile.bio}
         </p>
       </div>
@@ -113,7 +136,7 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
             <button
               type="button"
               onClick={onEdit}
-              className="px-4 py-2 rounded-full border border-[#E5E7EB] dark:border-[#323B49] bg-white dark:bg-[#151921] text-[#0F172A] dark:text-[#F3F4F6] text-xs font-semibold cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
+              className="px-4 py-2 rounded-full border border-[#E5E7EB] dark:border-[#323B49] bg-white dark:bg-[#151921] text-[#111827] dark:text-[#F3F4F6] text-xs font-semibold cursor-pointer hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors"
             >
               Edit preferences
             </button>
@@ -123,7 +146,7 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
             <button
               type="button"
               onClick={() => onConnect(profile)}
-              className="flex-1 py-2 px-4 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer"
+              className="flex-1 py-2 px-4 rounded-full bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:!text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer"
             >
               Connect
             </button>
@@ -131,17 +154,17 @@ export const RoommateCard: React.FC<RoommateCardProps> = ({
               type="button"
               onClick={handleWhatsApp}
               aria-label="Chat on WhatsApp"
-              className="h-9 w-9 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] text-emerald-600 dark:text-emerald-400 hover:border-emerald-600 dark:hover:border-emerald-400 flex items-center justify-center transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] text-emerald-600 dark:text-emerald-400 hover:border-emerald-600 dark:hover:border-emerald-400 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <WhatsappLogo size={16} weight="fill" />
+              <WhatsappLogo size={15} weight="fill" />
             </button>
             <button
               type="button"
               onClick={handleCall}
               aria-label="Call student"
-              className="h-9 w-9 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#151921] text-[#475569] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] flex items-center justify-center transition-colors cursor-pointer"
+              className="h-8 w-8 rounded-full bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:!text-[#0E1116] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
-              <Phone size={15} weight="fill" />
+              <Phone size={14} weight="fill" className="text-current" />
             </button>
           </>
         )}

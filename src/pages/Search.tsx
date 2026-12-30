@@ -19,6 +19,14 @@ import { SEOHead } from '../components/common/SEOHead';
 import { ALL_CITIES } from '../lib/constants';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../components/ui/MotionPrimitives';
 
+const normalizeCitySlug = (raw: string): string => {
+  const cleaned = raw.trim().toLowerCase();
+  if (!cleaned) return '';
+  if (cleaned === 'delhi-ncr' || cleaned === 'delhi' || cleaned === 'new-delhi') return 'New Delhi';
+  const match = ALL_CITIES.find((c) => c.toLowerCase() === cleaned || c.toLowerCase().replace(/\s+/g, '-') === cleaned);
+  return match || raw.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase());
+};
+
 export default function Search() {
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,20 +34,26 @@ export default function Search() {
   const { userLocation, openLocationModal, requestLiveLocation, isLoadingLocation } = useLocationContext();
 
   const searchParams = new URLSearchParams(location.search);
+  const rawCityParam = location.state?.city || searchParams.get('city') || '';
   const initialQuery = location.state?.query || searchParams.get('q') || '';
   const initialCategory = location.state?.category || searchParams.get('category') || '';
-  const initialCity = location.state?.city || searchParams.get('city') || userLocation?.city || '';
+  const initialCity = rawCityParam ? normalizeCitySlug(rawCityParam) : userLocation?.city || '';
 
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedCity, setSelectedCity] = useState(initialCity);
   const [sortBy, setSortBy] = useState<'recent' | 'price_asc' | 'price_desc'>('recent');
 
+  // Sync when navigating between footer / hub city links
   useEffect(() => {
-    if (!location.state?.city && !searchParams.get('city') && userLocation?.city && !selectedCity) {
-      setSelectedCity(userLocation.city);
-    }
-  }, [userLocation?.city, location.state?.city]);
+    const params = new URLSearchParams(location.search);
+    const paramCity = location.state?.city || params.get('city');
+    const paramCat = location.state?.category || params.get('category');
+    const paramQ = location.state?.query || params.get('q');
+    if (paramCity) setSelectedCity(normalizeCitySlug(paramCity));
+    if (paramCat !== null && paramCat !== undefined) setSelectedCategory(paramCat);
+    if (paramQ !== null && paramQ !== undefined) setSearchTerm(paramQ);
+  }, [location.search, location.state]);
 
   useEffect(() => {
     let isMounted = true;
@@ -105,7 +119,7 @@ export default function Search() {
   const hasFilters = Boolean(searchTerm || selectedCategory || selectedCity);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116] pb-24 md:pb-16">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116] pb-24 md:pb-16">
       <SEOHead />
 
       {/* Top Editorial Search Bar */}
@@ -169,16 +183,16 @@ export default function Search() {
                 type="button"
                 onClick={() => (!userLocation ? requestLiveLocation(false) : openLocationModal())}
                 disabled={isLoadingLocation}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl sm:rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl sm:rounded-full bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:!text-[#0E1116] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {isLoadingLocation ? (
-                  <CircleNotch size={14} weight="bold" className="animate-spin" />
+                  <CircleNotch size={14} weight="bold" className="animate-spin text-current" />
                 ) : !userLocation ? (
-                  <NavigationArrow size={14} weight="fill" />
+                  <NavigationArrow size={14} weight="fill" className="text-current" />
                 ) : (
-                  <MapPin size={14} weight="fill" />
+                  <MapPin size={14} weight="fill" className="text-current" />
                 )}
-                <span>{!userLocation ? 'Near me' : 'City'}</span>
+                <span className="text-current">{!userLocation ? 'Near me' : 'Change city'}</span>
               </button>
             </div>
           </motion.div>
@@ -284,27 +298,29 @@ export default function Search() {
                 <button
                   type="button"
                   onClick={() => setSelectedCity('')}
-                  className="px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] text-sm font-semibold transition-colors cursor-pointer"
+                  className="px-5 py-2.5 rounded-full bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:!text-[#0E1116] text-sm font-semibold transition-colors cursor-pointer"
                 >
                   Show all cities
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setSelectedCategory('');
-                  setSelectedCity('');
-                }}
-                className="px-5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-[#F8F9FB] dark:bg-[#1C222D] text-[#0F172A] dark:text-[#F3F4F6] text-sm font-semibold transition-colors cursor-pointer"
-              >
-                Clear filters
-              </button>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setSelectedCategory('');
+                    setSelectedCity('');
+                  }}
+                  className="px-5 py-2.5 rounded-full border border-[#E5E7EB] dark:border-[#232933] bg-white dark:bg-[#1C222D] text-[#111827] dark:text-[#F3F4F6] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )}
               <Link
                 to="/add-listing"
                 className="px-4 py-2 text-sm font-semibold text-[#0F766E] dark:text-[#2DD4BF] hover:underline"
               >
-                List a property
+                Be the first to list
               </Link>
             </div>
           </div>

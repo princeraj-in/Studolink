@@ -46,7 +46,7 @@ export const PersonalPageHeader: React.FC<PersonalPageHeaderProps> = ({
 
   return (
     <div
-      className={`sticky top-16 z-30 border-b border-[#E5E7EB]/80 dark:border-[#232933]/80 bg-white/90 dark:bg-[#0E1116]/90 backdrop-blur-xl transition-colors ${className}`}
+      className={`relative z-10 border-b border-[#E5E7EB] dark:border-[#232933] bg-[#FFFFFF] dark:bg-[#11151C] transition-colors ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">

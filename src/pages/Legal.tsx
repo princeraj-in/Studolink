@@ -509,14 +509,14 @@ export default function Legal({ defaultTab = 'privacy' }: LegalProps) {
                   <div className="p-5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] space-y-1">
                     <span className="text-[#64748B] dark:text-[#9CA3AF]">Direct Emails</span>
                     <p className="font-bold text-sm">
-                      <a href="mailto:Support@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">
-                        Support@imprince.me
+                      <a href="mailto:support@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">
+                        support@imprince.me
                       </a>
                     </p>
                     <p className="text-xs text-[#64748B] dark:text-[#9CA3AF]">
                       Tech:{' '}
-                      <a href="mailto:Developer@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">
-                        Developer@imprince.me
+                      <a href="mailto:developer@imprince.me" className="text-[#0F766E] dark:text-[#2DD4BF] hover:underline">
+                        developer@imprince.me
                       </a>
                     </p>
                   </div>

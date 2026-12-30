@@ -155,7 +155,7 @@ export const ROUTE_SEO_CONFIG: Record<string, PageSeoMetadata> = {
         'jobTitle': 'Founder & Software Architect',
         'image': 'https://studolink.imprince.me/founder.jpg',
         'url': 'https://studolink.imprince.me/about',
-        'email': 'Founder@imprince.me',
+        'email': 'founder@imprince.me',
         'sameAs': [
           'https://www.linkedin.com/in/princeraj-in/',
           'https://github.com/princeraj-in',

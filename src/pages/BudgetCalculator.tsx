@@ -6,7 +6,6 @@ import { BudgetChart, BudgetCategoryItem } from '../components/budget/BudgetChar
 import { RecommendedServices } from '../components/budget/RecommendedServices';
 import { BudgetShareModal } from '../components/budget/BudgetShareModal';
 import { SearchableSelect } from '../components/ui/SearchableSelect';
-import { PersonalPageHeader } from '../components/layout/PersonalPageHeader';
 import { SEOHead } from '../components/common/SEOHead';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -227,38 +226,30 @@ export default function BudgetCalculator() {
   const readableLibShift = mode === 'manual' ? `Custom Library ₹${manualLibrary}` : { twentyFourSevenAC: '24/7 AC Seat', twelveHourShift: '12-Hour Shift', sixHourShift: '6-Hour Shift', none: 'Hostel Study' }[libraryShift];
 
   const cardCls = 'bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-3xl';
-  const fieldBoxCls = 'p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D] border border-transparent focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors';
-  const numInputCls = 'w-full pl-7 pr-3 py-2 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#2A3240] text-[#0F172A] dark:text-[#F3F4F6] font-semibold text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] tabular-nums';
+  const fieldBoxCls = 'p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-transparent focus-within:border-[#0F766E] dark:focus-within:border-[#2DD4BF] transition-colors';
+  const numInputCls = 'w-full pl-7 pr-3 py-2 rounded-xl bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#2A3240] text-[#111827] dark:text-[#F3F4F6] font-semibold text-sm focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] tabular-nums';
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]"
+      className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-24 md:pb-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 md:pb-14">
         <SEOHead />
-        <PersonalPageHeader
-          title="Student Living Budget"
-          subtitle="Estimate & plan monthly PG rent, mess food, library seat and living costs"
-          badge="Budget Tool"
-          icon={Calculator}
-          exitUrl="/profile"
-          backLabel="Profile"
-        />
 
         {/* Hero Section */}
-        <div className={`${cardCls} p-6 sm:p-8 mt-6 mb-8`}>
+        <div className={`${cardCls} p-6 sm:p-8 mb-8`}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF] uppercase tracking-[0.12em] mb-2">
                 <Calculator className="w-3.5 h-3.5" weight="duotone" />
-                <span>मासिक खर्च कैलकुलेटर</span>
+                <span>Monthly Expense Planner</span>
               </div>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#0F172A] dark:text-[#F3F4F6] tracking-tight">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#111827] dark:text-[#F3F4F6] tracking-tight">
                 Plan your monthly expenses
               </h1>
-              <p className="text-[#64748B] dark:text-[#9CA3AF] text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
+              <p className="text-[#4B5563] dark:text-[#9CA3AF] text-xs sm:text-sm mt-2 max-w-2xl leading-relaxed">
                 Enter your exact numbers manually or use guided estimates for room, mess, library pass, electricity, and custom expenses across Indian study hubs.
               </p>
             </div>

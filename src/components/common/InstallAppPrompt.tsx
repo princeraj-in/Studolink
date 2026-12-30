@@ -1,12 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { X, Export, PlusSquare } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { BrandLogo } from '../brand/BrandLogo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+/**
+ * Subtle, dismissible bottom-left PWA install toast shown only after user engagement
+ * (scroll > 260px or 12s reading time). Never overlaps the top navbar.
+ */
 export const InstallAppPrompt: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
@@ -23,14 +28,25 @@ export const InstallAppPrompt: React.FC = () => {
     if (isDismissed) return;
 
     const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIOSDevice = /iphone|ipad|ipod/.test(userAgent);
-    setIsIOS(isIOSDevice);
+    setIsIOS(/iphone|ipad|ipod/.test(userAgent));
+
+    let engaged = false;
+    const revealIfEngaged = () => {
+      if (engaged || sessionStorage.getItem('pwa_install_dismissed')) return;
+      engaged = true;
+      setShowPrompt(true);
+    };
+
+    const onScroll = () => {
+      if (window.scrollY > 260) {
+        revealIfEngaged();
+      }
+    };
 
     const globalPrompt = (window as unknown as { deferredPWAInstallPrompt?: BeforeInstallPromptEvent })
       .deferredPWAInstallPrompt;
     if (globalPrompt) {
       setDeferredPrompt(globalPrompt);
-      setShowPrompt(true);
     }
 
     const handler = (e: Event) => {
@@ -39,7 +55,6 @@ export const InstallAppPrompt: React.FC = () => {
       (window as unknown as { deferredPWAInstallPrompt?: BeforeInstallPromptEvent }).deferredPWAInstallPrompt =
         promptEvent;
       setDeferredPrompt(promptEvent);
-      setShowPrompt(true);
     };
 
     const customCaptureHandler = () => {
@@ -47,30 +62,30 @@ export const InstallAppPrompt: React.FC = () => {
         .deferredPWAInstallPrompt;
       if (captured) {
         setDeferredPrompt(captured);
-        setShowPrompt(true);
       }
     };
 
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('beforeinstallprompt', handler);
     window.addEventListener('pwa-prompt-captured', customCaptureHandler);
 
-    window.addEventListener('appinstalled', () => {
+    const handleInstalled = () => {
       setShowPrompt(false);
       setDeferredPrompt(null);
       (window as unknown as { deferredPWAInstallPrompt?: BeforeInstallPromptEvent }).deferredPWAInstallPrompt =
         undefined;
-      toast.success('Studolink app installed successfully!');
-    });
+      toast.success('Studolink app installed successfully.');
+    };
+    window.addEventListener('appinstalled', handleInstalled);
 
-    const timer = setTimeout(() => {
-      if (!isStandalone && !isDismissed) {
-        setShowPrompt(true);
-      }
-    }, 1500);
+    // Fallback gentle reveal after 14s only if not dismissed
+    const timer = setTimeout(revealIfEngaged, 14000);
 
     return () => {
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('beforeinstallprompt', handler);
       window.removeEventListener('pwa-prompt-captured', customCaptureHandler);
+      window.removeEventListener('appinstalled', handleInstalled);
       clearTimeout(timer);
     };
   }, []);
@@ -106,49 +121,40 @@ export const InstallAppPrompt: React.FC = () => {
 
   if (!showPrompt) return null;
 
-  const currentHost =
-    typeof window !== 'undefined' ? window.location.hostname || 'studolink.imprince.me' : 'studolink.imprince.me';
-
   return (
     <>
       <aside
-        aria-label="Install Application Banner"
-        className="fixed top-3 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-[400px] z-[9999] pointer-events-auto"
+        aria-label="Install Studolink"
+        className="fixed bottom-24 md:bottom-6 left-3 sm:left-5 z-40 max-w-[300px] pointer-events-auto"
       >
-        <div className="flex items-center justify-between gap-3 bg-white/95 dark:bg-[#151921]/95 backdrop-blur-md border border-[#E5E7EB] dark:border-[#2A3240] rounded-full px-3.5 py-2 shadow-lg">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-full bg-[#F8F9FB] dark:bg-[#1C222D] flex items-center justify-center shrink-0 overflow-hidden">
-              <img
-                src="/logo.png"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/logo.svg';
-                }}
-                alt="Studolink App"
-                className="w-6 h-6 object-contain"
-              />
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <h4 className="font-display text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-[#F3F4F6] leading-tight truncate">
+        <div className="flex items-center justify-between gap-2.5 bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-2xl px-3.5 py-2.5 shadow-elevated">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo size={26} className="shrink-0" />
+            <div className="min-w-0">
+              <h4 className="font-display text-xs font-semibold text-[#111827] dark:text-[#F3F4F6] leading-tight truncate">
                 Install Studolink
               </h4>
-              <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF] truncate">{currentHost}</p>
+              <p className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF] truncate">
+                Quick access on home screen
+              </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
             <button
+              type="button"
               onClick={handleInstallClick}
-              className="px-4 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer"
+              className="px-3 py-1 rounded-full bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-[11px] transition-colors cursor-pointer"
             >
-              Install
+              Add
             </button>
 
             <button
+              type="button"
               onClick={handleDismiss}
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:text-[#0F172A] dark:hover:text-[#F3F4F6] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
+              className="w-6 h-6 rounded-full flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:text-[#111827] dark:hover:text-[#F3F4F6] hover:bg-[#F3F2EE] dark:hover:bg-[#1C222D] transition-colors cursor-pointer"
               title="Dismiss"
-              aria-label="Dismiss banner"
+              aria-label="Dismiss install prompt"
             >
               <X className="w-3.5 h-3.5" weight="bold" />
             </button>
@@ -157,32 +163,24 @@ export const InstallAppPrompt: React.FC = () => {
       </aside>
 
       {showGuideModal && (
-        <div className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-[#0F172A]/50 dark:bg-black/70 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-[#111827]/50 dark:bg-black/70 backdrop-blur-sm p-4">
           <div className="w-full max-w-sm bg-white dark:bg-[#151921] border border-[#E5E7EB] dark:border-[#232933] rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#232933] pb-3.5">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-[#F8F9FB] dark:bg-[#1C222D] flex items-center justify-center overflow-hidden">
-                  <img
-                    src="/logo.png"
-                    alt="Logo"
-                    className="w-6 h-6 object-contain"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = '/logo.svg';
-                    }}
-                  />
-                </div>
+              <div className="flex items-center gap-2.5">
+                <BrandLogo size={28} />
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-[#F3F4F6]">
+                  <h3 className="font-display text-sm font-bold text-[#111827] dark:text-[#F3F4F6]">
                     Install Studolink
                   </h3>
-                  <p className="text-[11px] text-[#64748B] dark:text-[#9CA3AF]">
-                    {isIOS ? 'iPhone / iPad Safari' : 'Android / Chrome Browser'}
+                  <p className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                    {isIOS ? 'Safari on iPhone / iPad' : 'Chrome on Android / Desktop'}
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowGuideModal(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-[#64748B] dark:text-[#9CA3AF] hover:bg-[#F1F5F9] dark:hover:bg-[#1C222D] cursor-pointer"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7280] dark:text-[#9CA3AF] hover:bg-[#F3F2EE] dark:hover:bg-[#1C222D] cursor-pointer"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" weight="bold" />
@@ -190,71 +188,71 @@ export const InstallAppPrompt: React.FC = () => {
             </div>
 
             {isIOS ? (
-              <div className="space-y-2.5 text-xs text-[#475569] dark:text-[#9CA3AF]">
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]">
-                  <span className="w-5 h-5 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
+              <div className="space-y-2.5 text-xs text-[#4B5563] dark:text-[#B4BCC8]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933]">
+                  <span className="w-5 h-5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <p>
-                    Tap the <strong className="text-[#0F172A] dark:text-[#F3F4F6]">Share</strong> button{' '}
+                    Tap the <strong className="text-[#111827] dark:text-[#F3F4F6]">Share</strong> button{' '}
                     <Export className="w-3.5 h-3.5 inline text-[#0F766E] dark:text-[#2DD4BF] mx-0.5" weight="bold" />{' '}
-                    in your Safari navigation bar.
+                    in Safari.
                   </p>
                 </div>
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]">
-                  <span className="w-5 h-5 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933]">
+                  <span className="w-5 h-5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <p>
-                    Scroll down and tap{' '}
-                    <strong className="text-[#0F172A] dark:text-[#F3F4F6]">&ldquo;Add to Home Screen&rdquo;</strong>{' '}
+                    Choose <strong className="text-[#111827] dark:text-[#F3F4F6]">&ldquo;Add to Home Screen&rdquo;</strong>{' '}
                     <PlusSquare className="w-3.5 h-3.5 inline text-[#0F766E] dark:text-[#2DD4BF] mx-0.5" weight="bold" />.
                   </p>
                 </div>
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]">
-                  <span className="w-5 h-5 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933]">
+                  <span className="w-5 h-5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     3
                   </span>
                   <p>
-                    Tap <strong className="text-[#0F172A] dark:text-[#F3F4F6]">&ldquo;Add&rdquo;</strong> to place Studolink on your home screen.
+                    Tap <strong className="text-[#111827] dark:text-[#F3F4F6]">&ldquo;Add&rdquo;</strong> to finish.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5 text-xs text-[#475569] dark:text-[#9CA3AF]">
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]">
-                  <span className="w-5 h-5 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
+              <div className="space-y-2.5 text-xs text-[#4B5563] dark:text-[#B4BCC8]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933]">
+                  <span className="w-5 h-5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     1
                   </span>
                   <p>
-                    ब्राउज़र के ऊपर दायीं तरफ <strong className="text-[#0F172A] dark:text-[#F3F4F6]">3-डॉट्स (⋮)</strong> मेनू पर क्लिक करें।
+                    Open the browser menu (<strong className="text-[#111827] dark:text-[#F3F4F6]">⋮</strong>) in the top right corner.
                   </p>
                 </div>
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]">
-                  <span className="w-5 h-5 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933]">
+                  <span className="w-5 h-5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     2
                   </span>
                   <p>
-                    <strong className="text-[#0F172A] dark:text-[#F3F4F6]">&ldquo;Install App&rdquo;</strong> या{' '}
-                    <strong className="text-[#0F172A] dark:text-[#F3F4F6]">&ldquo;Add to Home screen&rdquo;</strong> विकल्प चुनें।
+                    Select <strong className="text-[#111827] dark:text-[#F3F4F6]">&ldquo;Install app&rdquo;</strong> or{' '}
+                    <strong className="text-[#111827] dark:text-[#F3F4F6]">&ldquo;Add to Home screen&rdquo;</strong>.
                   </p>
                 </div>
-                <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8F9FB] dark:bg-[#1C222D]">
-                  <span className="w-5 h-5 rounded-full bg-[#0F766E]/10 dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#232933]">
+                  <span className="w-5 h-5 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 text-[#0F766E] dark:text-[#2DD4BF] font-bold flex items-center justify-center shrink-0 text-[11px]">
                     3
                   </span>
                   <p>
-                    <strong className="text-[#0F172A] dark:text-[#F3F4F6]">Install</strong> पर टैप करें। Studolink ऐप तुरंत इंस्टॉल हो जाएगा।
+                    Confirm <strong className="text-[#111827] dark:text-[#F3F4F6]">Install</strong> to launch Studolink like a native app.
                   </p>
                 </div>
               </div>
             )}
 
             <button
+              type="button"
               onClick={() => setShowGuideModal(false)}
-              className="w-full py-2.5 rounded-full bg-[#0F766E] hover:bg-[#0D655E] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] text-white dark:text-[#0E1116] font-semibold text-xs transition-colors cursor-pointer"
             >
-              समझ गया (Got It)
+              Got it
             </button>
           </div>
         </div>

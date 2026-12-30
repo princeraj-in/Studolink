@@ -72,7 +72,7 @@ export default function Help() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116]">
       <SEOHead />
       <PersonalPageHeader
         title={ui.heroTitle}
@@ -126,7 +126,7 @@ export default function Help() {
               <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
                 Room help, owner issues or reporting fake listings.
               </p>
-              <p className="text-xs font-mono text-[#0F172A] dark:text-[#F3F4F6] break-all">
+              <p className="text-xs font-medium text-[#111827] dark:text-[#F3F4F6] break-all lowercase">
                 {APP_CONFIG.supportEmail}
               </p>
             </div>
@@ -147,7 +147,7 @@ export default function Help() {
               <p className="text-xs text-[#64748B] dark:text-[#9CA3AF] leading-relaxed">
                 Login glitches, bugs or app issues.
               </p>
-              <p className="text-xs font-mono text-[#0F172A] dark:text-[#F3F4F6] break-all">
+              <p className="text-xs font-medium text-[#111827] dark:text-[#F3F4F6] break-all lowercase">
                 {APP_CONFIG.developerEmail}
               </p>
             </div>
@@ -304,7 +304,7 @@ export default function Help() {
                 alt="Prince Raj - Founder of Studolink"
                 className="w-14 h-14 rounded-full object-cover object-top ring-1 ring-[#E5E7EB] dark:ring-[#232933] shrink-0"
                 onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/logo.png';
+                  (e.currentTarget as HTMLImageElement).style.display = 'none';
                 }}
               />
               <div>
@@ -320,7 +320,7 @@ export default function Help() {
               </div>
             </div>
             <a
-              href="mailto:Founder@imprince.me?subject=[Founder%20Desk]%20Student%20Inquiry"
+              href="mailto:founder@imprince.me?subject=[Founder%20Desk]%20Student%20Inquiry"
               className="px-4 py-2 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-xs font-semibold text-[#0F172A] dark:text-[#F3F4F6] transition-colors whitespace-nowrap shrink-0"
             >
               Email Founder

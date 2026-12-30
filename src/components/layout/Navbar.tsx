@@ -17,6 +17,7 @@ import { UserAvatar } from '../common/UserAvatar';
 import { NavbarChatButton } from './NavbarChatButton';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { EASE_OUT_EXPO, SPRING_SNAPPY } from '../ui/MotionPrimitives';
+import { BrandLogo } from '../brand/BrandLogo';
 
 export function Navbar() {
   const { currentUser, userProfile, isAdmin, logout } = useAuth();
@@ -104,7 +105,7 @@ export function Navbar() {
         className={`mx-auto transition-all duration-300 ease-out ${
           scrolled
             ? 'max-w-5xl rounded-full surface-dock shadow-floating px-4 sm:px-5 spotlight-surface'
-            : 'max-w-7xl px-4 sm:px-6 lg:px-8 border-b border-[#E5E7EB]/70 dark:border-[#232933]/70 bg-white/88 dark:bg-[#0E1116]/88 backdrop-blur-xl'
+            : 'max-w-7xl px-4 sm:px-6 lg:px-8 border-b border-[#E5E7EB]/90 dark:border-[#232933] bg-[#FAF9F6]/92 dark:bg-[#0E1116]/92 backdrop-blur-xl'
         }`}
       >
         <div
@@ -117,18 +118,11 @@ export function Navbar() {
             to="/"
             className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group"
           >
-            <motion.img
-              whileHover={{ rotate: -5, scale: 1.05 }}
-              transition={SPRING_SNAPPY}
-              src="/logo.png"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/logo.svg';
-              }}
-              alt="Studolink"
-              className="w-7 h-7 object-contain rounded-lg"
-              referrerPolicy="no-referrer"
+            <BrandLogo
+              size={28}
+              className="shrink-0 transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-display text-[17px] font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6] whitespace-nowrap">
+            <span className="font-display text-[17px] font-bold tracking-[-0.025em] text-[#111827] dark:text-[#F3F4F6] whitespace-nowrap">
               Studolink
             </span>
           </Link>
@@ -176,19 +170,22 @@ export function Navbar() {
                     )}
                   </AnimatePresence>
 
-                  {/* Active Spotlight Pill + Crisp Top Beam Indicator */}
+                  {/* Clean Active Pill Highlight (no top-edge bar) */}
                   {active && (
                     <motion.span
                       layoutId="nav-spotlight-active"
                       transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-full bg-white dark:bg-[#1C222D] border border-[#E5E7EB]/90 dark:border-[#323B49] shadow-[0_1px_3px_rgba(15,23,42,0.06)] dark:shadow-[0_1px_0_rgba(255,255,255,0.06)_inset] overflow-hidden z-0"
-                    >
-                      <span className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
-                      <span className="absolute inset-0 spotlight-cone opacity-70" />
-                    </motion.span>
+                      className="absolute inset-0 rounded-full bg-[#F0FDFA] dark:bg-[#2DD4BF]/15 border border-[#0F766E]/20 dark:border-[#2DD4BF]/30 z-0"
+                    />
                   )}
 
-                  <span className="relative z-10">{link.label}</span>
+                  <span
+                    className={`relative z-10 ${
+                      active ? 'text-[#0F766E] dark:text-[#2DD4BF]' : ''
+                    }`}
+                  >
+                    {link.label}
+                  </span>
                 </Link>
               );
             })}
@@ -318,16 +315,16 @@ export function Navbar() {
                   )}
                 </AnimatePresence>
               </div>
-            ) : (
+            ) : location.pathname !== '/login' && location.pathname !== '/signup' ? (
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }} className="ml-1">
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-full text-[13px] font-semibold bg-[#0F766E] hover:bg-[#0D655E] text-white dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] dark:text-[#0E1116] transition-colors duration-150 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-full text-[13px] font-semibold bg-[#0F766E] hover:bg-[#115E59] text-white dark:bg-[#2DD4BF] dark:hover:bg-[#14B8A6] dark:text-[#0E1116] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   Sign in
                 </Link>
               </motion.div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

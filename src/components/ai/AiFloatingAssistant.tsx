@@ -198,7 +198,7 @@ export const AiFloatingAssistant: React.FC = () => {
   return (
     <>
       {!isOpen && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-[60]">
+        <div className="fixed bottom-24 md:bottom-20 right-4 md:right-6 z-40">
           <button
             onClick={() => setIsOpen(true)}
             aria-label="AI Mitra Assistant"

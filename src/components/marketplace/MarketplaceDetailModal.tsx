@@ -24,8 +24,8 @@ import { db } from '../../lib/firebase';
 import { APP_CONFIG } from '../../lib/appConfig';
 import { getOrCreateConversation } from '../../lib/chatService';
 import { getMarketplaceContactDetails } from '../../lib/marketplaceService';
-import { MEDIA_ASSETS } from '../../lib/mediaAssets';
 import { FadeImage } from '../ui/MotionPrimitives';
+import { getCategoryPlaceholder } from './MarketplaceCard';
 import { toast } from 'sonner';
 import { formatWhatsAppUrl } from '../../lib/utils';
 
@@ -239,8 +239,8 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
     }
   };
 
-  const images =
-    item.images && item.images.length > 0 ? item.images : [MEDIA_ASSETS.marketplaceEssentials];
+  const images = item.images && item.images.length > 0 ? item.images : [];
+  const { Icon: PlaceholderIcon, label: placeholderLabel } = getCategoryPlaceholder(item.category);
 
   return (
     <AnimatePresence>
@@ -269,12 +269,24 @@ export const MarketplaceDetailModal: React.FC<MarketplaceDetailModalProps> = ({
           </button>
 
           <div className="max-h-[86vh] overflow-y-auto">
-            <div className="relative aspect-[16/9] w-full bg-[#EAECEF] dark:bg-[#1C222D]">
-              <FadeImage
-                src={images[activeImageIndex] || images[0]}
-                alt={item.title}
-                className="w-full h-full object-cover"
-              />
+            <div className="relative aspect-[16/9] w-full bg-[#F3F2EE] dark:bg-[#151921] border-b border-[#E5E7EB] dark:border-[#232933]">
+              {images.length > 0 ? (
+                <FadeImage
+                  src={images[activeImageIndex] || images[0]!}
+                  alt={item.title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
+                  <div className="w-16 h-16 rounded-2xl bg-white dark:bg-[#1C222D] border border-[#E5E7EB] dark:border-[#2A3240] flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
+                    <PlaceholderIcon size={32} weight="duotone" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">{placeholderLabel}</p>
+                    <p className="text-xs text-[#6B7280] dark:text-[#8B95A5]">Seller has not uploaded photos yet</p>
+                  </div>
+                </div>
+              )}
               {item.status === 'sold' && (
                 <div className="absolute inset-0 bg-[#0F172A]/50 flex items-center justify-center">
                   <span className="px-4 py-1.5 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider">

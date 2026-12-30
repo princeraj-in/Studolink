@@ -18,7 +18,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export const LANGUAGE_OPTIONS: Array<{ id: AppLanguage; label: string; shortLabel: string; nativeName: string }> = [
   { id: 'hinglish', label: 'Hinglish', shortLabel: 'Hing', nativeName: 'Hinglish (Easy)' },
-  { id: 'hi', label: 'हिंदी (Hindi)', shortLabel: 'हिंदी', nativeName: 'हिंदी' },
+  { id: 'hi', label: 'Hindi', shortLabel: 'HI', nativeName: 'Hindi' },
   { id: 'en', label: 'English', shortLabel: 'ENG', nativeName: 'English' },
 ];
 

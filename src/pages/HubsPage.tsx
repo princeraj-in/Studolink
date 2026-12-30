@@ -109,7 +109,7 @@ export default function HubsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] dark:bg-[#0E1116]">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0E1116]">
       <SEOHead />
       <PersonalPageHeader
         title="Student hubs"

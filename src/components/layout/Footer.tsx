@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, ArrowUp, ArrowUpRight } from '@phosphor-icons/react';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { APP_CONFIG } from '../../lib/appConfig';
+import { BrandLogo } from '../brand/BrandLogo';
 
 export function Footer() {
   const { userLocation, openLocationModal } = useLocationContext();
@@ -16,17 +17,9 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12">
           {/* Brand Column */}
           <div className="lg:col-span-5 space-y-5">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <img
-                src="/logo.png"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/logo.svg';
-                }}
-                alt="Studolink"
-                className="h-7 w-7 object-contain rounded-lg"
-                referrerPolicy="no-referrer"
-              />
-              <span className="font-display text-lg font-bold tracking-[-0.025em] text-[#0F172A] dark:text-[#F3F4F6]">
+            <Link to="/" className="inline-flex items-center gap-2.5 group">
+              <BrandLogo size={28} className="shrink-0 transition-transform group-hover:scale-105" />
+              <span className="font-display text-lg font-bold tracking-[-0.025em] text-[#111827] dark:text-[#F3F4F6]">
                 Studolink
               </span>
             </Link>
@@ -75,12 +68,12 @@ export function Footer() {
           <div className="lg:col-span-2 space-y-3.5">
             <h4 className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F3F4F6]">Hubs &amp; Hosts</h4>
             <ul className="space-y-2.5 text-[13px]">
-              <li><Link to="/search" state={{ city: 'Kota' }} className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Kota</Link></li>
-              <li><Link to="/search" state={{ city: 'Delhi' }} className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Delhi NCR</Link></li>
-              <li><Link to="/search" state={{ city: 'Patna' }} className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Patna</Link></li>
-              <li><Link to="/hubs" className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">All student hubs</Link></li>
+              <li><Link to="/search?city=kota" className="hover:text-[#111827] dark:hover:text-[#F3F4F6] transition-colors">Kota</Link></li>
+              <li><Link to="/search?city=delhi-ncr" className="hover:text-[#111827] dark:hover:text-[#F3F4F6] transition-colors">Delhi NCR</Link></li>
+              <li><Link to="/search?city=patna" className="hover:text-[#111827] dark:hover:text-[#F3F4F6] transition-colors">Patna</Link></li>
+              <li><Link to="/hubs" className="hover:text-[#111827] dark:hover:text-[#F3F4F6] transition-colors">All student hubs</Link></li>
               <li><Link to="/add-listing" className="font-medium text-[#0F766E] dark:text-[#2DD4BF] hover:underline">List a property</Link></li>
-              <li><Link to="/sell-item" className="hover:text-[#0F172A] dark:hover:text-[#F3F4F6] transition-colors">Sell study gear</Link></li>
+              <li><Link to="/sell-item" className="hover:text-[#111827] dark:hover:text-[#F3F4F6] transition-colors">Sell study gear</Link></li>
             </ul>
           </div>
 

@@ -111,7 +111,7 @@ export default function AboutPage() {
                   alt="Prince Raj - Founder & Architect of Studolink"
                   className="w-full h-full object-cover object-top"
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/logo.png';
+                    (e.currentTarget as HTMLImageElement).style.display = 'none';
                   }}
                 />
               </div>
@@ -133,11 +133,11 @@ export default function AboutPage() {
 
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
                 <a
-                  href="mailto:Founder@imprince.me"
+                  href="mailto:founder@imprince.me"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] dark:bg-[#1C222D] dark:hover:bg-[#232933] text-xs font-medium text-[#0F172A] dark:text-[#F3F4F6] transition-colors"
                 >
                   <EnvelopeSimple className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" weight="duotone" />
-                  Founder@imprince.me
+                  founder@imprince.me
                 </a>
                 <a
                   href="https://www.linkedin.com/in/princeraj-in/"

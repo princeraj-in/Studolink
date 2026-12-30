@@ -16,14 +16,14 @@ export const DEMO_ROOMMATES: RoommateProfile[] = [
     budgetMin: 3500,
     budgetMax: 5000,
     roomType: 'Shared Room',
-    targetExam: 'NEET UG 2025 (Allen)',
+    targetExam: 'NEET UG 2026 (Allen)',
     habits: {
       studyTime: 'Night Owl (10 PM - 4 AM)',
       dietary: 'Strict Vegetarian',
       cleanliness: 'High / Very Neat',
       smokingDrinking: 'Strict No'
     },
-    bio: 'Preparing seriously for NEET 2025 at Allen Samyak. Already have a spacious 2-bed AC room with attached washroom in Landmark City. Looking for a sincere, quiet study partner to share rent & electricity 50-50.',
+    bio: 'Preparing seriously for NEET 2026 at Allen Samyak. Already have a spacious 2-bed AC room with attached washroom in Landmark City. Looking for a sincere, quiet study partner to share rent & electricity 50-50.',
     moveInDate: 'Immediate',
     status: 'active',
     createdAt: Date.now() - 3600000 * 24 * 2
@@ -31,7 +31,7 @@ export const DEMO_ROOMMATES: RoommateProfile[] = [
   {
     id: 'roommate-demo-2',
     userId: 'demo-student-priya',
-    userName: 'Priya Sharma (JEE 2025)',
+    userName: 'Priya Sharma (JEE 2026)',
     userEmail: 'priya.resonance@student.in',
     userPhone: '9876512345',
     whatsappNumber: '9876512345',
@@ -66,7 +66,7 @@ export const DEMO_ROOMMATES: RoommateProfile[] = [
     budgetMin: 6000,
     budgetMax: 9000,
     roomType: 'Private Room',
-    targetExam: 'UPSC Civil Services 2026',
+    targetExam: 'UPSC Civil Services 2027',
     habits: {
       studyTime: 'Night Owl (10 PM - 4 AM)',
       dietary: 'No Preference',
@@ -116,7 +116,7 @@ export const DEMO_ROOMMATES: RoommateProfile[] = [
     budgetMin: 2500,
     budgetMax: 4000,
     roomType: 'Shared Room',
-    targetExam: 'NEET 2025 (PCP / Gurukripa)',
+    targetExam: 'NEET 2026 (PCP / Gurukripa)',
     habits: {
       studyTime: 'Early Bird (5 AM - 11 PM)',
       dietary: 'Strict Vegetarian',
